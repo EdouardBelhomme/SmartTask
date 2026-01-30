@@ -1,0 +1,55 @@
+//
+//  SmartTaskApp.swift
+//  SmartTask
+//
+//  Created by Edouard Belhomme on 22/01/2026.
+//
+
+import SwiftUI
+import SwiftData
+import CoreLocation
+import AppIntents
+
+struct SmartTaskIntentsPackage: AppIntentsPackage {
+}
+
+@main
+struct SmartTaskApp: App {
+    @State private var appState = AppState.shared
+    @State private var appContainer = AppContainer.shared
+
+    static var sharedModelContainer: ModelContainer = {
+        let schema = Schema([
+            TaskItem.self,
+            ContextRule.self,
+        ])
+        
+        // Tentative de récupération de l'URL de l'App Group
+        let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask")
+        
+        // Fallback sur le dossier documents local si l'App Group n'est pas dispo
+        let storeURL = groupURL?.appendingPathComponent("SmartTask.sqlite") 
+            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("SmartTask.sqlite")
+            
+        let modelConfiguration = ModelConfiguration("SmartTask", schema: schema, url: storeURL)
+
+        do {
+            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+        } catch {
+            print("ModelContainer error: \(error)")
+            fatalError("Could not create ModelContainer: \(error)")
+        }
+    }()
+
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .environment(appState)
+                .environment(appContainer)
+                .onAppear {
+                    NotificationService.shared.requestPermission()
+                }
+        }
+        .modelContainer(SmartTaskApp.sharedModelContainer)
+    }
+}

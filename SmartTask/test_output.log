@@ -1,0 +1,26 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -scheme SmartTask -destination "platform=iOS Simulator,name=iPhone 16" "-only-testing:SmartTaskTests/NLPParserTests"
+
+2026-01-27 12:12:36.870 xcodebuild[41020:2322752] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-01-27 12:13:37.370 xcodebuild[41020:2322752] Writing error result bundle to /var/folders/19/fcm11k117yz8tfzwhg84bdnw0000gn/T/ResultBundle_2026-27-01_12-13-0037.xcresult
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+		{ platform:iOS Simulator, OS:latest, name:iPhone 16 }
+
+	The requested device could not be found because no available devices matched the request.
+
+	Available destinations for the "SmartTask" scheme:
+		{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00006040-0016713911F8801C, name:My Mac }
+		{ platform:iOS, arch:arm64, id:00008130-0011681E0C10001C, name:Dieu }
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }
+		{ platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }
+		{ platform:iOS Simulator, arch:arm64, id:CC651FB7-3799-45A7-B5C8-3B68E2EDA1A2, OS:26.2, name:iPad (A16) }
+		{ platform:iOS Simulator, arch:arm64, id:CCA75E23-AB7A-4933-ABEB-4212E3D609F7, OS:26.2, name:iPad Air 11-inch (M3) }
+		{ platform:iOS Simulator, arch:arm64, id:966CE102-899E-4111-9DD6-E8E3BA5B4C0E, OS:26.2, name:iPad Air 13-inch (M3) }
+		{ platform:iOS Simulator, arch:arm64, id:9034061C-E6BC-4333-A05D-75E140021E2E, OS:26.2, name:iPad Pro 11-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:8519C756-6A1D-41E6-8AAF-3EA11AB565AD, OS:26.2, name:iPad Pro 13-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:C44F504B-9B7D-43E0-9D9D-54D3D1D0763B, OS:26.2, name:iPad mini (A17 Pro) }
+		{ platform:iOS Simulator, arch:arm64, id:E725371C-61FA-4484-867C-8FA748A0DDA6, OS:26.2, name:iPhone 16e }
+		{ platform:iOS Simulator, arch:arm64, id:28C6CC36-534D-470B-A6F2-372F86669394, OS:26.2, name:iPhone 17 }
+		{ platform:iOS Simulator, arch:arm64, id:3CDF5BD3-8AB8-4658-B17F-D8D89B6C6633, OS:26.2, name:iPhone 17 Pro }
+		{ platform:iOS Simulator, arch:arm64, id:36C506DC-AA08-4CE7-9C53-9B506D668BAD, OS:26.2, name:iPhone 17 Pro Max }
+		{ platform:iOS Simulator, arch:arm64, id:6CF8AA5C-032B-4E00-871C-489BCABA08C7, OS:26.2, name:iPhone Air }

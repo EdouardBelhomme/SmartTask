@@ -1,0 +1,72 @@
+/* 
+  Localizable.strings
+  SmartTask
+  Français
+*/
+
+"greeting_morning" = "Bonjour, %@";
+"greeting_afternoon" = "Bon après-midi, %@";
+"greeting_evening" = "Bonsoir, %@";
+"greeting_night" = "Bonne nuit, %@";
+"task_count_format" = "Vous avez %lld tâches à faire.";
+"no_tasks_title" = "Tout est prêt !";
+"no_tasks_desc" = "Aucune tâche dans ce contexte.";
+"all_done_summary" = "Tout est fait !";
+"tasks_remaining_summary" = "Tâches restantes";
+
+/* Add Task View */
+"new_task_title" = "Nouvelle Tâche";
+"new_task_intent_title" = "Nouvelle Tâche";
+"task_title_label" = "QU'Y A-T-IL À FAIRE ?";
+"task_title_placeholder" = "Ex: Acheter du lait demain";
+"notes_placeholder" = "Détails...";
+"add_button" = "Ajouter la tâche";
+"add_date_toggle" = "Ajouter une date limite";
+"date_label" = "Date d'échéance";
+"category_section" = "CATÉGORIE";
+
+/* Task Detail View */
+"detail_title" = "Détails";
+"info_section" = "Informations";
+"title_field" = "Titre";
+"notes_section" = "Notes";
+"due_date_section" = "Échéance";
+"date_defined_toggle" = "Date définie";
+"status_completed" = "Marquer comme terminée";
+"status_todo" = "Réactiver la tâche";
+"delete_button" = "Supprimer";
+
+/* Settings View */
+"profile_section" = "Profil";
+"name_placeholder" = "Votre Prénom";
+"places_section" = "Lieux";
+"no_places_saved" = "Aucun lieu enregistré";
+"configure_places_button" = "Configurer mes lieux";
+"permissions_section" = "Permissions";
+"open_settings_button" = "Ouvrir les réglages iPhone";
+"permissions_description" = "Pour que le Magic Switch fonctionne en fond, choisissez 'Toujours' dans les réglages de localisation.";
+"about_section" = "À propos";
+"version_label_title" = "Version";
+
+/* Location Settings */
+"places_title" = "Mes Lieux";
+"move_map_instruction" = "Déplacez la carte pour définir un lieu";
+"home_button" = "Domicile";
+"work_button" = "Bureau";
+"location_denied_title" = "Accès à la position refusé";
+"location_denied_message" = "Veuillez activer la localisation dans les réglages de votre iPhone pour utiliser le Magic Switch.";
+"location_saved_title" = "Lieu enregistré";
+"location_saved_message" = "Votre %@ a été mis à jour avec succès.";
+
+/* Categories */
+"category_work" = "Travail";
+"category_personal" = "Perso";
+"category_shopping" = "Courses";
+"category_health" = "Santé";
+"filter_all" = "Tout";
+
+/* Widget */
+"widget_empty_state" = "Libre comme l'air !";
+"widget_display_name" = "Mes Tâches";
+"widget_description" = "Tes prochaines actions, toujours à portée de main.";
+"complete_task_intent" = "Terminer la tâche";

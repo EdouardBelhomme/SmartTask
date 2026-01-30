@@ -1,0 +1,759 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1B002DED2F2C316300EEEE72 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1B002DEC2F2C316300EEEE72 /* WidgetKit.framework */; };
+		1B002DEF2F2C316300EEEE72 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1B002DEE2F2C316300EEEE72 /* SwiftUI.framework */; };
+		1B002DFE2F2C316400EEEE72 /* SmartTaskWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1B002DEA2F2C316300EEEE72 /* SmartTaskWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1B2DF1D42F229141003459C1 /* projetHUB.md in Resources */ = {isa = PBXBuildFile; fileRef = 1B2DF1D32F229132003459C1 /* projetHUB.md */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1B002DFC2F2C316400EEEE72 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1B2DF19B2F228EAF003459C1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1B002DE92F2C316300EEEE72;
+			remoteInfo = SmartTaskWidgetExtension;
+		};
+		1B2DF1B52F228EB0003459C1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1B2DF19B2F228EAF003459C1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1B2DF1A22F228EAF003459C1;
+			remoteInfo = SmartTask;
+		};
+		1B94A8BA2F2C3D7800B2C197 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1B2DF19B2F228EAF003459C1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1B2DF1A22F228EAF003459C1;
+			remoteInfo = SmartTask;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		1B002DFF2F2C316400EEEE72 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				1B002DFE2F2C316400EEEE72 /* SmartTaskWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		1B002DEA2F2C316300EEEE72 /* SmartTaskWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SmartTaskWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		1B002DEC2F2C316300EEEE72 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		1B002DEE2F2C316300EEEE72 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		1B002E042F2C316E00EEEE72 /* SmartTaskWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SmartTaskWidgetExtension.entitlements; sourceTree = "<group>"; };
+		1B2DF1A32F228EAF003459C1 /* SmartTask.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SmartTask.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1B2DF1B42F228EB0003459C1 /* SmartTaskTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SmartTaskTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1B2DF1BE2F228EB0003459C1 /* SmartTaskUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SmartTaskUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1B2DF1D32F229132003459C1 /* projetHUB.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = projetHUB.md; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		1B002B672F2C17DF00EEEE72 /* Exceptions for "SmartTask" folder in "SmartTask" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				App/SmartTaskWidget.swift,
+			);
+			target = 1B2DF1A22F228EAF003459C1 /* SmartTask */;
+		};
+		1B002E092F2C326100EEEE72 /* Exceptions for "SmartTask" folder in "SmartTaskWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				App/AppContainer.swift,
+				App/AppState.swift,
+				App/FocusFilterIntent.swift,
+				App/SmartTaskApp.swift,
+				Core/Services/AddTaskIntent.swift,
+				Core/Services/LocationManager.swift,
+				Core/Services/NLPParser.swift,
+				Core/Services/NotificationService.swift,
+				Core/Services/SmartTaskShortcuts.swift,
+				Features/Settings/LocationSettingsView.swift,
+				Features/Settings/SettingsView.swift,
+				Features/TaskList/AddTaskView.swift,
+				Features/TaskList/Components/ConfettiView.swift,
+				Features/TaskList/Components/FilterChip.swift,
+				Features/TaskList/Components/TaskCard.swift,
+				Features/TaskList/ContentView.swift,
+				Features/TaskList/TaskDetailView.swift,
+				Features/TaskList/TaskListView.swift,
+			);
+			target = 1B002DE92F2C316300EEEE72 /* SmartTaskWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		1B2DF1A52F228EAF003459C1 /* SmartTask */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				1B002B672F2C17DF00EEEE72 /* Exceptions for "SmartTask" folder in "SmartTask" target */,
+				1B002E092F2C326100EEEE72 /* Exceptions for "SmartTask" folder in "SmartTaskWidgetExtension" target */,
+			);
+			path = SmartTask;
+			sourceTree = "<group>";
+		};
+		1B2DF1B72F228EB0003459C1 /* SmartTaskTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SmartTaskTests;
+			sourceTree = "<group>";
+		};
+		1B2DF1C12F228EB0003459C1 /* SmartTaskUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SmartTaskUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1B002DE72F2C316300EEEE72 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B002DEF2F2C316300EEEE72 /* SwiftUI.framework in Frameworks */,
+				1B002DED2F2C316300EEEE72 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B2DF1A02F228EAF003459C1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B2DF1B12F228EB0003459C1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B2DF1BB2F228EB0003459C1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1B002DEB2F2C316300EEEE72 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				1B002DEC2F2C316300EEEE72 /* WidgetKit.framework */,
+				1B002DEE2F2C316300EEEE72 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		1B2DF19A2F228EAF003459C1 = {
+			isa = PBXGroup;
+			children = (
+				1B002E042F2C316E00EEEE72 /* SmartTaskWidgetExtension.entitlements */,
+				1B2DF1D32F229132003459C1 /* projetHUB.md */,
+				1B2DF1A52F228EAF003459C1 /* SmartTask */,
+				1B2DF1B72F228EB0003459C1 /* SmartTaskTests */,
+				1B2DF1C12F228EB0003459C1 /* SmartTaskUITests */,
+				1B002DEB2F2C316300EEEE72 /* Frameworks */,
+				1B2DF1A42F228EAF003459C1 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1B2DF1A42F228EAF003459C1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1B2DF1A32F228EAF003459C1 /* SmartTask.app */,
+				1B2DF1B42F228EB0003459C1 /* SmartTaskTests.xctest */,
+				1B2DF1BE2F228EB0003459C1 /* SmartTaskUITests.xctest */,
+				1B002DEA2F2C316300EEEE72 /* SmartTaskWidgetExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1B002DE92F2C316300EEEE72 /* SmartTaskWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1B002E032F2C316400EEEE72 /* Build configuration list for PBXNativeTarget "SmartTaskWidgetExtension" */;
+			buildPhases = (
+				1B002DE62F2C316300EEEE72 /* Sources */,
+				1B002DE72F2C316300EEEE72 /* Frameworks */,
+				1B002DE82F2C316300EEEE72 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				1B2DF1A52F228EAF003459C1 /* SmartTask */,
+			);
+			name = SmartTaskWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = SmartTaskWidgetExtension;
+			productReference = 1B002DEA2F2C316300EEEE72 /* SmartTaskWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		1B2DF1A22F228EAF003459C1 /* SmartTask */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1B94A8BD2F2C3D9B00B2C197 /* Build configuration list */;
+			buildPhases = (
+				1B2DF19F2F228EAF003459C1 /* Sources */,
+				1B2DF1A02F228EAF003459C1 /* Frameworks */,
+				1B2DF1A12F228EAF003459C1 /* Resources */,
+				1B002DFF2F2C316400EEEE72 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1B002DFD2F2C316400EEEE72 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1B2DF1A52F228EAF003459C1 /* SmartTask */,
+			);
+			name = SmartTask;
+			packageProductDependencies = (
+			);
+			productName = SmartTask;
+			productReference = 1B2DF1A32F228EAF003459C1 /* SmartTask.app */;
+			productType = "com.apple.product-type.application";
+		};
+		1B2DF1B32F228EB0003459C1 /* SmartTaskTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1B2DF1CC2F228EB0003459C1 /* Build configuration list for PBXNativeTarget "SmartTaskTests" */;
+			buildPhases = (
+				1B2DF1B02F228EB0003459C1 /* Sources */,
+				1B2DF1B12F228EB0003459C1 /* Frameworks */,
+				1B2DF1B22F228EB0003459C1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1B2DF1B62F228EB0003459C1 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1B2DF1B72F228EB0003459C1 /* SmartTaskTests */,
+			);
+			name = SmartTaskTests;
+			packageProductDependencies = (
+			);
+			productName = SmartTaskTests;
+			productReference = 1B2DF1B42F228EB0003459C1 /* SmartTaskTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		1B2DF1BD2F228EB0003459C1 /* SmartTaskUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1B2DF1CF2F228EB0003459C1 /* Build configuration list for PBXNativeTarget "SmartTaskUITests" */;
+			buildPhases = (
+				1B2DF1BA2F228EB0003459C1 /* Sources */,
+				1B2DF1BB2F228EB0003459C1 /* Frameworks */,
+				1B2DF1BC2F228EB0003459C1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1B2DF1C02F228EB0003459C1 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1B2DF1C12F228EB0003459C1 /* SmartTaskUITests */,
+			);
+			name = SmartTaskUITests;
+			packageProductDependencies = (
+			);
+			productName = SmartTaskUITests;
+			productReference = 1B2DF1BE2F228EB0003459C1 /* SmartTaskUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1B2DF19B2F228EAF003459C1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					1B002DE92F2C316300EEEE72 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					1B2DF1A22F228EAF003459C1 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					1B2DF1B32F228EB0003459C1 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 1B2DF1A22F228EAF003459C1;
+					};
+					1B2DF1BD2F228EB0003459C1 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 1B2DF1A22F228EAF003459C1;
+					};
+				};
+			};
+			buildConfigurationList = 1B2DF19E2F228EAF003459C1 /* Build configuration list for PBXProject "SmartTask" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				fr,
+			);
+			mainGroup = 1B2DF19A2F228EAF003459C1;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1B2DF1A42F228EAF003459C1 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1B2DF1A22F228EAF003459C1 /* SmartTask */,
+				1B2DF1B32F228EB0003459C1 /* SmartTaskTests */,
+				1B2DF1BD2F228EB0003459C1 /* SmartTaskUITests */,
+				1B002DE92F2C316300EEEE72 /* SmartTaskWidgetExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1B002DE82F2C316300EEEE72 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B2DF1A12F228EAF003459C1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B2DF1D42F229141003459C1 /* projetHUB.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B2DF1B22F228EB0003459C1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B2DF1BC2F228EB0003459C1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1B002DE62F2C316300EEEE72 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B2DF19F2F228EAF003459C1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B2DF1B02F228EB0003459C1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1B2DF1BA2F228EB0003459C1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1B002DFD2F2C316400EEEE72 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1B002DE92F2C316300EEEE72 /* SmartTaskWidgetExtension */;
+			targetProxy = 1B002DFC2F2C316400EEEE72 /* PBXContainerItemProxy */;
+		};
+		1B2DF1B62F228EB0003459C1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1B2DF1A22F228EAF003459C1 /* SmartTask */;
+			targetProxy = 1B2DF1B52F228EB0003459C1 /* PBXContainerItemProxy */;
+		};
+		1B2DF1C02F228EB0003459C1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1B2DF1A22F228EAF003459C1 /* SmartTask */;
+			targetProxy = 1B94A8BA2F2C3D7800B2C197 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1B002E002F2C316400EEEE72 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = SmartTaskWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 32P3827347;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SmartTaskWidget;
+				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1B002E012F2C316400EEEE72 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = SmartTaskWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 32P3827347;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = SmartTaskWidget;
+				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		1B2DF1CA2F228EB0003459C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 32P3827347;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		1B2DF1CB2F228EB0003459C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 32P3827347;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		1B2DF1CD2F228EB0003459C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 32P3827347;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SmartTask.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SmartTask";
+			};
+			name = Debug;
+		};
+		1B2DF1CE2F228EB0003459C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 32P3827347;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SmartTask.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SmartTask";
+			};
+			name = Release;
+		};
+		1B2DF1D02F228EB0003459C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 32P3827347;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SmartTask;
+			};
+			name = Debug;
+		};
+		1B2DF1D12F228EB0003459C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 32P3827347;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = SmartTask;
+			};
+			name = Release;
+		};
+		1B94A8BB2F2C3D7800B2C197 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COPY_PHASE_STRIP = NO;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				PRODUCT_NAME = SmartTask;
+			};
+			name = Debug;
+		};
+		1B94A8BC2F2C3D7800B2C197 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COPY_PHASE_STRIP = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				PRODUCT_NAME = SmartTask;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1B002E032F2C316400EEEE72 /* Build configuration list for PBXNativeTarget "SmartTaskWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B002E002F2C316400EEEE72 /* Debug */,
+				1B002E012F2C316400EEEE72 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1B2DF19E2F228EAF003459C1 /* Build configuration list for PBXProject "SmartTask" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B2DF1CA2F228EB0003459C1 /* Debug */,
+				1B2DF1CB2F228EB0003459C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1B2DF1CC2F228EB0003459C1 /* Build configuration list for PBXNativeTarget "SmartTaskTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B2DF1CD2F228EB0003459C1 /* Debug */,
+				1B2DF1CE2F228EB0003459C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1B2DF1CF2F228EB0003459C1 /* Build configuration list for PBXNativeTarget "SmartTaskUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B2DF1D02F228EB0003459C1 /* Debug */,
+				1B2DF1D12F228EB0003459C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1B94A8BD2F2C3D9B00B2C197 /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B94A8BB2F2C3D7800B2C197 /* Debug */,
+				1B94A8BC2F2C3D7800B2C197 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1B2DF19B2F228EAF003459C1 /* Project object */;
+}
