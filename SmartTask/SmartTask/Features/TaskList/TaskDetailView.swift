@@ -62,7 +62,7 @@ struct TaskDetailView: View {
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .foregroundStyle(.tertiary)
                         
-                        TextField(NSLocalizedString("task_title_placeholder", comment: ""), text: $task.title, axis: .vertical)
+                        TextField(LocalizedStringKey("task_title_placeholder"), text: $task.title, axis: .vertical)
                             .font(.system(size: 32, weight: .heavy, design: .rounded))
                             .foregroundStyle(Color.darkText)
                     }
@@ -149,7 +149,7 @@ struct TaskDetailView: View {
                     }
                 }
             }) {
-                Text(task.isCompleted ? NSLocalizedString("status_todo", comment: "") : NSLocalizedString("status_completed", comment: ""))
+                Text(task.isCompleted ? LocalizedStringKey("status_todo") : LocalizedStringKey("status_completed"))
                     .font(.system(.headline, design: .rounded).weight(.bold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 18)

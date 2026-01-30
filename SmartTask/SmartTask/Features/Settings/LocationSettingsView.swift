@@ -59,7 +59,7 @@ struct LocationSettingsView: View {
                                 .clipShape(Circle())
                         }
                         
-                        Text(NSLocalizedString("places_title", comment: ""))
+                        Text("Lieux Favoris")
                             .font(.system(.subheadline, design: .rounded).weight(.bold))
                     }
                     .padding(.leading, 8)
@@ -74,13 +74,13 @@ struct LocationSettingsView: View {
                 
                 if appContainer.locationManager.authorizationStatus == .denied || appContainer.locationManager.authorizationStatus == .restricted {
                     VStack(spacing: 8) {
-                        Text(NSLocalizedString("location_denied_title", comment: ""))
+                        Text("Accès à la position refusé")
                             .font(.headline)
-                        Text(NSLocalizedString("location_denied_message", comment: ""))
+                        Text("Veuillez activer la localisation dans les réglages de votre iPhone pour utiliser le Magic Switch.")
                             .font(.caption)
                             .multilineTextAlignment(.center)
                         
-                        Button(NSLocalizedString("open_settings_button", comment: "")) {
+                        Button("Ouvrir les réglages") {
                             if let url = URL(string: UIApplication.openSettingsURLString) {
                                 UIApplication.shared.open(url)
                             }
@@ -98,17 +98,17 @@ struct LocationSettingsView: View {
                 Spacer()
                 
                 VStack(spacing: 20) {
-                    Text(NSLocalizedString("move_map_instruction", comment: ""))
+                    Text("Déplacez la carte pour définir vos zones de contexte.")
                         .font(.system(.subheadline, design: .rounded).weight(.medium))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                     
                     HStack(spacing: 16) {
-                        LocationActionButton(title: NSLocalizedString("home_button", comment: ""), icon: "house.fill", color: Color.Brand.personal) {
+                        LocationActionButton(title: "Domicile", icon: "house.fill", color: Color.Brand.personal) {
                             saveLocation(name: "Home")
                         }
                         
-                        LocationActionButton(title: NSLocalizedString("work_button", comment: ""), icon: "briefcase.fill", color: Color.Brand.work) {
+                        LocationActionButton(title: "Travail", icon: "briefcase.fill", color: Color.Brand.work) {
                             saveLocation(name: "Work")
                         }
                     }
@@ -121,11 +121,10 @@ struct LocationSettingsView: View {
                 .padding(.bottom, 20)
             }
         }
-        .alert(NSLocalizedString("location_saved_title", comment: ""), isPresented: $showingSaveAlert) {
-            Button(NSLocalizedString("ok_button", comment: ""), role: .cancel) { }
+        .alert("Lieu enregistré", isPresented: $showingSaveAlert) {
+            Button("OK", role: .cancel) { }
         } message: {
-            let name = savedLocationName == "Home" ? NSLocalizedString("home_button", comment: "").lowercased() : NSLocalizedString("work_button", comment: "").lowercased()
-            Text(String(format: NSLocalizedString("location_saved_message", comment: ""), name))
+            Text("Votre \(savedLocationName == "Home" ? "domicile" : "lieu de travail") a été mis à jour avec succès.")
         }
         .onAppear {
             appContainer.locationManager.rules = rules
@@ -138,6 +137,7 @@ struct LocationSettingsView: View {
     private func saveLocation(name: String) {
         guard let coord = centerCoordinate else { return }
         
+        // Update existing or create new
         if let existing = rules.first(where: { $0.name == name }) {
             existing.latitude = coord.latitude
             existing.longitude = coord.longitude

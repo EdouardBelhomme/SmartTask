@@ -150,11 +150,11 @@ struct FilteredTaskList: View {
                     .clipShape(Circle())
                     .shadow(color: .black.opacity(0.05), radius: 10)
                 
-                Text(NSLocalizedString("no_tasks_title", comment: ""))
+                Text(LocalizedStringKey("no_tasks_title"))
                     .font(.system(.title2, design: .rounded).weight(.bold))
                     .foregroundStyle(Color.darkText)
                 
-                Text(NSLocalizedString("no_tasks_desc", comment: ""))
+                Text(LocalizedStringKey("no_tasks_desc"))
                     .font(.system(.body, design: .rounded))
                     .foregroundStyle(.secondary)
             }
@@ -199,7 +199,7 @@ struct FilteredTaskList: View {
                             try? modelContext.save()
                             WidgetCenter.shared.reloadAllTimelines()
                         } label: {
-                            Label(NSLocalizedString("delete_button", comment: ""), systemImage: "trash")
+                            Label("delete_button", systemImage: "trash")
                         }
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -208,7 +208,7 @@ struct FilteredTaskList: View {
                             try? modelContext.save()
                             WidgetCenter.shared.reloadAllTimelines()
                         } label: {
-                            Label(NSLocalizedString("delete_button", comment: ""), systemImage: "trash")
+                            Label("delete_button", systemImage: "trash")
                         }
                     }
                 }
@@ -243,7 +243,7 @@ struct FilteredTaskSummary: View {
                     .font(.system(size: 42, weight: .heavy, design: .rounded))
                     .foregroundStyle(activeSummaryColor)
                 
-                Text(count == 0 ? NSLocalizedString("all_done_summary", comment: "") : NSLocalizedString("tasks_remaining_summary", comment: ""))
+                Text(count == 0 ? LocalizedStringKey("all_done_summary") : LocalizedStringKey("tasks_remaining_summary"))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
             }

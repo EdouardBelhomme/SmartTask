@@ -40,23 +40,15 @@
 "profile_section" = "Profile";
 "name_placeholder" = "Your Name";
 "places_section" = "Places";
-"no_places_saved" = "No places saved";
 "configure_places_button" = "Configure places";
-"permissions_section" = "Permissions";
-"open_settings_button" = "Open iPhone Settings";
-"permissions_description" = "For Magic Switch to work in the background, choose 'Always' in location settings.";
 "about_section" = "About";
-"version_label_title" = "Version";
+"version_label" = "Version 1.0.0";
 
 /* Location Settings */
 "places_title" = "My Places";
 "move_map_instruction" = "Move the map to set a location";
 "home_button" = "Home";
 "work_button" = "Work";
-"location_denied_title" = "Location Access Denied";
-"location_denied_message" = "Please enable location in your iPhone settings to use Magic Switch.";
-"location_saved_title" = "Location Saved";
-"location_saved_message" = "Your %@ has been updated successfully.";
 
 /* Categories */
 "category_work" = "Work";

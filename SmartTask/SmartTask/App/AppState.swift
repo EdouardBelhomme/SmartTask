@@ -5,7 +5,7 @@ import Observation
 final class AppState {
     static let shared = AppState()
     
-    private let defaults = UserDefaults(suiteName: "group.com.belhomme.SmartTask")
+    private let defaults = UserDefaults(suiteName: "group.Ed.SmartTask")
     
     var currentContext: String {
         didSet {
@@ -14,6 +14,6 @@ final class AppState {
     }
     
     private init() {
-        self.currentContext = UserDefaults(suiteName: "group.com.belhomme.SmartTask")?.string(forKey: "currentContext") ?? "All"
+        self.currentContext = UserDefaults(suiteName: "group.Ed.SmartTask")?.string(forKey: "currentContext") ?? "All"
     }
 }

@@ -30,7 +30,7 @@ struct AddTaskView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // --- HEADER ---
                 HStack {
-                    Text(NSLocalizedString("new_task_title", comment: ""))
+                    Text(LocalizedStringKey("new_task_title"))
                         .font(.system(.title, design: .rounded).weight(.heavy))
                         .foregroundStyle(Color.darkText)
                     
@@ -57,11 +57,11 @@ struct AddTaskView: View {
                             
                             // Champ Titre
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(NSLocalizedString("task_title_label", comment: ""))
+                                Text(LocalizedStringKey("task_title_label"))
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .foregroundStyle(.tertiary)
                                 
-                                TextField(NSLocalizedString("task_title_placeholder", comment: ""), text: $title, axis: .vertical)
+                                TextField(LocalizedStringKey("task_title_placeholder"), text: $title, axis: .vertical)
                                     .font(.system(.title3, design: .rounded).weight(.semibold))
                                     .foregroundStyle(Color.darkText)
                                     .onChange(of: title) { _, newValue in
@@ -94,7 +94,7 @@ struct AddTaskView: View {
                                             if let cat = parsed.category {
                                                 HStack(spacing: 4) {
                                                     Image(systemName: "tag.fill")
-                                                    Text(NSLocalizedString(cat.categoryLabel, comment: ""))
+                                                    Text(LocalizedStringKey(cat.categoryLabel))
                                                 }
                                                 .font(.system(size: 10, weight: .bold, design: .rounded))
                                                 .padding(.horizontal, 8)
@@ -119,11 +119,11 @@ struct AddTaskView: View {
                             
                             // Champ Détails
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(NSLocalizedString("notes_section", comment: ""))
+                                Text(LocalizedStringKey("notes_section"))
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .foregroundStyle(.tertiary)
                                 
-                                TextField(NSLocalizedString("notes_placeholder", comment: ""), text: $details, axis: .vertical)
+                                TextField(LocalizedStringKey("notes_placeholder"), text: $details, axis: .vertical)
                                     .font(.system(.body, design: .rounded))
                                     .foregroundStyle(Color.darkText)
                             }
@@ -132,7 +132,7 @@ struct AddTaskView: View {
                             
                             // Catégories
                             VStack(alignment: .leading, spacing: 12) {
-                                Text(NSLocalizedString("category_section", comment: ""))
+                                Text(LocalizedStringKey("category_section"))
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .foregroundStyle(.tertiary)
                                 
@@ -152,7 +152,7 @@ struct AddTaskView: View {
                             // Date Toggle
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack {
-                                    Label(NSLocalizedString("due_date_section", comment: ""), systemImage: "calendar")
+                                    Label(LocalizedStringKey("due_date_section"), systemImage: "calendar")
                                         .font(.system(size: 10, weight: .bold, design: .rounded))
                                         .foregroundStyle(.tertiary)
                                     Spacer()
@@ -180,7 +180,7 @@ struct AddTaskView: View {
                 
                 // --- ADD BUTTON ---
                 Button(action: addTask) {
-                    Text(NSLocalizedString("add_button", comment: ""))
+                    Text(LocalizedStringKey("add_button"))
                         .font(.system(.headline, design: .rounded).weight(.bold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 18)
@@ -233,7 +233,7 @@ struct CategoryChip: View {
     
     var body: some View {
         Button(action: action) {
-            Text(NSLocalizedString(category.categoryLabel, comment: ""))
+            Text(LocalizedStringKey(category.categoryLabel))
                 .font(.system(.caption, design: .rounded).weight(.bold))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
