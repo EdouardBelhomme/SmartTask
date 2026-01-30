@@ -11,6 +11,9 @@ import CoreLocation
 import AppIntents
 
 struct SmartTaskIntentsPackage: AppIntentsPackage {
+    static var intentClasses: [any AppIntent.Type] {
+        [AddTaskIntent.self, SmartTaskFocusFilter.self, CompleteTaskIntent.self]
+    }
 }
 
 @main
