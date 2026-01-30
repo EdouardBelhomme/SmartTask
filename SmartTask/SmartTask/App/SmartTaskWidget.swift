@@ -22,7 +22,7 @@ struct CompleteTaskIntent: AppIntent {
     
     @MainActor
     func perform() async throws -> some IntentResult {
-        guard let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.Ed.SmartTask") else {
+        guard let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask") else {
             return .result()
         }
         
@@ -61,7 +61,7 @@ struct Provider: TimelineProvider {
     }
     
     private func fetchTasks() -> [SimpleTask] {
-        guard let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.Ed.SmartTask") else {
+        guard let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask") else {
             return []
         }
         
@@ -69,7 +69,7 @@ struct Provider: TimelineProvider {
             let storeURL = groupURL.appendingPathComponent("SmartTask.sqlite")
             let container = try ModelContainer(for: TaskItem.self, configurations: ModelConfiguration(url: storeURL))
             
-            let contextName = UserDefaults(suiteName: "group.Ed.SmartTask")?.string(forKey: "currentContext") ?? "All"
+            let contextName = UserDefaults(suiteName: "group.com.belhomme.SmartTask")?.string(forKey: "currentContext") ?? "All"
             
             let descriptor = FetchDescriptor<TaskItem>(
                 predicate: #Predicate<TaskItem> { !$0.isCompleted },

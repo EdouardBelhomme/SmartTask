@@ -25,7 +25,7 @@ struct SmartTaskApp: App {
         ])
         
         // Tentative de récupération de l'URL de l'App Group
-        let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.Ed.SmartTask")
+        let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask")
         
         // Fallback sur le dossier documents local si l'App Group n'est pas dispo
         let storeURL = groupURL?.appendingPathComponent("SmartTask.sqlite") 
