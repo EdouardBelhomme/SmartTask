@@ -13,6 +13,7 @@ struct TaskListView: View {
     @Environment(AppState.self) private var appState
     @Environment(AppContainer.self) private var appContainer
     @Environment(\.modelContext) private var modelContext
+    @Query private var rules: [ContextRule]
     @AppStorage("userName") private var userName: String = "Edouard"
     
     @State private var showingAddTask = false
@@ -35,34 +36,43 @@ struct TaskListView: View {
             
             Color.offWhite.ignoresSafeArea()
             
-            VStack(spacing: 0) {
-                // --- HEADER ---
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(Date().formatted(date: .complete, time: .omitted).capitalized)
-                                .font(.system(.caption, design: .rounded).weight(.bold))
-                                .foregroundStyle(.secondary)
-                                .padding(.top, 4)
-                            
+            List {
+                // --- HEADER SCROLLABLE ---
+                Group {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(Date().formatted(date: .complete, time: .omitted).capitalized)
+                            .font(.system(.caption, design: .rounded).weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 4)
+                        
+                        HStack(alignment: .top) {
                             Text(greetingText)
                                 .font(.system(size: 34, weight: .black, design: .rounded))
                                 .foregroundStyle(Color.darkText)
-                        }
-                        Spacer()
-                        Button { showingSettings = true } label: {
-                            Image(systemName: "person.crop.circle.fill")
-                                .font(.system(size: 32))
-                                .foregroundStyle(Color.gray.opacity(0.8))
-                                .padding(8)
-                                .background(Color.white)
-                                .clipShape(Circle())
-                                .shadow(color: .black.opacity(0.05), radius: 5)
+                            Spacer()
+                            Button { showingSettings = true } label: {
+                                Image(systemName: "person.crop.circle.fill")
+                                    .font(.system(size: 32))
+                                    .foregroundStyle(Color.gray.opacity(0.8))
+                                    .padding(8)
+                                    .background(Color.white)
+                                    .clipShape(Circle())
+                                    .shadow(color: .black.opacity(0.05), radius: 5)
+                            }
                         }
                     }
-                    .padding(.horizontal, 24)
-                    
-                    VStack(spacing: 16) {
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 4)
+                }
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 0, trailing: 16))
+                
+                // --- FILTRES STICKY ---
+                Section {
+                    FilteredTaskList(filter: appState.currentContext == "All" ? nil : appState.currentContext, showConfetti: $showConfetti)
+                } header: {
+                    VStack(spacing: 0) {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
                                 FilterChip(title: NSLocalizedString("filter_all", comment: ""), icon: "tray.full", isSelected: appState.currentContext == "All") {
@@ -78,20 +88,31 @@ struct TaskListView: View {
                                     withAnimation { appState.currentContext = "Shopping" }
                                 }
                             }
-                            .padding(.horizontal, 24) 
-                            .padding(.vertical, 4)
-                        }
-
-                        FilteredTaskSummary(filter: appState.currentContext == "All" ? nil : appState.currentContext)
                             .padding(.horizontal, 24)
+                            .padding(.vertical, 12)
+                        }
+                        
+                        FilteredTaskSummary(filter: appState.currentContext == "All" ? nil : appState.currentContext)
+                             .padding(.horizontal, 16)
+                             .padding(.bottom, 4)
                     }
+                    .background(Color.offWhite)
+                    .listRowInsets(EdgeInsets())
                 }
-                .padding(.top, 10)
-                .padding(.bottom, 16)
-                .background(Color.offWhite.ignoresSafeArea())
-                
-                FilteredTaskList(filter: appState.currentContext == "All" ? nil : appState.currentContext, showConfetti: $showConfetti)
             }
+            .listStyle(.plain)
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .contentMargins(.bottom, 100, for: .scrollContent)
+            .background(Color.offWhite)
+            
+            // --- STATUS BAR OPAQUE LAYER ---
+            Rectangle()
+                .fill(Color.offWhite)
+                .ignoresSafeArea(.container, edges: .top)
+                .frame(height: 0)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .allowsHitTesting(false)
             
             // --- MAGIC FAB ---
             Button(action: { showingAddTask = true }) {
@@ -118,6 +139,10 @@ struct TaskListView: View {
         .sheet(isPresented: $showingSettings) { SettingsView() }
         .onAppear {
             appContainer.locationManager.requestPermission()
+            appContainer.locationManager.rules = rules
+        }
+        .onChange(of: rules) { _, newRules in
+            appContainer.locationManager.rules = newRules
         }
     }
 }
@@ -140,7 +165,6 @@ struct FilteredTaskList: View {
     
     var body: some View {
         if tasks.isEmpty {
-            Spacer()
             VStack(spacing: 16) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 60))
@@ -158,68 +182,61 @@ struct FilteredTaskList: View {
                     .font(.system(.body, design: .rounded))
                     .foregroundStyle(.secondary)
             }
-            Spacer()
+            .frame(maxWidth: .infinity, minHeight: 300)
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
         } else {
-            List {
-                ForEach(tasks) { task in
-                    ZStack {
-                        NavigationLink(destination: TaskDetailView(task: task)) {
-                            EmptyView()
-                        }
-                        .opacity(0)
-                        
-                        TaskCard(task: task) {
-                            withAnimation {
-                                task.isCompleted.toggle()
-                                if task.isCompleted {
-                                    showConfetti = true
-                                    let generator = UINotificationFeedbackGenerator()
-                                    generator.notificationOccurred(.success)
-                                    
-                                    try? modelContext.save()
-                                    WidgetCenter.shared.reloadAllTimelines()
-                                    
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                                        showConfetti = false
-                                    }
-                                } else {
-                                    try? modelContext.save()
-                                    WidgetCenter.shared.reloadAllTimelines()
+            ForEach(tasks) { task in
+                ZStack {
+                    NavigationLink(destination: TaskDetailView(task: task)) {
+                        EmptyView()
+                    }
+                    .opacity(0)
+                    
+                    TaskCard(task: task) {
+                        withAnimation {
+                            task.isCompleted.toggle()
+                            if task.isCompleted {
+                                showConfetti = true
+                                let generator = UINotificationFeedbackGenerator()
+                                generator.notificationOccurred(.success)
+                                
+                                try? modelContext.save()
+                                WidgetCenter.shared.reloadAllTimelines()
+                                
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                                    showConfetti = false
                                 }
+                            } else {
+                                try? modelContext.save()
+                                WidgetCenter.shared.reloadAllTimelines()
                             }
                         }
                     }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button(role: .destructive) {
-                            modelContext.delete(task)
-                            try? modelContext.save()
-                            WidgetCenter.shared.reloadAllTimelines()
-                        } label: {
-                            Label("delete_button", systemImage: "trash")
-                        }
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button(role: .destructive) {
-                            modelContext.delete(task)
-                            try? modelContext.save()
-                            WidgetCenter.shared.reloadAllTimelines()
-                        } label: {
-                            Label("delete_button", systemImage: "trash")
-                        }
+                }
+                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)) // Full width row
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button(role: .destructive) {
+                        modelContext.delete(task)
+                        try? modelContext.save()
+                        WidgetCenter.shared.reloadAllTimelines()
+                    } label: {
+                        Label("delete_button", systemImage: "trash")
                     }
                 }
-                
-                Color.clear.frame(height: 100)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    Button(role: .destructive) {
+                        modelContext.delete(task)
+                        try? modelContext.save()
+                        WidgetCenter.shared.reloadAllTimelines()
+                    } label: {
+                        Label("delete_button", systemImage: "trash")
+                    }
+                }
             }
-            .listStyle(.plain)
-            .scrollIndicators(.hidden)
-            .background(Color.clear)
         }
     }
 }

@@ -18,7 +18,10 @@ struct AddTaskView: View {
     @State private var dueDate: Date = Date()
     @State private var hasDueDate: Bool = false
     @State private var category: String = "Personal"
-    @State private var parsedTasks: [ParsedTask] = []
+    
+    // Animation triggers
+    @State private var datePulse: Bool = false
+    @State private var categoryPulse: Bool = false
     
     private let parser = NLPParser()
     let categories = ["Personal", "Work", "Shopping", "Health"]
@@ -65,54 +68,39 @@ struct AddTaskView: View {
                                     .font(.system(.title3, design: .rounded).weight(.semibold))
                                     .foregroundStyle(Color.darkText)
                                     .onChange(of: title) { _, newValue in
-                                        if !newValue.isEmpty {
-                                            parsedTasks = parser.parseComplexIntent(newValue)
-                                        } else {
-                                            parsedTasks = []
-                                        }
-                                    }
-                            }
-                            
-                            if !parsedTasks.isEmpty {
-                                VStack(alignment: .leading, spacing: 10) {
-                                    ForEach(0..<parsedTasks.count, id: \.self) { index in
-                                        let parsed = parsedTasks[index]
-                                        HStack(spacing: 10) {
-                                            if let date = parsed.date {
-                                                HStack(spacing: 4) {
-                                                    Image(systemName: "calendar")
-                                                    Text(date, format: .dateTime.day().month().hour().minute())
+                                        guard !newValue.isEmpty else { return }
+                                        
+                                        // Reactive NLP Parsing
+                                        let results = parser.parseComplexIntent(newValue)
+                                        if let result = results.first {
+                                            // Update Date
+                                            if let detectedDate = result.date {
+                                                if !hasDueDate || abs(detectedDate.timeIntervalSince(dueDate)) > 60 {
+                                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
+                                                        dueDate = detectedDate
+                                                        hasDueDate = true
+                                                        datePulse = true
+                                                    }
+                                                    // Reset pulse
+                                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                                        datePulse = false
+                                                    }
                                                 }
-                                                .font(.system(size: 10, weight: .bold, design: .rounded))
-                                                .padding(.horizontal, 8)
-                                                .padding(.vertical, 4)
-                                                .background(Color.Brand.primary.opacity(0.1))
-                                                .foregroundStyle(Color.Brand.primary)
-                                                .clipShape(Capsule())
                                             }
                                             
-                                            if let cat = parsed.category {
-                                                HStack(spacing: 4) {
-                                                    Image(systemName: "tag.fill")
-                                                    Text(LocalizedStringKey(cat.categoryLabel))
+                                            // Update Category
+                                            if let detectedCategory = result.category, detectedCategory != category {
+                                                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
+                                                    category = detectedCategory
+                                                    categoryPulse = true
                                                 }
-                                                .font(.system(size: 10, weight: .bold, design: .rounded))
-                                                .padding(.horizontal, 8)
-                                                .padding(.vertical, 4)
-                                                .background(cat.categoryColor.opacity(0.1))
-                                                .foregroundStyle(cat.categoryColor)
-                                                .clipShape(Capsule())
+                                                // Reset pulse
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                                    categoryPulse = false
+                                                }
                                             }
-                                            
-                                            Text(parsed.title)
-                                                .font(.system(size: 12, weight: .medium, design: .rounded))
-                                                .foregroundStyle(.secondary)
-                                                .lineLimit(1)
                                         }
                                     }
-                                }
-                                .padding(.top, 4)
-                                .transition(.move(edge: .top).combined(with: .opacity))
                             }
                             
                             Divider()
@@ -142,6 +130,8 @@ struct AddTaskView: View {
                                             CategoryChip(category: cat, isSelected: category == cat) {
                                                 withAnimation { category = cat }
                                             }
+                                            .scaleEffect((categoryPulse && category == cat) ? 1.1 : 1.0)
+                                            .animation(.spring(response: 0.3, dampingFraction: 0.5), value: categoryPulse)
                                         }
                                     }
                                 }
@@ -159,6 +149,8 @@ struct AddTaskView: View {
                                     Toggle("", isOn: $hasDueDate)
                                         .labelsHidden()
                                         .tint(Color.Brand.primary)
+                                        .scaleEffect(datePulse ? 1.1 : 1.0)
+                                        .animation(.spring(response: 0.3, dampingFraction: 0.5), value: datePulse)
                                 }
                                 
                                 if hasDueDate {
@@ -166,6 +158,13 @@ struct AddTaskView: View {
                                         .datePickerStyle(.compact)
                                         .labelsHidden()
                                         .transition(.move(edge: .top).combined(with: .opacity))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 8)
+                                                .stroke(Color.Brand.primary.opacity(datePulse ? 0.5 : 0), lineWidth: 2)
+                                                .scaleEffect(datePulse ? 1.05 : 1.0)
+                                                .opacity(datePulse ? 1 : 0)
+                                        )
+                                        .animation(.default, value: datePulse)
                                 }
                             }
                         }
@@ -199,21 +198,21 @@ struct AddTaskView: View {
         let input = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { return }
         
+        // Use the parser to get the CLEAN title (stripping the date text)
+        // But use our STATE variables for the actual metadata, as they might have been manually edited
         let results = parser.parseComplexIntent(input)
+        let cleanTitle = results.first?.title ?? input
         
         withAnimation {
-            for result in results {
-                let finalDate = hasDueDate ? dueDate : result.date
-                let finalCategory = (category != "Personal") ? category : (result.category ?? "Personal")
-                
-                let newTask = TaskItem(
-                    title: result.title,
-                    details: result.details ?? details,
-                    dueDate: finalDate,
-                    category: finalCategory
-                )
-                modelContext.insert(newTask)
-            }
+            let finalDate = hasDueDate ? dueDate : nil
+            
+            let newTask = TaskItem(
+                title: cleanTitle,
+                details: details,
+                dueDate: finalDate,
+                category: category
+            )
+            modelContext.insert(newTask)
         }
         
         try? modelContext.save()

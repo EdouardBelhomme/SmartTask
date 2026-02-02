@@ -87,6 +87,7 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingLocations) {
                 LocationSettingsView()
+                    .environment(\.modelContext, modelContext)
             }
         }
     }

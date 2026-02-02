@@ -17,7 +17,7 @@ final class ContextRule {
     var longitude: Double
     var radius: Double // in meters
     
-    init(id: UUID = UUID(), name: String, latitude: Double, longitude: Double, radius: Double = 100.0) {
+    init(id: UUID = UUID(), name: String, latitude: Double, longitude: Double, radius: Double = 200.0) {
         self.id = id
         self.name = name
         self.latitude = latitude
