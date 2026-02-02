@@ -63,9 +63,6 @@ struct TaskListView: View {
                     .padding(.horizontal, 24)
                     
                     VStack(spacing: 16) {
-                        FilteredTaskSummary(filter: appState.currentContext == "All" ? nil : appState.currentContext)
-                            .padding(.horizontal, 24)
-                        
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
                                 FilterChip(title: NSLocalizedString("filter_all", comment: ""), icon: "tray.full", isSelected: appState.currentContext == "All") {
@@ -84,6 +81,9 @@ struct TaskListView: View {
                             .padding(.horizontal, 24) 
                             .padding(.vertical, 4)
                         }
+
+                        FilteredTaskSummary(filter: appState.currentContext == "All" ? nil : appState.currentContext)
+                            .padding(.horizontal, 24)
                     }
                 }
                 .padding(.top, 10)
