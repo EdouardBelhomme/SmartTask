@@ -9,42 +9,56 @@ import SwiftUI
 import SwiftData
 
 struct SettingsView: View {
+    @Environment(AppContainer.self) private var appContainer
     @Environment(\.modelContext) private var modelContext
-    @Query private var rules: [ContextRule]
+    @Query private var profiles: [UserProfile]
     
-    @AppStorage("userName") private var userName: String = ""
     @State private var showingLocations = false
     @Environment(\.dismiss) var dismiss
+    
+    private var userNameBinding: Binding<String> {
+        Binding(
+            get: { profiles.first?.name ?? "" },
+            set: { newValue in
+                if let profile = profiles.first {
+                    profile.name = newValue
+                } else {
+                    let newProfile = UserProfile(name: newValue)
+                    modelContext.insert(newProfile)
+                }
+            }
+        )
+    }
     
     var body: some View {
         NavigationStack {
             Form {
                 Section(header: Text("Profil")) {
-                    TextField("Votre Prénom", text: $userName)
+                    TextField("Votre Prénom", text: userNameBinding)
                 }
                 
                 Section(header: Text("Mes Lieux Configurés")) {
-                    if rules.isEmpty {
+                    if appContainer.locationManager.savedLocations.isEmpty {
                         Text("Aucun lieu enregistré")
                             .foregroundStyle(.secondary)
                             .font(.footnote)
                     } else {
-                        ForEach(rules) { rule in
+                        ForEach(appContainer.locationManager.savedLocations) { location in
                             HStack {
-                                Image(systemName: rule.name == "Home" ? "house.fill" : "briefcase.fill")
-                                    .foregroundStyle(rule.name == "Home" ? Color.Brand.personal : Color.Brand.work)
+                                Image(systemName: location.name == "Personal" ? "house.fill" : "briefcase.fill")
+                                    .foregroundStyle(location.name == "Personal" ? Color.Brand.personal : Color.Brand.work)
                                     .frame(width: 30)
                                 
                                 VStack(alignment: .leading) {
-                                    Text(rule.name == "Home" ? "Domicile" : "Travail")
+                                    Text(location.name == "Personal" ? "Domicile" : "Travail")
                                         .font(.headline)
-                                    Text("\(rule.latitude, specifier: "%.4f"), \(rule.longitude, specifier: "%.4f")")
+                                    Text("\(location.latitude, specifier: "%.4f"), \(location.longitude, specifier: "%.4f")")
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                 }
                             }
                         }
-                        .onDelete(perform: deleteRules)
+                        .onDelete(perform: deleteLocation)
                     }
                     
                     Button {
@@ -81,20 +95,22 @@ struct SettingsView: View {
             .navigationTitle("Paramètres")
             .toolbar {
                 Button("OK") {
-                    if userName.isEmpty { userName = "Utilisateur" }
+                    if let profile = profiles.first, profile.name.isEmpty {
+                        profile.name = "Utilisateur"
+                    }
                     dismiss()
                 }
             }
             .sheet(isPresented: $showingLocations) {
                 LocationSettingsView()
-                    .environment(\.modelContext, modelContext)
             }
         }
     }
     
-    private func deleteRules(at offsets: IndexSet) {
+    private func deleteLocation(at offsets: IndexSet) {
         for index in offsets {
-            modelContext.delete(rules[index])
+            let location = appContainer.locationManager.savedLocations[index]
+            appContainer.locationManager.deleteLocation(name: location.name)
         }
     }
 }

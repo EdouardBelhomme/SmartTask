@@ -6,8 +6,9 @@
 //
 
 import SwiftUI
+import UIKit
 
-// --- EXTENSION HEX ---
+// --- EXTENSIONS HEX ROBUSTES ---
 extension Color {
     init(hex: String) {
         let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
@@ -34,47 +35,98 @@ extension Color {
     }
 }
 
-// --- PALETTE "TERRACOTTA & SAGE" ---
+// --- COULEURS STATIQUES POUR LE RENDU ---
+// Ces couleurs servent de base pour les modificateurs adaptatifs
 extension Color {
-    // Background principal - Crème chaud
-    static let offWhite = Color(hex: "F6F3EE")
+    static let lightOffWhite = Color(hex: "F6F3EE")
+    static let darkOffWhite = Color.black
     
-    // Texte principal - Gris chaud
-    static let darkText = Color(hex: "3D405B")
-    // Texte secondaire - Gris doux (pour les sous-titres)
-    static let softText = Color(hex: "7A7A7A")
+    static let lightCard = Color.white
+    static let darkCard = Color(hex: "1C1C1E")
+}
+
+// --- PALETTE PUBLIQUE (API) ---
+// Ces propriétés sont utilisées dans les vues. On utilise UIColor ici de manière
+// simple (sans provider dynamique complexe) ou des couleurs système pour éviter le crash.
+extension Color {
+    // Texte principal
+    static var darkText: Color {
+        return Color.primary
+    }
+    
+    // Texte secondaire (Gris doux)
+    static var softText: Color {
+        return Color.secondary
+    }
+    
+    // Background principal (Fallback si le modifier n'est pas utilisé)
+    static var offWhite: Color {
+        return Color(UIColor.systemGroupedBackground)
+    }
+    
+    // Background des cartes (Fallback)
+    static var cardBackground: Color {
+        return Color(UIColor.secondarySystemGroupedBackground)
+    }
     
     struct Brand {
-        // Couleurs de catégories vibrantes mais douces
-        static let work = Color(hex: "3D405B") // Reprise du gris chaud pour le travail (pro)
-        static let personal = Color(hex: "E07A5F") // Terracotta pour le perso (chaleur)
-        static let shopping = Color(hex: "F2CC8F") // Jaune moutarde doux pour les courses
-        static let health = Color(hex: "81B29A") // Vert sauge pour la santé
+        static let work = Color(hex: "3D405B")
+        static let personal = Color(hex: "E07A5F")
+        static let shopping = Color(hex: "F2CC8F")
+        static let health = Color(hex: "81B29A")
         
-        // La couleur "Signature" : Terracotta moderne
         static let primary = Color(hex: "E07A5F")
-        // Accent secondaire : Vert sauge
         static let secondary = Color(hex: "81B29A")
     }
     
     struct Gradients {
-        // Dégradé Terracotta doux
         static let primary = LinearGradient(
-            colors: [Color(hex: "E07A5F"), Color(hex: "E6967A")],
+            colors: [Color.Brand.primary, Color.Brand.primary.opacity(0.8)],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
     }
 }
 
-// --- EXTENSIONS UTILES ---
+// --- TYPOGRAPHY ---
+extension Font {
+    struct App {
+        static let title = Font.system(.title, design: .rounded).weight(.bold)
+        static let title2 = Font.system(.title2, design: .rounded).weight(.semibold)
+        static let title3 = Font.system(.title3, design: .rounded).weight(.semibold)
+        static let body = Font.system(.body, design: .rounded)
+    }
+}
+
+// --- MODIFICATEURS ADAPTATIFS (THREAD-SAFE) ---
+struct AdaptiveBackground: ViewModifier {
+    @Environment(\.colorScheme) var colorScheme
+    
+    func body(content: Content) -> some View {
+        content
+            .background(colorScheme == .dark ? Color.darkOffWhite : Color.lightOffWhite)
+    }
+}
+
+struct AdaptiveCardBackground: ViewModifier {
+    @Environment(\.colorScheme) var colorScheme
+    let cornerRadius: CGFloat
+    
+    func body(content: Content) -> some View {
+        content
+            .background(colorScheme == .dark ? Color.darkCard : Color.lightCard)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
+    }
+}
+
 extension View {
+    func adaptiveBackground() -> some View {
+        self.modifier(AdaptiveBackground())
+    }
+    
     func cardStyle() -> some View {
-        self
-            .padding()
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .shadow(color: Color.Brand.primary.opacity(0.08), radius: 15, x: 0, y: 6) // Ombre teintée terracotta très légère
+        self.modifier(AdaptiveCardBackground(cornerRadius: 24))
     }
     
     func titleStyle() -> some View {

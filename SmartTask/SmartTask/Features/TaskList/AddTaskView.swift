@@ -19,6 +19,11 @@ struct AddTaskView: View {
     @State private var hasDueDate: Bool = false
     @State private var category: String = "Personal"
     
+    // Reminders
+    @State private var reminder24h: Bool = false
+    @State private var reminder1h: Bool = true
+    @State private var reminderAtDeadline: Bool = true
+    
     // Animation triggers
     @State private var datePulse: Bool = false
     @State private var categoryPulse: Bool = false
@@ -46,7 +51,7 @@ struct AddTaskView: View {
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(.secondary)
                             .padding(10)
-                            .background(Color.white)
+                            .adaptiveBackground()
                             .clipShape(Circle())
                             .shadow(color: .black.opacity(0.05), radius: 5)
                     }
@@ -98,6 +103,11 @@ struct AddTaskView: View {
                                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                                     categoryPulse = false
                                                 }
+                                            }
+                                            
+                                            // Update Details (only if current details are empty or we are in complex intent)
+                                            if let detectedDetails = result.details, details.isEmpty {
+                                                details = detectedDetails
                                             }
                                         }
                                     }
@@ -165,13 +175,26 @@ struct AddTaskView: View {
                                                 .opacity(datePulse ? 1 : 0)
                                         )
                                         .animation(.default, value: datePulse)
+                                    
+                                    // Reminder Selection
+                                    VStack(alignment: .leading, spacing: 10) {
+                                        Text(LocalizedStringKey("reminders_section"))
+                                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                                            .foregroundStyle(.tertiary)
+                                        
+                                        HStack(spacing: 8) {
+                                            ReminderChip(title: "24h", isSelected: reminder24h) { reminder24h.toggle() }
+                                            ReminderChip(title: "1h", isSelected: reminder1h) { reminder1h.toggle() }
+                                            ReminderChip(title: "Deadline", isSelected: reminderAtDeadline) { reminderAtDeadline.toggle() }
+                                        }
+                                    }
+                                    .padding(.top, 8)
+                                    .transition(.opacity)
                                 }
                             }
                         }
                         .padding(24)
-                        .background(Color.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .shadow(color: Color.black.opacity(0.04), radius: 15, x: 0, y: 10)
+                        .cardStyle()
                         .padding(.horizontal, 20)
                     }
                     .padding(.bottom, 120)
@@ -198,21 +221,34 @@ struct AddTaskView: View {
         let input = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { return }
         
-        // Use the parser to get the CLEAN title (stripping the date text)
-        // But use our STATE variables for the actual metadata, as they might have been manually edited
+        // Parse the complex intent to handle multiple tasks
         let results = parser.parseComplexIntent(input)
-        let cleanTitle = results.first?.title ?? input
         
         withAnimation {
-            let finalDate = hasDueDate ? dueDate : nil
-            
-            let newTask = TaskItem(
-                title: cleanTitle,
-                details: details,
-                dueDate: finalDate,
-                category: category
-            )
-            modelContext.insert(newTask)
+            for result in results {
+                // If we have multiple results, each might have its own date/category/details
+                // If they don't, we fallback to the UI state
+                let taskDate = result.date ?? (hasDueDate ? dueDate : nil)
+                let taskCategory = result.category ?? category
+                
+                // For details: if the parser extracted specific details for this segment, use them.
+                // Otherwise, if there's only one result, use the UI's details field.
+                let taskDetails = result.details ?? (results.count == 1 ? details : "")
+                
+                let newTask = TaskItem(
+                    title: result.title,
+                    details: taskDetails,
+                    dueDate: taskDate,
+                    category: taskCategory,
+                    reminder24h: results.count == 1 ? reminder24h : false,
+                    reminder1h: results.count == 1 ? reminder1h : true,
+                    reminderAtDeadline: results.count == 1 ? reminderAtDeadline : true
+                )
+                modelContext.insert(newTask)
+                
+                // Schedule notifications
+                NotificationService.shared.scheduleReminders(for: newTask)
+            }
         }
         
         try? modelContext.save()
@@ -222,6 +258,29 @@ struct AddTaskView: View {
         generator.notificationOccurred(.success)
         
         dismiss()
+    }
+}
+
+struct ReminderChip: View {
+    let title: String
+    let isSelected: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(isSelected ? Color.Brand.primary : Color.offWhite)
+                .foregroundStyle(isSelected ? .white : Color.softText)
+                .clipShape(Capsule())
+                .overlay(
+                    Capsule()
+                        .stroke(isSelected ? Color.clear : Color.gray.opacity(0.1), lineWidth: 1)
+                )
+        }
+        .buttonStyle(.plain)
     }
 }
 

@@ -47,6 +47,13 @@ struct TaskCard: View {
                         .foregroundStyle(task.isCompleted ? .secondary : Color.darkText)
                         .lineLimit(2)
                     
+                    if !task.details.isEmpty {
+                        Text(task.details)
+                            .font(.system(.caption, design: .rounded))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    
                     HStack(spacing: 8) {
                         // Priority indicator if relevant
                         if task.priority > 0 {
@@ -81,10 +88,7 @@ struct TaskCard: View {
             .padding(.vertical, 16)
             .padding(.horizontal, 16)
         }
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .shadow(color: (task.isCompleted ? Color.black : contextColor).opacity(0.08), radius: 15, x: 0, y: 8)
-        .opacity(task.isCompleted ? 0.6 : 1.0)
+        .cardStyle()
         .padding(.horizontal, 20)
     }
     

@@ -57,13 +57,17 @@ class NLPParser {
         var currentSegmentStart = text.startIndex
         
         tagger.enumerateTags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass) { tag, tokenRange in
-            if let tag = tag, tag == .conjunction {
-                let word = String(text[tokenRange]).lowercased()
-                if ["et", "and", "y", "und", "puis", "then", "ensuite"].contains(word) {
+            let word = String(text[tokenRange]).lowercased()
+            
+            // We split only if the conjunction is surrounded by enough context (not at start or end)
+            if (tag == .conjunction || ["et", "and", "ensuite", "then"].contains(word)) {
+                let distanceToStart = text.distance(from: currentSegmentStart, to: tokenRange.lowerBound)
+                let distanceToEnd = text.distance(from: tokenRange.upperBound, to: text.endIndex)
+                
+                // Lowered threshold to 5 characters to allow splitting "Buy milk and..."
+                if distanceToStart >= 5 && distanceToEnd >= 5 {
                     let segment = String(text[currentSegmentStart..<tokenRange.lowerBound])
-                    if !segment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        segments.append(segment)
-                    }
+                    segments.append(segment)
                     currentSegmentStart = tokenRange.upperBound
                 }
             }
@@ -80,18 +84,17 @@ class NLPParser {
     }
     
     func parse(_ text: String) -> ParsedTask {
-        var processingText = text
+        let processingText = text
         var detectedDate: Date? = nil
         
-        // 1. Date Extraction
+        // 1. Date Extraction (Save original text for title/details split before stripping date)
         let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue)
         let range = NSRange(location: 0, length: processingText.utf16.count)
         
         if let match = detector?.firstMatch(in: processingText, options: [], range: range) {
             detectedDate = match.date
-            if let swiftRange = Range(match.range, in: processingText) {
-                processingText.replaceSubrange(swiftRange, with: " ")
-            }
+            // We don't remove the date yet to keep sentence structure for splitting, 
+            // but we'll clean the title later.
         }
         
         // 2. Adjust default "evening" time to 22:00
@@ -112,7 +115,16 @@ class NLPParser {
         let category = detectCategory(fullContentToCheck)
         
         // 5. Final Normalization & Reformulation
-        let cleanTitle = normalizeText(title)
+        var cleanTitle = normalizeText(title)
+        
+        // Strip date from title if detected
+        if let match = detector?.firstMatch(in: cleanTitle, options: [], range: NSRange(location: 0, length: cleanTitle.utf16.count)) {
+            if let swiftRange = Range(match.range, in: cleanTitle) {
+                cleanTitle.removeSubrange(swiftRange)
+                cleanTitle = normalizeText(cleanTitle)
+            }
+        }
+        
         let cleanDetails = details != nil ? normalizeText(details!) : nil
         
         return ParsedTask(title: cleanTitle, details: cleanDetails, date: detectedDate, category: category)
@@ -123,20 +135,23 @@ class NLPParser {
         var splitIndex: String.Index? = nil
         var wordCount = 0
         
-        let strongDetailTriggers = ["pour", "avec", "avant", "afin", "with", "before", "for", "to"]
+        // Only split if we have enough words to form a meaningful title
+        let strongDetailTriggers = ["pour", "avec", "afin", "with", "for", "to"] // Removed "before", "after" as they are often part of the title
         let linkers = ["de", "du", "des", "le", "la", "les", "un", "une", "of", "the", "a", "an", "my", "mon", "ma", "mes"]
         
         tagger.enumerateTags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass) { tag, tokenRange in
             wordCount += 1
             let word = String(text[tokenRange]).lowercased()
             
-            if wordCount > 3 {
+            // We need a title of at least 4-5 words before we start splitting into details
+            if wordCount > 5 {
                 if strongDetailTriggers.contains(word) {
                     splitIndex = tokenRange.lowerBound
                     return false
                 }
                 
-                if tag == .preposition && !linkers.contains(word) {
+                // Don't split on simple prepositions like "of" or "de"
+                if tag == .preposition && !linkers.contains(word) && word.count > 2 {
                     splitIndex = tokenRange.lowerBound
                     return false
                 }
@@ -183,6 +198,17 @@ class NLPParser {
         let langCode = language.rawValue.prefix(2).lowercased()
         let supportedLang = ["en", "fr", "es", "de"].contains(langCode) ? String(langCode) : "en"
         
+        // 1. PRIORITÉ : Recherche par mots-clés exacts (Ancrages)
+        for (category, anchorsByLang) in categoryAnchors {
+            guard let anchors = anchorsByLang[supportedLang] else { continue }
+            for anchor in anchors {
+                if lowerText.contains(anchor) {
+                    return category
+                }
+            }
+        }
+        
+        // 2. SECONDAIRE : Recherche par proximité vectorielle (Embeddings)
         var vectorCategory: String? = nil
         if let embedding = NLEmbedding.wordEmbedding(for: language) {
             var significantWords: [String] = []
@@ -209,15 +235,6 @@ class NLPParser {
                 }
             }
             if bestScore < 0.7 { return vectorCategory }
-        }
-        
-        for (category, anchorsByLang) in categoryAnchors {
-            guard let anchors = anchorsByLang[supportedLang] else { continue }
-            for anchor in anchors {
-                if lowerText.contains(anchor) {
-                    return category
-                }
-            }
         }
         
         return vectorCategory

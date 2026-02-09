@@ -1,6 +1,11 @@
 ---
-name: party-mode
-description: Orchestrates group discussions between all installed BMAD agents, enabling natural multi-agent conversations
+stepsCompleted: [1, 2]
+workflowType: 'party-mode'
+user_name: 'Edouard'
+date: 'Tuesday, February 3, 2026'
+agents_loaded: true
+party_active: false
+exit_triggers: ['*exit', 'goodbye', 'end party', 'quit']
 ---
 
 # Party Mode Workflow
@@ -99,7 +104,7 @@ For each user message or topic:
 **Priority Handling:**
 
 - If user addresses specific agent by name, prioritize that agent + 1-2 complementary agents
-- Rotate agent selection to ensure diverse participation over time
+- Rotate agent participation over time to ensure inclusive discussion
 - Enable natural cross-talk and agent-to-agent interactions
 
 ### Conversation Orchestration

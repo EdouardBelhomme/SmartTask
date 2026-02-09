@@ -29,7 +29,7 @@ struct SmartTaskFocusFilter: SetFocusFilterIntent {
                 AppState.shared.currentContext = context
             }
             
-            let defaults = UserDefaults(suiteName: "group.Ed.SmartTask")
+            let defaults = UserDefaults(suiteName: "group.com.belhomme.SmartTask")
             defaults?.set(context, forKey: "currentContext")
         }
         return .result()

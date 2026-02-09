@@ -48,15 +48,15 @@
 **Environnement de développement :**
 
 * **IDE :** Xcode 26.2
-* **Matériel :** MacBook Pro / iPhone
+* **Matériel :** MacBook Pro / iPhone 15 Pro
 * **CI/CD :** Github Actions (Workflow de build et test automatisé).
 
 **Stack Technique (Native iOS) :**
 
 * **Langage :** Swift
 * **Interface :** SwiftUI
-* **Persistance & Synchro :** SwiftData avec option *Host in CloudKit* activée pour une synchronisation transparente et sécurisée entre appareils.
-* **Tests :** Swift Testing pour les tests unitaires et UI.
+* **Persistance :** SwiftData en mode local strict (Privacy First). Aucune donnée ne quitte l'appareil.
+* **Tests :** Stratégie hybride utilisant **Swift Testing** pour la logique métier (Unit Tests) et **XCTest** pour les parcours utilisateurs (UI Tests).
 
 **Frameworks Système Clés :**
 
@@ -72,7 +72,7 @@ Le livrable sera un **repository GitHub** contenant le projet Xcode complet.
 * **L'application :** Fonctionnelle, signée pour tourner sur un appareil physique (iPhone personnel).
 * **Code Source :** Architecture propre (MVVM ou TCA), commentée et testée.
 * **Documentation :** Un fichier `README.md` expliquant l'installation et les choix d'architecture.
-* **Suites de Tests :** Tests unitaires (Swift Testing) validant la logique de parsing et de filtrage.
+* **Suites de Tests :** Tests unitaires (**Swift Testing**) validant la logique de parsing et de filtrage, et tests d'interface (**XCTest**) validant le tunnel d'Onboarding et la navigation.
 
 ## Organisation et temporalité
 
@@ -80,13 +80,13 @@ Le livrable sera un **repository GitHub** contenant le projet Xcode complet.
 
 **Phase 1 : Socle Technique & Architecture (3 jours)**
 
-* **Parties :** Initialisation du projet Xcode 26, configuration CI/CD Github Actions, mise en place de l'architecture MVVM et conception du schéma de données SwiftData (CloudKit).
+* **Parties :** Initialisation du projet Xcode 26, configuration CI/CD Github Actions, mise en place de l'architecture MVVM et conception du schéma de données SwiftData (Mode Local).
 * **Dépendances :** Aucune. C'est la fondation du projet.
 * **Planification :** Jours 1 à 3.
 
 **Phase 2 : Core Features & Interface (5 jours)**
 
-* **Parties :** Développement des vues SwiftUI principales (Liste, Ajout), implémentation du CRUD (Create, Read, Update, Delete) et de la synchronisation iCloud.
+* **Parties :** Développement des vues SwiftUI principales (Liste, Ajout), implémentation du CRUD (Create, Read, Update, Delete) avec persistance locale SwiftData.
 * **Dépendances :** Nécessite la validation du modèle de données (Phase 1).
 * **Planification :** Jours 4 à 8.
 
@@ -104,6 +104,6 @@ Le livrable sera un **repository GitHub** contenant le projet Xcode complet.
 
 **Phase 5 : Extensions & Polishing (3 jours)**
 
-* **Parties :** Création des Widgets (Homescreen), intégration Siri (App Intents), tests unitaires finaux (Swift Testing) et nettoyage du code.
+* **Parties :** Création des Widgets (Homescreen), intégration Siri (App Intents), tests finaux (Swift Testing & XCTest) et nettoyage du code.
 * **Dépendances :** Nécessite que toute la logique métier (Phases 3 et 4) soit stable pour être exposée dans les Widgets.
 * **Planification :** Jours 19 à 21.

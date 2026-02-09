@@ -67,6 +67,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				App/SmartTaskWidget.swift,
+				Info.plist,
 			);
 			target = 1B2DF1A22F228EAF003459C1 /* SmartTask */;
 		};
@@ -83,6 +84,13 @@
 				Core/Services/NLPParser.swift,
 				Core/Services/NotificationService.swift,
 				Core/Services/SmartTaskShortcuts.swift,
+				Features/Onboarding/LocationDefinitionView.swift,
+				Features/Onboarding/LocationPickerSheet.swift,
+				Features/Onboarding/LocationSetupView.swift,
+				Features/Onboarding/NotificationPermissionView.swift,
+				Features/Onboarding/OnboardingView.swift,
+				Features/Onboarding/WelcomeView.swift,
+				Features/Onboarding/WidgetTutorialView.swift,
 				Features/Settings/LocationSettingsView.swift,
 				Features/Settings/SettingsView.swift,
 				Features/TaskList/AddTaskView.swift,
@@ -92,6 +100,7 @@
 				Features/TaskList/ContentView.swift,
 				Features/TaskList/TaskDetailView.swift,
 				Features/TaskList/TaskListView.swift,
+				Info.plist,
 			);
 			target = 1B002DE92F2C316300EEEE72 /* SmartTaskWidgetExtension */;
 		};
@@ -419,7 +428,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = SmartTaskWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 32P3827347;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SmartTask/App/WidgetInfo.plist;
@@ -450,7 +459,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = SmartTaskWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 32P3827347;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = SmartTask/App/WidgetInfo.plist;
@@ -532,7 +541,7 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = Ed.SmartTask;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -592,7 +601,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = Ed.SmartTask;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_STRICT_CONCURRENCY = complete;
@@ -606,12 +615,12 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 32P3827347;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Ed.SmartTask.Tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.Tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -629,12 +638,12 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 32P3827347;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Ed.SmartTask.Tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.Tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -651,11 +660,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 32P3827347;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Ed.SmartTask.UITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.UITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -671,11 +680,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 32P3827347;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = Ed.SmartTask.UITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.belhomme.SmartTask.UITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -694,10 +703,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SmartTask/SmartTask.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 32P3827347;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SmartTask/Info.plist;
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "SmartTask a besoin de votre position pour changer de contexte automatiquement (Travail/Maison).";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SmartTask utilise votre position pour filtrer vos tâches selon votre contexte actuel.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -730,9 +740,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = SmartTask/SmartTask.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 32P3827347;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SmartTask/Info.plist;
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "SmartTask a besoin de votre position pour changer de contexte automatiquement (Travail/Maison).";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "SmartTask utilise votre position pour filtrer vos tâches selon votre contexte actuel.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

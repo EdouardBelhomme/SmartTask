@@ -71,17 +71,48 @@ struct SimpleEntry: TimelineEntry {
 // 3. Interface visuelle du widget
 struct SmartTaskWidgetEntryView : View {
     var entry: Provider.Entry
+    @Environment(\.colorScheme) var colorScheme
+    
+    private var hour: Int {
+        Calendar.current.component(.hour, from: entry.date)
+    }
+    
+    // Dégradés temporels adaptés
+    private var timeGradient: LinearGradient {
+        if colorScheme == .dark {
+            return LinearGradient(
+                colors: [Color.black, Color(hex: "1C1C1E")],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        
+        switch hour {
+        case 6..<12:
+            return LinearGradient(colors: [Color(hex: "FFF1E6"), Color(hex: "F7D9C4")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case 12..<18:
+            return LinearGradient(colors: [Color(hex: "F6F3EE"), Color(hex: "EBDCCF")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        case 18..<22:
+            return LinearGradient(colors: [Color(hex: "F2E9E4"), Color(hex: "DDBEA9")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        default:
+            return LinearGradient(colors: [Color(hex: "EAE2D9"), Color(hex: "B7B7A4")], startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
+    }
+    
+    private var timeAccent: Color {
+        return Color(hex: "E07A5F")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Header fixe en haut
             HStack {
                 Image(systemName: "sparkles")
-                    .foregroundStyle(Color.Brand.primary)
+                    .foregroundStyle(timeAccent)
                     .font(.system(size: 14, weight: .bold))
                 Text("SmartTask")
                     .font(.system(.caption, design: .rounded).weight(.black))
-                    .foregroundStyle(Color.Brand.primary)
+                    .foregroundStyle(timeAccent)
                 Spacer()
             }
             .padding(.bottom, 12)
@@ -90,7 +121,7 @@ struct SmartTaskWidgetEntryView : View {
                 Spacer()
                 Text(LocalizedStringKey("widget_empty_state"))
                     .font(.system(.footnote, design: .rounded).weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(colorScheme == .dark ? .secondary : Color.darkText.opacity(0.6))
                     .frame(maxWidth: .infinity, alignment: .center)
                 Spacer()
             } else {
@@ -100,10 +131,10 @@ struct SmartTaskWidgetEntryView : View {
                             Button(intent: CompleteTaskIntent(taskId: task.id)) {
                                 ZStack {
                                     Circle()
-                                        .stroke(Color.Brand.primary.opacity(0.5), lineWidth: 2)
+                                        .stroke(timeAccent.opacity(0.5), lineWidth: 2)
                                         .frame(width: 22, height: 22)
                                     Circle()
-                                        .fill(Color.Brand.primary.opacity(0.1))
+                                        .fill(timeAccent.opacity(0.1))
                                         .frame(width: 14, height: 14)
                                 }
                             }
@@ -112,18 +143,18 @@ struct SmartTaskWidgetEntryView : View {
                             Text(task.title)
                                 .font(.system(.footnote, design: .rounded).weight(.semibold))
                                 .lineLimit(1)
-                                .foregroundStyle(Color.darkText)
+                                .foregroundStyle(colorScheme == .dark ? .white : Color.darkText)
                         }
                         
                         if task.id != entry.tasks.prefix(3).last?.id {
-                            Divider().opacity(0.3)
+                            Divider().opacity(colorScheme == .dark ? 0.1 : 0.3)
                         }
                     }
                 }
                 Spacer(minLength: 0)
             }
         }
-        .containerBackground(Color.offWhite, for: .widget)
+        .containerBackground(timeGradient, for: .widget)
     }
 }
 

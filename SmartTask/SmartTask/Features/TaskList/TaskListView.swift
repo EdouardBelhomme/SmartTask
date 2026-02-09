@@ -13,12 +13,15 @@ struct TaskListView: View {
     @Environment(AppState.self) private var appState
     @Environment(AppContainer.self) private var appContainer
     @Environment(\.modelContext) private var modelContext
-    @Query private var rules: [ContextRule]
-    @AppStorage("userName") private var userName: String = "Edouard"
+    @Query private var profiles: [UserProfile]
     
     @State private var showingAddTask = false
     @State private var showingSettings = false
     @State private var showConfetti = false
+    
+    var userName: String {
+        profiles.first?.name ?? "Guest"
+    }
     
     var greetingText: String {
         let hour = Calendar.current.component(.hour, from: Date())
@@ -34,7 +37,8 @@ struct TaskListView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             
-            Color.offWhite.ignoresSafeArea()
+            // Fond global unifié (remplace Color.offWhite)
+            Color.clear.adaptiveBackground().ignoresSafeArea()
             
             List {
                 // --- HEADER SCROLLABLE ---
@@ -55,7 +59,7 @@ struct TaskListView: View {
                                     .font(.system(size: 32))
                                     .foregroundStyle(Color.gray.opacity(0.8))
                                     .padding(8)
-                                    .background(Color.white)
+                                    .adaptiveBackground()
                                     .clipShape(Circle())
                                     .shadow(color: .black.opacity(0.05), radius: 5)
                             }
@@ -70,7 +74,7 @@ struct TaskListView: View {
                 
                 // --- FILTRES STICKY ---
                 Section {
-                    FilteredTaskList(filter: appState.currentContext == "All" ? nil : appState.currentContext, showConfetti: $showConfetti)
+                    FilteredTaskList(filter: appState.currentContext, showConfetti: $showConfetti)
                 } header: {
                     VStack(spacing: 0) {
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -92,11 +96,11 @@ struct TaskListView: View {
                             .padding(.vertical, 12)
                         }
                         
-                        FilteredTaskSummary(filter: appState.currentContext == "All" ? nil : appState.currentContext)
+                        FilteredTaskSummary(filter: appState.currentContext)
                              .padding(.horizontal, 16)
                              .padding(.bottom, 4)
                     }
-                    .background(Color.offWhite)
+                    .adaptiveBackground() // Unifié avec le fond
                     .listRowInsets(EdgeInsets())
                 }
             }
@@ -104,13 +108,15 @@ struct TaskListView: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .contentMargins(.bottom, 100, for: .scrollContent)
-            .background(Color.offWhite)
+            .adaptiveBackground()
             
             // --- STATUS BAR OPAQUE LAYER ---
-            Rectangle()
-                .fill(Color.offWhite)
+            // On utilise une Color clear avec le modificateur adaptiveBackground
+            // pour garantir que la couleur est EXACTEMENT la même que le fond.
+            Color.clear
+                .adaptiveBackground()
                 .ignoresSafeArea(.container, edges: .top)
-                .frame(height: 0)
+                .frame(height: 0) // Hack pour layout mais background s'étend safe area
                 .frame(maxHeight: .infinity, alignment: .top)
                 .allowsHitTesting(false)
             
@@ -137,29 +143,24 @@ struct TaskListView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showingAddTask) { AddTaskView() }
         .sheet(isPresented: $showingSettings) { SettingsView() }
-        .onAppear {
-            appContainer.locationManager.requestPermission()
-            appContainer.locationManager.rules = rules
-        }
-        .onChange(of: rules) { _, newRules in
-            appContainer.locationManager.rules = newRules
-        }
     }
 }
 
-// --- SOUS-VUES ---
+// --- SOUS-VUES (RETOUR À LA LOGIQUE SIMPLE D'ORIGINE) ---
 
 struct FilteredTaskList: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var tasks: [TaskItem]
     @Binding var showConfetti: Bool
     
-    init(filter: String?, showConfetti: Binding<Bool>) {
+    // Initialiseur simple qui fonctionnait avant
+    init(filter: String, showConfetti: Binding<Bool>) {
         self._showConfetti = showConfetti
-        if let category = filter {
-            _tasks = Query(filter: #Predicate<TaskItem> { $0.category == category }, sort: \TaskItem.createdAt, order: .reverse)
-        } else {
+        if filter == "All" {
             _tasks = Query(sort: \TaskItem.createdAt, order: .reverse)
+        } else {
+            // Utilisation directe du prédicat sans variable intermédiaire complexe
+            _tasks = Query(filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt, order: .reverse)
         }
     }
     
@@ -170,9 +171,9 @@ struct FilteredTaskList: View {
                     .font(.system(size: 60))
                     .foregroundStyle(Color.Brand.primary.opacity(0.5))
                     .padding()
-                    .background(Color.white)
-                    .clipShape(Circle())
-                    .shadow(color: .black.opacity(0.05), radius: 10)
+                    .adaptiveBackground() // Fond adaptatif
+                    .clipShape(Circle()) // Forme de cercle restaurée
+                    .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
                 
                 Text(LocalizedStringKey("no_tasks_title"))
                     .font(.system(.title2, design: .rounded).weight(.bold))
@@ -197,6 +198,7 @@ struct FilteredTaskList: View {
                         withAnimation {
                             task.isCompleted.toggle()
                             if task.isCompleted {
+                                NotificationService.shared.cancelReminders(for: task)
                                 showConfetti = true
                                 let generator = UINotificationFeedbackGenerator()
                                 generator.notificationOccurred(.success)
@@ -208,18 +210,21 @@ struct FilteredTaskList: View {
                                     showConfetti = false
                                 }
                             } else {
+                                // Re-schedule if unchecked
+                                NotificationService.shared.scheduleReminders(for: task)
                                 try? modelContext.save()
                                 WidgetCenter.shared.reloadAllTimelines()
                             }
                         }
                     }
                 }
-                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)) // Full width row
+                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
                 .buttonStyle(.plain)
                 .contextMenu {
                     Button(role: .destructive) {
+                        NotificationService.shared.cancelReminders(for: task)
                         modelContext.delete(task)
                         try? modelContext.save()
                         WidgetCenter.shared.reloadAllTimelines()
@@ -229,6 +234,7 @@ struct FilteredTaskList: View {
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
+                        NotificationService.shared.cancelReminders(for: task)
                         modelContext.delete(task)
                         try? modelContext.save()
                         WidgetCenter.shared.reloadAllTimelines()
@@ -244,11 +250,12 @@ struct FilteredTaskList: View {
 struct FilteredTaskSummary: View {
     @Query private var tasks: [TaskItem]
     
-    init(filter: String?) {
-        if let category = filter {
-            _tasks = Query(filter: #Predicate<TaskItem> { $0.category == category }, sort: \TaskItem.createdAt, order: .reverse)
-        } else {
+    // Initialiseur simple qui fonctionnait avant
+    init(filter: String) {
+        if filter == "All" {
             _tasks = Query(sort: \TaskItem.createdAt, order: .reverse)
+        } else {
+            _tasks = Query(filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt, order: .reverse)
         }
     }
     
@@ -258,7 +265,7 @@ struct FilteredTaskSummary: View {
             VStack(alignment: .leading) {
                 Text("\(count)")
                     .font(.system(size: 42, weight: .heavy, design: .rounded))
-                    .foregroundStyle(activeSummaryColor)
+                    .foregroundStyle(Color.Brand.primary)
                 
                 Text(count == 0 ? LocalizedStringKey("all_done_summary") : LocalizedStringKey("tasks_remaining_summary"))
                     .font(.subheadline.weight(.medium))
@@ -285,12 +292,7 @@ struct FilteredTaskSummary: View {
             .frame(width: 60, height: 60)
         }
         .padding(20)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-    }
-    
-    private var activeSummaryColor: Color {
-        Color.Brand.primary
+        .cardStyle()
     }
 }
 

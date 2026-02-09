@@ -1,0 +1,90 @@
+import SwiftUI
+import SwiftData
+import CoreLocation
+
+struct OnboardingView: View {
+    @State private var currentPage = 0
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
+    @Query private var profiles: [UserProfile]
+    @State private var showingNameAlert = false
+    @Environment(LocationManager.self) private var locationManager
+    
+    var body: some View {
+        ZStack {
+            // Simple Background
+            Color.clear.adaptiveBackground().ignoresSafeArea()
+            
+            // Content
+            Group {
+                switch currentPage {
+                case 0:
+                    WelcomeView()
+                        .transition(.move(edge: .trailing))
+                case 1:
+                    LocationSetupView()
+                        .transition(.move(edge: .trailing))
+                case 2:
+                    LocationDefinitionView()
+                        .transition(.move(edge: .trailing))
+                case 3:
+                    NotificationPermissionView()
+                        .transition(.move(edge: .trailing))
+                case 4:
+                    WidgetTutorialView()
+                        .transition(.move(edge: .trailing))
+                default:
+                    EmptyView()
+                }
+            }
+            .animation(.easeInOut, value: currentPage)
+            
+            // Persistent Navigation Button
+            VStack {
+                Spacer()
+                Button(action: {
+                    // Dismiss keyboard if open
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    
+                    // Name Validation
+                    if currentPage == 0 {
+                        if let profile = profiles.first, !profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            // Valid
+                        } else {
+                            showingNameAlert = true
+                            return
+                        }
+                    }
+                    
+                    withAnimation {
+                        if currentPage < 4 {
+                            currentPage += 1
+                        } else {
+                            hasCompletedOnboarding = true
+                        }
+                    }
+                }) {
+                    Text(currentPage < 4 ? "Next" : "Get Started")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .padding(.horizontal, 32)
+                .padding(.bottom, 50)
+            }
+        }
+        .alert("Name Required", isPresented: $showingNameAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text("Please enter your name to continue.")
+        }
+        .onChange(of: locationManager.authorizationStatus) { _, status in
+            if currentPage == 1 && (status == .authorizedAlways || status == .authorizedWhenInUse) {
+                withAnimation {
+                    currentPage += 1
+                }
+            }
+        }
+    }
+}
+
+#Preview {
+    OnboardingView()
+}

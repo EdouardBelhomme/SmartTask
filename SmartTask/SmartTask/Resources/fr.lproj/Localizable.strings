@@ -62,3 +62,9 @@
 "widget_display_name" = "Mes Tâches";
 "widget_description" = "Tes prochaines actions, toujours à portée de main.";
 "complete_task_intent" = "Terminer la tâche";
+
+/* Notifications */
+"notification_title" = "Mode %@ activé";
+"notification_body" = "Bienvenue à %@. Vos tâches ont été filtrées.";
+"notification_context_task_title" = "Vous êtes dans %@";
+"notification_context_task_body" = "Tâche suggérée : %@";

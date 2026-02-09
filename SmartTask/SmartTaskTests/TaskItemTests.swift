@@ -5,31 +5,27 @@
 //  Created by Edouard Belhomme on 22/01/2026.
 //
 
-import XCTest
-import SwiftData
+import Testing
+import Foundation
 @testable import SmartTask
 
-final class TaskItemTests: XCTestCase {
-
-    func test_init_defaultValues() {
-        // Given
+struct TaskItemTests {
+    
+    @Test
+    func task_init_defaultValues() {
         let title = "Test Task"
-        
-        // When
         let task = TaskItem(title: title)
         
-        // Then
-        XCTAssertEqual(task.title, title)
-        XCTAssertFalse(task.isCompleted)
-        XCTAssertEqual(task.category, "Personal")
-        XCTAssertNil(task.dueDate)
-        XCTAssertEqual(task.details, "")
-        XCTAssertEqual(task.priority, 0)
-        XCTAssertNotNil(task.id)
+        #expect(task.title == title)
+        #expect(task.isCompleted == false)
+        #expect(task.category == "Personal")
+        #expect(task.dueDate == nil)
+        #expect(task.details == "")
+        #expect(task.priority == 0)
     }
-    
-    func test_init_customValues() {
-        // Given
+
+    @Test
+    func task_init_customValues() {
         let id = UUID()
         let title = "Work Task"
         let date = Date()
@@ -37,7 +33,6 @@ final class TaskItemTests: XCTestCase {
         let details = "Some details about the task"
         let priority = 2
         
-        // When
         let task = TaskItem(
             id: id,
             title: title,
@@ -48,13 +43,12 @@ final class TaskItemTests: XCTestCase {
             category: category
         )
         
-        // Then
-        XCTAssertEqual(task.id, id)
-        XCTAssertEqual(task.title, title)
-        XCTAssertTrue(task.isCompleted)
-        XCTAssertEqual(task.category, category)
-        XCTAssertEqual(task.dueDate, date)
-        XCTAssertEqual(task.details, details)
-        XCTAssertEqual(task.priority, priority)
+        #expect(task.id == id)
+        #expect(task.title == title)
+        #expect(task.isCompleted == true)
+        #expect(task.category == category)
+        #expect(task.dueDate == date)
+        #expect(task.details == details)
+        #expect(task.priority == priority)
     }
 }

@@ -20,11 +20,18 @@ struct SmartTaskIntentsPackage: AppIntentsPackage {
 struct SmartTaskApp: App {
     @State private var appState = AppState.shared
     @State private var appContainer = AppContainer.shared
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
+
+    init() {
+        if ProcessInfo.processInfo.arguments.contains("--reset-onboarding") {
+            UserDefaults.standard.set(false, forKey: "hasCompletedOnboarding")
+        }
+    }
 
     static var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             TaskItem.self,
-            ContextRule.self,
+            UserProfile.self,
         ])
         
         // Tentative de récupération de l'URL de l'App Group
@@ -46,12 +53,16 @@ struct SmartTaskApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(appState)
-                .environment(appContainer)
-                .onAppear {
-                    NotificationService.shared.requestPermission()
+            Group {
+                if hasCompletedOnboarding {
+                    ContentView()
+                } else {
+                    OnboardingView()
                 }
+            }
+            .environment(appState)
+            .environment(appContainer)
+            .environment(appContainer.locationManager)
         }
         .modelContainer(SmartTaskApp.sharedModelContainer)
     }

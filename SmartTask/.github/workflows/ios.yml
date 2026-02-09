@@ -1,0 +1,55 @@
+name: iOS CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26.2
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "26.2"
+
+      - name: Xcode Version
+        run: xcodebuild -version
+
+      - name: Resolve iOS Runtime
+        id: runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtimes=$(xcrun simctl list runtimes -j | /usr/bin/python3 - <<'PY'
+import json,sys
+data=json.load(sys.stdin)
+for r in data.get("runtimes", []):
+    if r.get("platform") == "iOS":
+        print(r.get("version",""))
+PY
+          )
+          if echo "$runtimes" | grep -q "^26.3$"; then
+            echo "version=26.3" >> "$GITHUB_OUTPUT"
+          elif echo "$runtimes" | grep -q "^26.1$"; then
+            echo "version=26.1" >> "$GITHUB_OUTPUT"
+          else
+            # fallback to latest available iOS runtime
+            latest=$(echo "$runtimes" | sort -V | tail -n1)
+            echo "version=$latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build & Test
+        run: |
+          xcodebuild \
+            -project SmartTask.xcodeproj \
+            -scheme SmartTask \
+            -destination "platform=iOS Simulator,name=iPhone 15 Pro,OS=${{ steps.runtime.outputs.version }}" \
+            -derivedDataPath build \
+            -only-testing SmartTaskTests \
+            clean test

@@ -62,3 +62,9 @@
 "widget_display_name" = "My Tasks";
 "widget_description" = "Your next actions, always at hand.";
 "complete_task_intent" = "Complete Task";
+
+/* Notifications */
+"notification_title" = "Mode %@ active";
+"notification_body" = "Welcome to %@. Your tasks have been filtered.";
+"notification_context_task_title" = "You're in %@";
+"notification_context_task_body" = "Suggested task: %@";

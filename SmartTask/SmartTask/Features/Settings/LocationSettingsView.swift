@@ -8,12 +8,10 @@
 import SwiftUI
 import MapKit
 import CoreLocation
-import SwiftData
 
 struct LocationSettingsView: View {
-    @Environment(\.modelContext) private var modelContext
     @Environment(AppContainer.self) private var appContainer
-    @Query private var rules: [ContextRule]
+    // No more SwiftData Query
     
     @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var centerCoordinate: CLLocationCoordinate2D? = CLLocationCoordinate2D(latitude: 48.8566, longitude: 2.3522)
@@ -35,19 +33,16 @@ struct LocationSettingsView: View {
                         centerCoordinate = context.region.center
                         
                         // Calculate radius based on zoom (latitude delta)
-                        // 1 degree lat ~= 111,000 meters
                         let mapHeightInMeters = context.region.span.latitudeDelta * 111_000
                         let metersPerPoint = mapHeightInMeters / proxy.size.height
-                        
-                        // The visual circle is 200pt diameter (100pt radius)
                         let newRadius = metersPerPoint * 100
                         
-                        // Clamp to reasonable values (10m to 2000m) for easier testing
+                        // Clamp to reasonable values (10m to 2000m)
                         currentRadius = min(max(newRadius, 10), 2000)
                     }
                     .ignoresSafeArea()
                 
-                // Zone Visual Feedback (Static Overlay acting as "Lens")
+                // Zone Visual Feedback
                 ZStack {
                     Circle()
                         .fill(Color.Brand.primary.opacity(0.15))
@@ -67,13 +62,12 @@ struct LocationSettingsView: View {
                             .padding(.vertical, 4)
                             .background(Color.black.opacity(0.6))
                             .clipShape(Capsule())
-                            .offset(y: 40) // Below the crosshair
+                            .offset(y: 40)
                     }
                 }
                 
                 // Floating Control Panel
                 VStack {
-                    // Custom Nav Bar
                     HStack {
                         HStack(spacing: 12) {
                             Button {
@@ -83,7 +77,7 @@ struct LocationSettingsView: View {
                                     .font(.system(size: 14, weight: .bold))
                                     .foregroundStyle(Color.darkText)
                                     .padding(8)
-                                    .background(Color.white.opacity(0.5))
+                                    .background(Color.cardBackground.opacity(0.5))
                                     .clipShape(Circle())
                             }
                             
@@ -131,10 +125,9 @@ struct LocationSettingsView: View {
                             .foregroundStyle(.secondary)
                         
                         HStack(spacing: 16) {
-                            LocationActionButton(title: "Domicile", icon: "house.fill", color: Color.Brand.personal) {
-                                saveLocation(name: "Home")
-                            }
-                            
+                                                    LocationActionButton(title: "Domicile", icon: "house.fill", color: Color.Brand.personal) {
+                                                        saveLocation(name: "Personal")
+                                                    }                            
                             LocationActionButton(title: "Travail", icon: "briefcase.fill", color: Color.Brand.work) {
                                 saveLocation(name: "Work")
                             }
@@ -149,32 +142,16 @@ struct LocationSettingsView: View {
             }
             .alert("Lieu enregistré", isPresented: $showingSaveAlert) {
                 Button("OK", role: .cancel) { }
-            } message: {
-                Text("Votre \(savedLocationName == "Home" ? "domicile" : "lieu de travail") a été mis à jour avec succès.")
-            }
-        } // End GeometryReader
-        .onAppear {
-            appContainer.locationManager.rules = rules
-        }
-        .onChange(of: rules) { _, newRules in
-            appContainer.locationManager.rules = newRules
-        }
+                    } message: {
+                        Text("Votre \(savedLocationName == "Personal" ? "domicile" : "lieu de travail") a été mis à jour avec succès.")
+                    }        } // End GeometryReader
     } // End Body
     
     private func saveLocation(name: String) {
         guard let coord = centerCoordinate else { return }
         
-        // Update existing or create new
-        if let existing = rules.first(where: { $0.name == name }) {
-            existing.latitude = coord.latitude
-            existing.longitude = coord.longitude
-            existing.radius = currentRadius
-        } else {
-            let newRule = ContextRule(name: name, latitude: coord.latitude, longitude: coord.longitude, radius: currentRadius)
-            modelContext.insert(newRule)
-        }
-        
-        try? modelContext.save()
+        // Save via LocationManager (UserDefaults)
+        appContainer.locationManager.saveLocation(name: name, latitude: coord.latitude, longitude: coord.longitude, radius: currentRadius)
         
         savedLocationName = name
         showingSaveAlert = true
