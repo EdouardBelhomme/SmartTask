@@ -30,17 +30,41 @@ struct LocationSetupView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
             
-            Button(action: {
-                locationManager.requestPermission()
-            }) {
-                Text("Enable Location")
-                    .font(.App.title2)
-                    .foregroundStyle(Color.Brand.primary)
+            Group {
+                if locationManager.authorizationStatus == .denied {
+                    VStack(spacing: 12) {
+                        Text("Location Access Denied")
+                            .font(.headline)
+                            .foregroundStyle(.red)
+                        
+                        Text("SmartContext features will be disabled. You can enable them later in Settings.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                        
+                        Button("Continue manually") {
+                            // Logic handled by OnboardingView via status change or manual next
+                        }
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
+                    }
                     .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color.cardBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .shadow(radius: 5)
+                    .background(Color.red.opacity(0.1))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                } else {
+                    Button(action: {
+                        locationManager.requestPermission()
+                    }) {
+                        Text("Enable Location")
+                            .font(.App.title2)
+                            .foregroundStyle(Color.Brand.primary)
+                            .padding()
+                            .frame(maxWidth: .infinity)
+                            .background(Color.cardBackground)
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .shadow(radius: 5)
+                    }
+                }
             }
             .padding(.horizontal, 32)
             

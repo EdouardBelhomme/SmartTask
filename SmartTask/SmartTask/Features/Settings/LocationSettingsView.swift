@@ -81,7 +81,7 @@ struct LocationSettingsView: View {
                                     .clipShape(Circle())
                             }
                             
-                            Text("Lieux Favoris")
+                            Text(LocalizedStringKey("location_settings_places_title"))
                                 .font(.system(.subheadline, design: .rounded).weight(.bold))
                         }
                         .padding(.leading, 8)
@@ -96,13 +96,13 @@ struct LocationSettingsView: View {
                     
                     if appContainer.locationManager.authorizationStatus == .denied || appContainer.locationManager.authorizationStatus == .restricted {
                         VStack(spacing: 8) {
-                            Text("Accès à la position refusé")
+                            Text(LocalizedStringKey("location_settings_access_denied"))
                                 .font(.headline)
-                            Text("Veuillez activer la localisation dans les réglages de votre iPhone pour utiliser le Magic Switch.")
+                            Text(LocalizedStringKey("location_settings_access_denied_desc"))
                                 .font(.caption)
                                 .multilineTextAlignment(.center)
                             
-                            Button("Ouvrir les réglages") {
+                            Button(LocalizedStringKey("location_settings_open_settings")) {
                                 if let url = URL(string: UIApplication.openSettingsURLString) {
                                     UIApplication.shared.open(url)
                                 }
@@ -120,15 +120,15 @@ struct LocationSettingsView: View {
                     Spacer()
                     
                     VStack(spacing: 12) {
-                        Text("Déplacez la carte pour définir vos zones.")
+                        Text(LocalizedStringKey("location_settings_move_map_hint"))
                             .font(.system(.caption, design: .rounded).weight(.medium))
                             .foregroundStyle(.secondary)
                         
                         HStack(spacing: 16) {
-                                                    LocationActionButton(title: "Domicile", icon: "house.fill", color: Color.Brand.personal) {
+                                                    LocationActionButton(title: String(localized: "location_settings_home"), icon: "house.fill", color: Color.Brand.personal) {
                                                         saveLocation(name: "Personal")
                                                     }                            
-                            LocationActionButton(title: "Travail", icon: "briefcase.fill", color: Color.Brand.work) {
+                            LocationActionButton(title: String(localized: "location_settings_work"), icon: "briefcase.fill", color: Color.Brand.work) {
                                 saveLocation(name: "Work")
                             }
                         }
@@ -140,10 +140,10 @@ struct LocationSettingsView: View {
                     .padding()
                 }
             }
-            .alert("Lieu enregistré", isPresented: $showingSaveAlert) {
+            .alert(LocalizedStringKey("location_settings_saved_alert_title"), isPresented: $showingSaveAlert) {
                 Button("OK", role: .cancel) { }
                     } message: {
-                        Text("Votre \(savedLocationName == "Personal" ? "domicile" : "lieu de travail") a été mis à jour avec succès.")
+                        Text(savedLocationName == "Personal" ? LocalizedStringKey("location_settings_saved_alert_message_home") : LocalizedStringKey("location_settings_saved_alert_message_work"))
                     }        } // End GeometryReader
     } // End Body
     

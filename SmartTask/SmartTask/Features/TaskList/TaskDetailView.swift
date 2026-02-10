@@ -18,7 +18,7 @@ struct TaskDetailView: View {
     
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color.offWhite.ignoresSafeArea()
+            Color.clear.adaptiveBackground().ignoresSafeArea()
             
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
@@ -159,7 +159,7 @@ struct TaskDetailView: View {
                     .shadow(color: (task.isCompleted ? Color.softText : Color.Brand.primary).opacity(0.3), radius: 10, y: 5)
             }
             .padding(24)
-            .background(Color.offWhite.ignoresSafeArea())
+            .background(Color.clear.adaptiveBackground().ignoresSafeArea())
         }
         .navigationBarHidden(true)
     }

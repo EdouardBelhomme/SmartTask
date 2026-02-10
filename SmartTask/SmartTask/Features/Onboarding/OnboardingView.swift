@@ -76,9 +76,16 @@ struct OnboardingView: View {
             Text("Please enter your name to continue.")
         }
         .onChange(of: locationManager.authorizationStatus) { _, status in
-            if currentPage == 1 && (status == .authorizedAlways || status == .authorizedWhenInUse) {
-                withAnimation {
-                    currentPage += 1
+            if currentPage == 1 {
+                if status == .authorizedAlways || status == .authorizedWhenInUse {
+                    withAnimation {
+                        currentPage += 1
+                    }
+                } else if status == .denied || status == .restricted {
+                    // Skip location configuration if denied
+                    withAnimation {
+                        currentPage = 3 // Skip to Notification Permission (index 3)
+                    }
                 }
             }
         }

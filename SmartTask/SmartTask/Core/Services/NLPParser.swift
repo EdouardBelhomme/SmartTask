@@ -125,7 +125,18 @@ class NLPParser {
             }
         }
         
-        let cleanDetails = details != nil ? normalizeText(details!) : nil
+        var cleanDetails = details != nil ? normalizeText(details!) : nil
+        
+        // Strip date from details if detected (prevent redundancy)
+        if let currentDetails = cleanDetails,
+           let match = detector?.firstMatch(in: currentDetails, options: [], range: NSRange(location: 0, length: currentDetails.utf16.count)) {
+            if let swiftRange = Range(match.range, in: currentDetails) {
+                var stripped = currentDetails
+                stripped.removeSubrange(swiftRange)
+                cleanDetails = normalizeText(stripped)
+                if cleanDetails?.isEmpty == true { cleanDetails = nil }
+            }
+        }
         
         return ParsedTask(title: cleanTitle, details: cleanDetails, date: detectedDate, category: category)
     }

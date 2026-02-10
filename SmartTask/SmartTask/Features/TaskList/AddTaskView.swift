@@ -33,7 +33,7 @@ struct AddTaskView: View {
     
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color.offWhite.ignoresSafeArea()
+            Color.clear.adaptiveBackground().ignoresSafeArea()
             
             VStack(alignment: .leading, spacing: 0) {
                 // --- HEADER ---
@@ -105,9 +105,11 @@ struct AddTaskView: View {
                                                 }
                                             }
                                             
-                                            // Update Details (only if current details are empty or we are in complex intent)
-                                            if let detectedDetails = result.details, details.isEmpty {
-                                                details = detectedDetails
+                                            // Update Details (Reactive: updates as you type)
+                                            if let detectedDetails = result.details {
+                                                withAnimation {
+                                                    details = detectedDetails
+                                                }
                                             }
                                         }
                                     }
@@ -185,7 +187,7 @@ struct AddTaskView: View {
                                         HStack(spacing: 8) {
                                             ReminderChip(title: "24h", isSelected: reminder24h) { reminder24h.toggle() }
                                             ReminderChip(title: "1h", isSelected: reminder1h) { reminder1h.toggle() }
-                                            ReminderChip(title: "Deadline", isSelected: reminderAtDeadline) { reminderAtDeadline.toggle() }
+                                            ReminderChip(title: String(localized: "reminder_deadline"), isSelected: reminderAtDeadline) { reminderAtDeadline.toggle() }
                                         }
                                     }
                                     .padding(.top, 8)

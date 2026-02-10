@@ -68,3 +68,33 @@
 "notification_body" = "Bienvenue à %@. Vos tâches ont été filtrées.";
 "notification_context_task_title" = "Vous êtes dans %@";
 "notification_context_task_body" = "Tâche suggérée : %@";
+
+/* Reminder Chip */
+"reminder_deadline" = "Échéance";
+
+/* Settings View Sections */
+"settings_profile_section" = "Profil";
+"settings_name_placeholder" = "Votre Prénom";
+"settings_places_section" = "Mes Lieux Configurés";
+"settings_no_places" = "Aucun lieu enregistré";
+"settings_personal_label" = "Domicile";
+"settings_work_label" = "Travail";
+"settings_edit_map_button" = "Modifier sur la carte";
+"settings_permissions_section" = "Permissions";
+"settings_open_iphone_settings" = "Ouvrir les réglages iPhone";
+"settings_background_location_tip" = "Pour que le Magic Switch fonctionne en fond, choisissez 'Toujours' dans les réglages de localisation.";
+"settings_about_section" = "À propos";
+"settings_version_label" = "Version";
+
+/* Location Settings View */
+"location_settings_places_title" = "Lieux Favoris";
+"location_settings_access_denied" = "Accès à la position refusé";
+"location_settings_access_denied_desc" = "Veuillez activer la localisation dans les réglages de votre iPhone pour utiliser le Magic Switch.";
+"location_settings_open_settings" = "Ouvrir les réglages";
+"location_settings_move_map_hint" = "Déplacez la carte pour définir vos zones.";
+"location_settings_home" = "Domicile";
+"location_settings_work" = "Travail";
+"location_settings_saved_alert_title" = "Lieu enregistré";
+"location_settings_saved_alert_message_home" = "Votre domicile a été mis à jour avec succès.";
+"location_settings_saved_alert_message_work" = "Votre lieu de travail a été mis à jour avec succès.";
+
