@@ -63,17 +63,29 @@ struct OnboardingView: View {
                         }
                     }
                 }) {
-                    Text(currentPage < 4 ? "Next" : "Get Started")
+                    Text(currentPage < 4 ? "onboarding_next" : "onboarding_get_started")
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.horizontal, 32)
                 .padding(.bottom, 50)
             }
         }
-        .alert("Name Required", isPresented: $showingNameAlert) {
+        .contentShape(Rectangle()) // Ensure the entire area is tappable/swipeable
+        .highPriorityGesture(
+            DragGesture()
+                .onEnded { value in
+                    if value.translation.width > 50 && currentPage > 0 {
+                        // Swipe Right (Back)
+                        withAnimation {
+                            currentPage -= 1
+                        }
+                    }
+                }
+        )
+        .alert("onboarding_name_required_title", isPresented: $showingNameAlert) {
             Button("OK", role: .cancel) { }
         } message: {
-            Text("Please enter your name to continue.")
+            Text("onboarding_name_required_message")
         }
         .onChange(of: locationManager.authorizationStatus) { _, status in
             if currentPage == 1 {

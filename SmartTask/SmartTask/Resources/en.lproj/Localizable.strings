@@ -98,3 +98,38 @@
 "location_settings_saved_alert_message_home" = "Your home location has been successfully updated.";
 "location_settings_saved_alert_message_work" = "Your work location has been successfully updated.";
 
+/* Onboarding - General */
+"onboarding_next" = "Next";
+"onboarding_get_started" = "Get Started";
+"onboarding_name_required_title" = "Name Required";
+"onboarding_name_required_message" = "Please enter your name to continue.";
+"onboarding_privacy_note" = "We respect your privacy. Location data never leaves your device.";
+
+/* Onboarding - Welcome */
+"welcome_title" = "Welcome to SmartTask";
+"welcome_subtitle" = "Let's get to know each other.";
+"welcome_name_placeholder" = "Your Name";
+
+/* Onboarding - Location Setup */
+"location_setup_title" = "Enable Context Awareness";
+"location_setup_desc" = "SmartTask needs your location to switch lists automatically when you arrive at Work or Home.";
+"location_setup_enable_button" = "Enable Location";
+"location_setup_denied_title" = "Location Access Denied";
+"location_setup_denied_desc" = "SmartContext features will be disabled. You can enable them later in Settings.";
+"location_setup_continue_manual" = "Continue manually";
+
+/* Onboarding - Location Definition */
+"location_def_title" = "Define Your Places";
+"location_def_desc" = "Tell us where you are so we can show the right tasks.";
+"location_def_home_card" = "Home";
+"location_def_work_card" = "Work";
+
+/* Onboarding - Notifications */
+"notifications_title" = "Stay Updated";
+"notifications_desc" = "Receive notifications when you enter your work or home zone.";
+"notifications_enable_button" = "Enable Notifications";
+
+/* Onboarding - Widget Tutorial */
+"widget_tutorial_title" = "Stay in Context";
+"widget_tutorial_desc" = "Add the SmartTask widget to your Home Screen to see your tasks change automatically as you move.";
+

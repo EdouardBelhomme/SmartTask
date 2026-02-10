@@ -17,11 +17,11 @@ struct NotificationPermissionView: View {
                 )
                 .shadow(color: Color.Brand.secondary.opacity(0.2), radius: 10, x: 0, y: 5)
             
-            Text("Stay Updated")
+            Text("notifications_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
             
-            Text("Receive notifications when you enter your work or home zone.")
+            Text("notifications_desc")
                 .font(.App.body)
                 .foregroundStyle(Color.softText)
                 .multilineTextAlignment(.center)
@@ -30,7 +30,7 @@ struct NotificationPermissionView: View {
             Button(action: {
                 NotificationService.shared.requestPermission()
             }) {
-                Text("Enable Notifications")
+                Text("notifications_enable_button")
                     .font(.App.title2)
                     .foregroundStyle(Color.Brand.secondary)
                     .padding()

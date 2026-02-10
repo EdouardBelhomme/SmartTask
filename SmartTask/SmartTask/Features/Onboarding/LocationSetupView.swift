@@ -20,11 +20,11 @@ struct LocationSetupView: View {
                 )
                 .shadow(color: Color.Brand.primary.opacity(0.2), radius: 10, x: 0, y: 5)
             
-            Text("Enable Context Awareness")
+            Text("location_setup_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
             
-            Text("SmartTask needs your location to switch lists automatically when you arrive at Work or Home.")
+            Text("location_setup_desc")
                 .font(.App.body)
                 .foregroundStyle(Color.softText)
                 .multilineTextAlignment(.center)
@@ -33,16 +33,16 @@ struct LocationSetupView: View {
             Group {
                 if locationManager.authorizationStatus == .denied {
                     VStack(spacing: 12) {
-                        Text("Location Access Denied")
+                        Text("location_setup_denied_title")
                             .font(.headline)
                             .foregroundStyle(.red)
                         
-                        Text("SmartContext features will be disabled. You can enable them later in Settings.")
+                        Text("location_setup_denied_desc")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                         
-                        Button("Continue manually") {
+                        Button("location_setup_continue_manual") {
                             // Logic handled by OnboardingView via status change or manual next
                         }
                         .font(.caption.bold())
@@ -55,7 +55,7 @@ struct LocationSetupView: View {
                     Button(action: {
                         locationManager.requestPermission()
                     }) {
-                        Text("Enable Location")
+                        Text("location_setup_enable_button")
                             .font(.App.title2)
                             .foregroundStyle(Color.Brand.primary)
                             .padding()
@@ -68,7 +68,7 @@ struct LocationSetupView: View {
             }
             .padding(.horizontal, 32)
             
-            Text("We respect your privacy. Location data never leaves your device.")
+            Text("onboarding_privacy_note")
                 .font(.caption)
                 .foregroundStyle(Color.softText.opacity(0.8))
                 .padding(.top)

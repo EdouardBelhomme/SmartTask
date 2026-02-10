@@ -98,3 +98,38 @@
 "location_settings_saved_alert_message_home" = "Votre domicile a été mis à jour avec succès.";
 "location_settings_saved_alert_message_work" = "Votre lieu de travail a été mis à jour avec succès.";
 
+/* Onboarding - General */
+"onboarding_next" = "Suivant";
+"onboarding_get_started" = "Commencer";
+"onboarding_name_required_title" = "Nom Requis";
+"onboarding_name_required_message" = "Veuillez entrer votre nom pour continuer.";
+"onboarding_privacy_note" = "Nous respectons votre vie privée. Vos données ne quittent jamais l'appareil.";
+
+/* Onboarding - Welcome */
+"welcome_title" = "Bienvenue sur SmartTask";
+"welcome_subtitle" = "Faisons connaissance.";
+"welcome_name_placeholder" = "Votre Prénom";
+
+/* Onboarding - Location Setup */
+"location_setup_title" = "Activez le Contexte";
+"location_setup_desc" = "SmartTask a besoin de votre position pour changer de liste automatiquement à la Maison ou au Bureau.";
+"location_setup_enable_button" = "Activer la Localisation";
+"location_setup_denied_title" = "Accès refusé";
+"location_setup_denied_desc" = "Les fonctions SmartContext seront désactivées. Vous pourrez les activer dans les Réglages.";
+"location_setup_continue_manual" = "Continuer manuellement";
+
+/* Onboarding - Location Definition */
+"location_def_title" = "Définissez vos Lieux";
+"location_def_desc" = "Dites-nous où vous êtes pour afficher les bonnes tâches.";
+"location_def_home_card" = "Domicile";
+"location_def_work_card" = "Bureau";
+
+/* Onboarding - Notifications */
+"notifications_title" = "Restez Informé";
+"notifications_desc" = "Recevez des notifications quand vous entrez dans votre zone de travail ou domicile.";
+"notifications_enable_button" = "Activer les Notifications";
+
+/* Onboarding - Widget Tutorial */
+"widget_tutorial_title" = "Restez dans le Contexte";
+"widget_tutorial_desc" = "Ajoutez le widget SmartTask à votre écran d'accueil pour voir vos tâches changer automatiquement.";
+

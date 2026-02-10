@@ -22,16 +22,16 @@ struct WelcomeView: View {
                 )
                 .shadow(color: Color.Brand.primary.opacity(0.2), radius: 10, x: 0, y: 5)
             
-            Text("Welcome to SmartTask")
+            Text("welcome_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
             
-            Text("Let's get to know each other.")
+            Text("welcome_subtitle")
                 .font(.App.body)
                 .foregroundStyle(Color.softText)
             
             // Input Field
-            TextField("Your Name", text: $name)
+            TextField("welcome_name_placeholder", text: $name)
                 .font(.App.title2)
                 .multilineTextAlignment(.center)
                 .padding()

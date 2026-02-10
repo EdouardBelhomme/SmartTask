@@ -24,11 +24,11 @@ struct LocationDefinitionView: View {
                 )
                 .shadow(color: Color.Brand.primary.opacity(0.2), radius: 10, x: 0, y: 5)
             
-            Text("Define Your Places")
+            Text("location_def_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
             
-            Text("Tell us where you are so we can show the right tasks.")
+            Text("location_def_desc")
                 .font(.App.body)
                 .foregroundStyle(Color.softText)
                 .multilineTextAlignment(.center)
@@ -37,7 +37,7 @@ struct LocationDefinitionView: View {
             VStack(spacing: 16) {
                 LocationCard(
                     icon: "house.fill",
-                    title: "Home",
+                    title: String(localized: "location_def_home_card"),
                     color: Color.Brand.personal,
                     subtitle: homeCoordinate != nil ? coordinateString(for: homeCoordinate!) : nil
                 ) {
@@ -47,7 +47,7 @@ struct LocationDefinitionView: View {
                 
                 LocationCard(
                     icon: "briefcase.fill",
-                    title: "Work",
+                    title: String(localized: "location_def_work_card"),
                     color: Color.Brand.work,
                     subtitle: workCoordinate != nil ? coordinateString(for: workCoordinate!) : nil
                 ) {

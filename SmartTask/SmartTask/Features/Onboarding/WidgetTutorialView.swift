@@ -8,34 +8,34 @@ struct WidgetTutorialView: View {
             
             // Widget Placeholder Graphic
             RoundedRectangle(cornerRadius: 24)
-                .fill(.white.opacity(0.2))
+                .fill(Color.cardBackground)
                 .frame(width: 160, height: 160)
                 .overlay(
                     VStack(spacing: 12) {
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(.white.opacity(0.4))
+                            .fill(Color.Brand.primary.opacity(0.2))
                             .frame(height: 20)
                             .padding(.horizontal)
                         
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(.white.opacity(0.3))
+                            .fill(Color.secondary.opacity(0.1))
                             .frame(height: 12)
                             .padding(.horizontal)
                         
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(.white.opacity(0.3))
+                            .fill(Color.secondary.opacity(0.1))
                             .frame(height: 12)
                             .padding(.horizontal)
                     }
                 )
-                .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
+                .shadow(color: .black.opacity(0.15), radius: 15, x: 0, y: 8)
                 .rotationEffect(.degrees(-5))
             
-            Text("Stay in Context")
+            Text("widget_tutorial_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
             
-            Text("Add the SmartTask widget to your Home Screen to see your tasks change automatically as you move.")
+            Text("widget_tutorial_desc")
                 .font(.App.body)
                 .foregroundStyle(Color.softText)
                 .multilineTextAlignment(.center)
