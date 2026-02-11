@@ -140,8 +140,12 @@ struct TaskDetailView: View {
             // --- ACTION BUTTON ---
             Button(action: {
                 withAnimation {
-                    task.isCompleted.toggle()
-                    try? modelContext.save()
+                    if !task.isCompleted {
+                        TaskService.shared.completeTask(task, in: modelContext)
+                    } else {
+                        task.isCompleted = false
+                        try? modelContext.save()
+                    }
                     WidgetCenter.shared.reloadAllTimelines()
                     if task.isCompleted {
                         let generator = UINotificationFeedbackGenerator()

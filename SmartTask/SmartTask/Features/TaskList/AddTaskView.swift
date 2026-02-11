@@ -24,6 +24,10 @@ struct AddTaskView: View {
     @State private var reminder1h: Bool = true
     @State private var reminderAtDeadline: Bool = true
     
+    // Recurrence
+    @State private var recurrenceInterval: String = "none"
+    private let recurrenceOptions = ["daily", "weekly", "monthly", "yearly"]
+    
     // Animation triggers
     @State private var datePulse: Bool = false
     @State private var categoryPulse: Bool = false
@@ -102,6 +106,23 @@ struct AddTaskView: View {
                                                 // Reset pulse
                                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                                     categoryPulse = false
+                                                }
+                                            }
+                                            
+                                            // Update Recurrence (check all results since recurrence may be in any segment)
+                                            let detectedRecurrence = results.compactMap(\.recurrence).first
+                                            if let detectedRecurrence, detectedRecurrence != recurrenceInterval {
+                                                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
+                                                    recurrenceInterval = detectedRecurrence
+                                                    // Auto-enable due date if recurrence detected but no date set
+                                                    if !hasDueDate {
+                                                        hasDueDate = true
+                                                        dueDate = Date()
+                                                        datePulse = true
+                                                    }
+                                                }
+                                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                                    datePulse = false
                                                 }
                                             }
                                             
@@ -192,6 +213,40 @@ struct AddTaskView: View {
                                     }
                                     .padding(.top, 8)
                                     .transition(.opacity)
+                                    
+                                    // Recurrence Selection
+                                    VStack(alignment: .leading, spacing: 10) {
+                                        HStack {
+                                            Text(LocalizedStringKey("recurrence_section"))
+                                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                .foregroundStyle(.tertiary)
+                                            Spacer()
+                                            if recurrenceInterval != "none" {
+                                                Button {
+                                                    withAnimation { recurrenceInterval = "none" }
+                                                } label: {
+                                                    Image(systemName: "xmark.circle.fill")
+                                                        .foregroundStyle(.secondary)
+                                                        .font(.system(size: 16))
+                                                }
+                                            }
+                                        }
+                                        
+                                        ScrollView(.horizontal, showsIndicators: false) {
+                                            HStack(spacing: 8) {
+                                                ForEach(recurrenceOptions, id: \.self) { option in
+                                                    ReminderChip(
+                                                        title: NSLocalizedString("recurrence_\(option)", comment: ""),
+                                                        isSelected: recurrenceInterval == option
+                                                    ) {
+                                                        withAnimation { recurrenceInterval = option }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    .padding(.top, 8)
+                                    .transition(.opacity)
                                 }
                             }
                         }
@@ -237,6 +292,8 @@ struct AddTaskView: View {
                 // Otherwise, if there's only one result, use the UI's details field.
                 let taskDetails = result.details ?? (results.count == 1 ? details : "")
                 
+                let taskRecurrence = result.recurrence ?? (recurrenceInterval == "none" ? nil : recurrenceInterval)
+                
                 let newTask = TaskItem(
                     title: result.title,
                     details: taskDetails,
@@ -244,7 +301,8 @@ struct AddTaskView: View {
                     category: taskCategory,
                     reminder24h: results.count == 1 ? reminder24h : false,
                     reminder1h: results.count == 1 ? reminder1h : true,
-                    reminderAtDeadline: results.count == 1 ? reminderAtDeadline : true
+                    reminderAtDeadline: results.count == 1 ? reminderAtDeadline : true,
+                    recurrenceInterval: taskRecurrence
                 )
                 modelContext.insert(newTask)
                 

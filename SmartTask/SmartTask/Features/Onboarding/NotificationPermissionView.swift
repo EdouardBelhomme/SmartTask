@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct NotificationPermissionView: View {
+    var onAction: () -> Void = {}
     
     var body: some View {
         VStack(spacing: 24) {
@@ -28,7 +29,11 @@ struct NotificationPermissionView: View {
                 .padding(.horizontal)
             
             Button(action: {
-                NotificationService.shared.requestPermission()
+                NotificationService.shared.requestPermission { _ in
+                    Task { @MainActor in
+                        onAction()
+                    }
+                }
             }) {
                 Text("notifications_enable_button")
                     .font(.App.title2)

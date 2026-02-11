@@ -31,6 +31,7 @@
 "title_field" = "Titre";
 "notes_section" = "Notes";
 "due_date_section" = "Échéance";
+"reminders_section" = "RAPPELS";
 "date_defined_toggle" = "Date définie";
 "status_completed" = "Marquer comme terminée";
 "status_todo" = "Réactiver la tâche";
@@ -133,3 +134,10 @@
 "widget_tutorial_title" = "Restez dans le Contexte";
 "widget_tutorial_desc" = "Ajoutez le widget SmartTask à votre écran d'accueil pour voir vos tâches changer automatiquement.";
 
+/* Récurrence */
+"recurrence_section" = "RÉPÉTITION";
+"recurrence_none" = "Jamais";
+"recurrence_daily" = "Quotidien";
+"recurrence_weekly" = "Hebdo";
+"recurrence_monthly" = "Mensuel";
+"recurrence_yearly" = "Annuel";

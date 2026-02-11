@@ -36,12 +36,15 @@ class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().setNotificationCategories([category])
     }
     
-    func requestPermission() {
+    func requestPermission(completion: @escaping @Sendable (Bool) -> Void = { _ in }) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
-            if granted {
-                print("Notification permission granted.")
-            } else if let error = error {
-                print("Notification permission error: \(error.localizedDescription)")
+            DispatchQueue.main.async {
+                if granted {
+                    print("Notification permission granted.")
+                } else if let error = error {
+                    print("Notification permission error: \(error.localizedDescription)")
+                }
+                completion(granted)
             }
         }
     }

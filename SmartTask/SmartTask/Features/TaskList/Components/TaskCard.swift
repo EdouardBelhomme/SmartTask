@@ -62,6 +62,13 @@ struct TaskCard: View {
                                 .font(.caption2)
                         }
                         
+                        // Recurrence indicator
+                        if task.recurrenceInterval != nil {
+                            Image(systemName: "arrow.trianglehead.2.counterclockwise.rotate.90")
+                                .foregroundStyle(task.isCompleted ? .gray : contextColor)
+                                .font(.system(size: 10, weight: .semibold))
+                        }
+                        
                         // Category Label (Uppercased)
                         Text(task.category.uppercased())
                             .font(.system(size: 10, weight: .bold, design: .rounded))

@@ -31,6 +31,7 @@
 "title_field" = "Title";
 "notes_section" = "Notes";
 "due_date_section" = "Due Date";
+"reminders_section" = "REMINDERS";
 "date_defined_toggle" = "Date set";
 "status_completed" = "Mark as Completed";
 "status_todo" = "Reactivate Task";
@@ -133,3 +134,10 @@
 "widget_tutorial_title" = "Stay in Context";
 "widget_tutorial_desc" = "Add the SmartTask widget to your Home Screen to see your tasks change automatically as you move.";
 
+/* Recurrence */
+"recurrence_section" = "REPEAT";
+"recurrence_none" = "Never";
+"recurrence_daily" = "Daily";
+"recurrence_weekly" = "Weekly";
+"recurrence_monthly" = "Monthly";
+"recurrence_yearly" = "Yearly";

@@ -27,7 +27,11 @@ struct OnboardingView: View {
                     LocationDefinitionView()
                         .transition(.move(edge: .trailing))
                 case 3:
-                    NotificationPermissionView()
+                    NotificationPermissionView(onAction: {
+                        withAnimation {
+                            currentPage += 1
+                        }
+                    })
                         .transition(.move(edge: .trailing))
                 case 4:
                     WidgetTutorialView()

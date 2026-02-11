@@ -13,6 +13,7 @@ struct ParsedTask {
     var details: String?
     var date: Date?
     var category: String?
+    var recurrence: String? // "daily", "weekly", "monthly", "yearly"
 }
 
 class NLPParser {
@@ -26,8 +27,8 @@ class NLPParser {
             "de": ["arbeit", "büro", "meeting", "projekt", "geschäft", "kunde"]
         ],
         "Personal": [
-            "en": ["book", "movie", "game", "home", "friend", "family", "read", "watch", "hobby", "dinner", "relax"],
-            "fr": ["livre", "film", "jeu", "maison", "ami", "famille", "lire", "regarder", "passion", "dîner", "repas", "balade", "dormir", "coucher", "lit"],
+            "en": ["book", "movie", "game", "home", "friend", "family", "read", "watch", "hobby", "dinner", "relax", "clean", "trash", "laundry", "dishes", "garden", "cook", "grocery"],
+            "fr": ["livre", "film", "jeu", "maison", "ami", "famille", "lire", "regarder", "passion", "dîner", "repas", "balade", "dormir", "coucher", "lit", "poubelle", "ménage", "vaisselle", "linge", "jardin", "cuisine", "rangement", "aspirateur", "repassage", "sortir"],
             "es": ["libro", "película", "juego", "casa", "amigo", "familia", "leer"],
             "de": ["buch", "film", "spiel", "haus", "freund", "familie", "lesen"]
         ],
@@ -80,7 +81,26 @@ class NLPParser {
         }
         
         if segments.isEmpty { segments = [text] }
-        return segments.map { parse($0) }
+        
+        // Detect recurrence on the FULL text before splitting,
+        // so "aspirateur et vaisselle tous les jours" propagates to all segments
+        let globalRecurrence = detectRecurrence(text)
+        
+        var results = segments.map { parse($0) }
+        
+        // Propagate global recurrence to all segments that don't have their own
+        if let recurrence = globalRecurrence {
+            for i in results.indices {
+                if results[i].recurrence == nil {
+                    results[i].recurrence = recurrence
+                    // Also strip recurrence markers from title
+                    results[i].title = stripRecurrenceMarkers(results[i].title)
+                    results[i].title = normalizeText(results[i].title)
+                }
+            }
+        }
+        
+        return results
     }
     
     func parse(_ text: String) -> ParsedTask {
@@ -93,19 +113,10 @@ class NLPParser {
         
         if let match = detector?.firstMatch(in: processingText, options: [], range: range) {
             detectedDate = match.date
-            // We don't remove the date yet to keep sentence structure for splitting, 
-            // but we'll clean the title later.
         }
         
-        // 2. Adjust default "evening" time to 22:00
-        if let date = detectedDate {
-            let calendar = Calendar.current
-            let hour = calendar.component(.hour, from: date)
-            let minute = calendar.component(.minute, from: date)
-            if (hour == 18 || hour == 19) && minute == 0 {
-                detectedDate = calendar.date(bySettingHour: 22, minute: 0, second: 0, of: date)
-            }
-        }
+        // 2. Recurrence Detection
+        let recurrence = detectRecurrence(processingText)
         
         // 3. Structural Identification
         let (title, details) = splitTitleAndDetails(processingText)
@@ -137,8 +148,18 @@ class NLPParser {
                 if cleanDetails?.isEmpty == true { cleanDetails = nil }
             }
         }
+        // Strip recurrence markers from title and details
+        if recurrence != nil {
+            cleanTitle = stripRecurrenceMarkers(cleanTitle)
+            cleanTitle = normalizeText(cleanTitle)
+            if let currentDetails = cleanDetails {
+                let strippedDetails = stripRecurrenceMarkers(currentDetails)
+                let normalizedDetails = normalizeText(strippedDetails)
+                cleanDetails = normalizedDetails.isEmpty ? nil : normalizedDetails
+            }
+        }
         
-        return ParsedTask(title: cleanTitle, details: cleanDetails, date: detectedDate, category: category)
+        return ParsedTask(title: cleanTitle, details: cleanDetails, date: detectedDate, category: category, recurrence: recurrence)
     }
     
     private func splitTitleAndDetails(_ text: String) -> (String, String?) {
@@ -249,5 +270,119 @@ class NLPParser {
         }
         
         return vectorCategory
+    }
+    
+    private func detectRecurrence(_ text: String) -> String? {
+        let lower = text.lowercased()
+        
+        // --- Daily ---
+        let dailyPatterns = [
+            "tous les jours", "chaque jour", "quotidien",
+            "every day", "daily", "each day"
+        ]
+        for p in dailyPatterns {
+            if lower.contains(p) { return "daily" }
+        }
+        
+        // --- Weekly (explicit or day-of-week) ---
+        let weeklyPatterns = [
+            "chaque semaine", "toutes les semaines", "hebdomadaire",
+            "every week", "weekly", "each week"
+        ]
+        for p in weeklyPatterns {
+            if lower.contains(p) { return "weekly" }
+        }
+        
+        // "tous les lundis/mardis/mercredis/..." => weekly
+        let frDays = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+        let enDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+        
+        for day in frDays {
+            if lower.contains("tous les \(day)") || lower.contains("chaque \(day)") {
+                return "weekly"
+            }
+        }
+        for day in enDays {
+            if lower.contains("every \(day)") || lower.contains("each \(day)") {
+                return "weekly"
+            }
+        }
+        
+        // --- Monthly ---
+        let monthlyPatterns = [
+            "tous les mois", "chaque mois", "mensuel",
+            "every month", "monthly", "each month"
+        ]
+        for p in monthlyPatterns {
+            if lower.contains(p) { return "monthly" }
+        }
+        
+        // --- Yearly ---
+        let yearlyPatterns = [
+            "tous les ans", "chaque année", "annuel",
+            "every year", "yearly", "annually", "each year"
+        ]
+        for p in yearlyPatterns {
+            if lower.contains(p) { return "yearly" }
+        }
+        
+        return nil
+    }
+    
+    private func stripRecurrenceMarkers(_ text: String) -> String {
+        var result = text
+        
+        // French day-based patterns: "tous les mercredis", "chaque lundi"
+        let frDays = ["lundis?", "mardis?", "mercredis?", "jeudis?", "vendredis?", "samedis?", "dimanches?"]
+        for day in frDays {
+            let patterns = [
+                "tous les \(day)",
+                "chaque \(day)"
+            ]
+            for p in patterns {
+                if let regex = try? NSRegularExpression(pattern: p, options: .caseInsensitive) {
+                    let range = NSRange(location: 0, length: result.utf16.count)
+                    result = regex.stringByReplacingMatches(in: result, options: [], range: range, withTemplate: "")
+                }
+            }
+        }
+        
+        // English day-based patterns: "every Saturday", "each Monday"
+        let enDays = ["mondays?", "tuesdays?", "wednesdays?", "thursdays?", "fridays?", "saturdays?", "sundays?"]
+        for day in enDays {
+            let patterns = [
+                "every \(day)",
+                "each \(day)"
+            ]
+            for p in patterns {
+                if let regex = try? NSRegularExpression(pattern: p, options: .caseInsensitive) {
+                    let range = NSRange(location: 0, length: result.utf16.count)
+                    result = regex.stringByReplacingMatches(in: result, options: [], range: range, withTemplate: "")
+                }
+            }
+        }
+        
+        // General recurrence phrases (order matters: longest first)
+        let phrases = [
+            // French
+            "toutes les semaines", "tous les jours", "tous les mois", "tous les ans",
+            "chaque semaine", "chaque jour", "chaque mois", "chaque année",
+            "hebdomadaire", "quotidienne?", "mensuelle?", "annuelle?",
+            // English
+            "every day", "every week", "every month", "every year",
+            "each day", "each week", "each month", "each year",
+            "daily", "weekly", "monthly", "yearly", "annually"
+        ]
+        
+        for phrase in phrases {
+            if let regex = try? NSRegularExpression(pattern: phrase, options: .caseInsensitive) {
+                let range = NSRange(location: 0, length: result.utf16.count)
+                result = regex.stringByReplacingMatches(in: result, options: [], range: range, withTemplate: "")
+            }
+        }
+        
+        // Clean up double spaces and trim
+        while result.contains("  ") { result = result.replacingOccurrences(of: "  ", with: " ") }
+        return result.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

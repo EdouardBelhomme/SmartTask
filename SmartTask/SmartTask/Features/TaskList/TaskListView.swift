@@ -196,21 +196,22 @@ struct FilteredTaskList: View {
                     
                     TaskCard(task: task) {
                         withAnimation {
-                            task.isCompleted.toggle()
-                            if task.isCompleted {
+                            if !task.isCompleted {
+                                // Complete: use TaskService for recurrence
+                                TaskService.shared.completeTask(task, in: modelContext)
                                 NotificationService.shared.cancelReminders(for: task)
                                 showConfetti = true
                                 let generator = UINotificationFeedbackGenerator()
                                 generator.notificationOccurred(.success)
                                 
-                                try? modelContext.save()
                                 WidgetCenter.shared.reloadAllTimelines()
                                 
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                                     showConfetti = false
                                 }
                             } else {
-                                // Re-schedule if unchecked
+                                // Uncomplete: simple toggle back
+                                task.isCompleted = false
                                 NotificationService.shared.scheduleReminders(for: task)
                                 try? modelContext.save()
                                 WidgetCenter.shared.reloadAllTimelines()

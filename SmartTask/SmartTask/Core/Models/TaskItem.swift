@@ -19,10 +19,14 @@ final class TaskItem {
     var createdAt: Date = Date()
     var category: String = "Personal"
     
-    // Reminders avec valeurs par défaut explicites pour la migration
+    // Reminders
     var reminder24h: Bool = false
     var reminder1h: Bool = false
     var reminderAtDeadline: Bool = false
+    
+    // Recurrence (New in V2)
+    var recurrenceInterval: String? = nil // "daily", "weekly", "monthly", "yearly"
+    var recurrenceEnd: Date? = nil
     
     init(
         id: UUID = UUID(),
@@ -35,7 +39,9 @@ final class TaskItem {
         category: String = "Personal",
         reminder24h: Bool = false,
         reminder1h: Bool = false,
-        reminderAtDeadline: Bool = false
+        reminderAtDeadline: Bool = false,
+        recurrenceInterval: String? = nil,
+        recurrenceEnd: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -48,5 +54,7 @@ final class TaskItem {
         self.reminder24h = reminder24h
         self.reminder1h = reminder1h
         self.reminderAtDeadline = reminderAtDeadline
+        self.recurrenceInterval = recurrenceInterval
+        self.recurrenceEnd = recurrenceEnd
     }
 }
