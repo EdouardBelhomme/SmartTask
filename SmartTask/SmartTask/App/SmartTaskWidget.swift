@@ -49,8 +49,11 @@ struct Provider: TimelineProvider {
             let filtered = contextName == "All" 
                 ? allTasks 
                 : allTasks.filter { $0.category == contextName }
+            
+            // Exclude subtasks from widget
+            let rootTasks = filtered.filter { $0.parentTask == nil }
                 
-            return filtered.map { SimpleTask(id: $0.id, title: $0.title) }
+            return rootTasks.map { SimpleTask(id: $0.id, title: $0.title) }
         } catch {
             return []
         }

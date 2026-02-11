@@ -28,6 +28,11 @@ final class TaskItem {
     var recurrenceInterval: String? = nil // "daily", "weekly", "monthly", "yearly"
     var recurrenceEnd: Date? = nil
     
+    // Subtasks (New in V3)
+    @Relationship(deleteRule: .cascade, inverse: \TaskItem.parentTask)
+    var subTasks: [TaskItem] = []
+    var parentTask: TaskItem? = nil
+    
     init(
         id: UUID = UUID(),
         title: String,

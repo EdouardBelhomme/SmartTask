@@ -36,6 +36,12 @@
 "status_completed" = "Marquer comme terminée";
 "status_todo" = "Réactiver la tâche";
 "delete_button" = "Supprimer";
+"subtasks_section" = "Sous-tâches";
+"add_subtask_placeholder" = "Ajouter une sous-tâche...";
+"subtask_detected_title" = "Sous-tâches détectées";
+"subtask_detected_message" = "%d sous-tâches détectées — Créer en tant que sous-tâches ?";
+"create_subtasks" = "Créer les sous-tâches";
+"keep_as_text" = "Garder comme texte";
 
 /* Settings View */
 "profile_section" = "Profil";

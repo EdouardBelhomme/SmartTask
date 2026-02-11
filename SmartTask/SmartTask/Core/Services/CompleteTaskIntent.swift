@@ -33,6 +33,10 @@ struct CompleteTaskIntent: AppIntent {
         
         if let taskToComplete = tasks.first(where: { $0.id.uuidString == taskId }) {
             taskToComplete.isCompleted = true
+            // Propagate to children
+            for child in taskToComplete.subTasks {
+                child.isCompleted = true
+            }
             try container.mainContext.save()
             WidgetCenter.shared.reloadAllTimelines()
         }

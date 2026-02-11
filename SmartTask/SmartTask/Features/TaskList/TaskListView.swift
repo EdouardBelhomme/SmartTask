@@ -159,13 +159,23 @@ struct FilteredTaskList: View {
         if filter == "All" {
             _tasks = Query(sort: \TaskItem.createdAt, order: .reverse)
         } else {
-            // Utilisation directe du prédicat sans variable intermédiaire complexe
             _tasks = Query(filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt, order: .reverse)
         }
     }
     
+    // Filter out subtasks — only show root tasks
+    private var rootTasks: [TaskItem] {
+        tasks.filter { $0.parentTask == nil }
+            .sorted { lhs, rhs in
+                if lhs.isCompleted != rhs.isCompleted {
+                    return !lhs.isCompleted // incomplete first
+                }
+                return lhs.createdAt > rhs.createdAt
+            }
+    }
+    
     var body: some View {
-        if tasks.isEmpty {
+        if rootTasks.isEmpty {
             VStack(spacing: 16) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 60))
@@ -187,7 +197,7 @@ struct FilteredTaskList: View {
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
         } else {
-            ForEach(tasks) { task in
+            ForEach(rootTasks) { task in
                 ZStack {
                     NavigationLink(destination: TaskDetailView(task: task)) {
                         EmptyView()
@@ -196,25 +206,22 @@ struct FilteredTaskList: View {
                     
                     TaskCard(task: task) {
                         withAnimation {
-                            if !task.isCompleted {
-                                // Complete: use TaskService for recurrence
-                                TaskService.shared.completeTask(task, in: modelContext)
+                            let wasCompleted = task.isCompleted
+                            TaskService.shared.toggleCompletion(task, in: modelContext)
+                            
+                            if !wasCompleted {
+                                // Was incomplete → now completed
                                 NotificationService.shared.cancelReminders(for: task)
                                 showConfetti = true
                                 let generator = UINotificationFeedbackGenerator()
                                 generator.notificationOccurred(.success)
                                 
-                                WidgetCenter.shared.reloadAllTimelines()
-                                
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                                     showConfetti = false
                                 }
                             } else {
-                                // Uncomplete: simple toggle back
-                                task.isCompleted = false
+                                // Was completed → now uncompleted
                                 NotificationService.shared.scheduleReminders(for: task)
-                                try? modelContext.save()
-                                WidgetCenter.shared.reloadAllTimelines()
                             }
                         }
                     }
@@ -262,7 +269,8 @@ struct FilteredTaskSummary: View {
     
     var body: some View {
         HStack {
-            let count = tasks.filter { !$0.isCompleted }.count
+            let rootTasks = tasks.filter { $0.parentTask == nil }
+            let count = rootTasks.filter { !$0.isCompleted }.count
             VStack(alignment: .leading) {
                 Text("\(count)")
                     .font(.system(size: 42, weight: .heavy, design: .rounded))

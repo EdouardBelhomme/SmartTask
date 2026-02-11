@@ -69,6 +69,22 @@ struct TaskCard: View {
                                 .font(.system(size: 10, weight: .semibold))
                         }
                         
+                        // Subtask counter badge
+                        if !task.subTasks.isEmpty {
+                            let done = task.subTasks.filter(\.isCompleted).count
+                            HStack(spacing: 2) {
+                                Image(systemName: "list.bullet.indent")
+                                    .font(.system(size: 8, weight: .semibold))
+                                Text("\(done)/\(task.subTasks.count)")
+                            }
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundStyle(task.isCompleted ? .gray : contextColor.opacity(0.8))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(contextColor.opacity(0.1))
+                            .clipShape(Capsule())
+                        }
+                        
                         // Category Label (Uppercased)
                         Text(task.category.uppercased())
                             .font(.system(size: 10, weight: .bold, design: .rounded))

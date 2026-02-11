@@ -32,6 +32,11 @@ struct AddTaskView: View {
     @State private var datePulse: Bool = false
     @State private var categoryPulse: Bool = false
     
+    // Subtask detection
+    @State private var showSubtaskConfirmation: Bool = false
+    @State private var detectedSubtaskTitle: String = ""
+    @State private var detectedSubtasks: [String] = []
+    
     private let parser = NLPParser()
     let categories = ["Personal", "Work", "Shopping", "Health"]
     
@@ -272,26 +277,45 @@ struct AddTaskView: View {
                 .padding(24)
             }
         }
+        .alert(NSLocalizedString("subtask_detected_title", comment: ""), isPresented: $showSubtaskConfirmation) {
+            Button(NSLocalizedString("create_subtasks", comment: "")) {
+                createTaskWithSubtasks()
+            }
+            Button(NSLocalizedString("keep_as_text", comment: ""), role: .cancel) {
+                addTaskAsText()
+            }
+        } message: {
+            Text(String(format: NSLocalizedString("subtask_detected_message", comment: ""), detectedSubtasks.count))
+        }
     }
     
     private func addTask() {
         let input = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { return }
         
-        // Parse the complex intent to handle multiple tasks
+        // Check for subtask patterns first
+        if let candidates = parser.detectSubtaskCandidates(input) {
+            detectedSubtaskTitle = candidates.title
+            detectedSubtasks = candidates.subtasks
+            showSubtaskConfirmation = true
+            return
+        }
+        
+        // Normal task creation flow
+        addTaskAsText()
+    }
+    
+    private func addTaskAsText() {
+        let input = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !input.isEmpty else { return }
+        
         let results = parser.parseComplexIntent(input)
         
         withAnimation {
             for result in results {
-                // If we have multiple results, each might have its own date/category/details
-                // If they don't, we fallback to the UI state
                 let taskDate = result.date ?? (hasDueDate ? dueDate : nil)
                 let taskCategory = result.category ?? category
-                
-                // For details: if the parser extracted specific details for this segment, use them.
-                // Otherwise, if there's only one result, use the UI's details field.
                 let taskDetails = result.details ?? (results.count == 1 ? details : "")
-                
                 let taskRecurrence = result.recurrence ?? (recurrenceInterval == "none" ? nil : recurrenceInterval)
                 
                 let newTask = TaskItem(
@@ -305,18 +329,45 @@ struct AddTaskView: View {
                     recurrenceInterval: taskRecurrence
                 )
                 modelContext.insert(newTask)
-                
-                // Schedule notifications
                 NotificationService.shared.scheduleReminders(for: newTask)
             }
         }
         
         try? modelContext.save()
         WidgetCenter.shared.reloadAllTimelines()
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        dismiss()
+    }
+    
+    private func createTaskWithSubtasks() {
+        let taskDate = hasDueDate ? dueDate : nil
+        let taskRecurrence = recurrenceInterval == "none" ? nil : recurrenceInterval
         
-        let generator = UINotificationFeedbackGenerator()
-        generator.notificationOccurred(.success)
+        // Create parent
+        let parent = TaskItem(
+            title: detectedSubtaskTitle,
+            details: details,
+            dueDate: taskDate,
+            category: category,
+            reminder24h: reminder24h,
+            reminder1h: reminder1h,
+            reminderAtDeadline: reminderAtDeadline,
+            recurrenceInterval: taskRecurrence
+        )
+        modelContext.insert(parent)
         
+        // Create children
+        for subtaskTitle in detectedSubtasks {
+            let child = TaskItem(title: subtaskTitle, category: category)
+            child.parentTask = parent
+            modelContext.insert(child)
+        }
+        
+        NotificationService.shared.scheduleReminders(for: parent)
+        
+        try? modelContext.save()
+        WidgetCenter.shared.reloadAllTimelines()
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }
 }

@@ -36,6 +36,12 @@
 "status_completed" = "Mark as Completed";
 "status_todo" = "Reactivate Task";
 "delete_button" = "Delete";
+"subtasks_section" = "Subtasks";
+"add_subtask_placeholder" = "Add a subtask...";
+"subtask_detected_title" = "Subtasks Detected";
+"subtask_detected_message" = "Detected %d subtasks — Create as subtasks?";
+"create_subtasks" = "Create Subtasks";
+"keep_as_text" = "Keep as Text";
 
 /* Settings View */
 "profile_section" = "Profile";

@@ -385,4 +385,70 @@ class NLPParser {
         while result.contains("  ") { result = result.replacingOccurrences(of: "  ", with: " ") }
         return result.trimmingCharacters(in: .whitespacesAndNewlines)
     }
+    
+    // MARK: - Subtask Detection (V3)
+    
+    /// Detects subtask candidates from structured text input.
+    /// Supports:
+    /// - Bullet lists: lines starting with "-", "•", "[ ]", "*"
+    /// - Inline lists: "Title: item1; item2; item3" or "Title: item1, item2, item3"
+    /// Returns nil if no pattern detected.
+    func detectSubtaskCandidates(_ text: String) -> (title: String, subtasks: [String])? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        
+        // --- Pattern 1: Bullet list ---
+        let lines = trimmed.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
+        let bulletPrefixes = ["-", "•", "[ ]", "* "]
+        
+        var titleLine: String? = nil
+        var bulletItems: [String] = []
+        
+        for line in lines {
+            let isBullet = bulletPrefixes.contains(where: { line.hasPrefix($0) })
+            if isBullet {
+                // Strip the bullet prefix
+                var item = line
+                for prefix in bulletPrefixes {
+                    if item.hasPrefix(prefix) {
+                        item = String(item.dropFirst(prefix.count))
+                        break
+                    }
+                }
+                let cleaned = item.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !cleaned.isEmpty {
+                    bulletItems.append(cleaned)
+                }
+            } else if !line.isEmpty && titleLine == nil && bulletItems.isEmpty {
+                // First non-empty non-bullet line is the title
+                // Remove trailing colon if present
+                titleLine = line.hasSuffix(":") ? String(line.dropLast()).trimmingCharacters(in: .whitespaces) : line
+            }
+        }
+        
+        if bulletItems.count >= 2, let title = titleLine {
+            return (title: title, subtasks: bulletItems)
+        }
+        
+        // --- Pattern 2: Inline list with semicolons ---
+        // "Préparer voyage: billets; hôtel; valise"
+        if let colonRange = trimmed.range(of: ":"), !trimmed.contains("\n") {
+            let title = String(trimmed[trimmed.startIndex..<colonRange.lowerBound]).trimmingCharacters(in: .whitespaces)
+            let rest = String(trimmed[colonRange.upperBound...]).trimmingCharacters(in: .whitespaces)
+            
+            // Try semicolons first
+            let semicolonItems = rest.components(separatedBy: ";").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            if semicolonItems.count >= 2 && !title.isEmpty {
+                return (title: title, subtasks: semicolonItems)
+            }
+            
+            // Try commas (only if 2+ items and no ambiguity)
+            let commaItems = rest.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            if commaItems.count >= 2 && !title.isEmpty {
+                return (title: title, subtasks: commaItems)
+            }
+        }
+        
+        return nil
+    }
 }
