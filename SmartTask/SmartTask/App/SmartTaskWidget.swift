@@ -2,7 +2,7 @@
 //  SmartTaskWidget.swift
 //  SmartTask
 //
-//  Created by BMad Agent on 28/01/2026.
+//  Created by Edouard Belhomme on 28/01/2026.
 //
 
 import WidgetKit

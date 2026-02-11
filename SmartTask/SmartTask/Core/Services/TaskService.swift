@@ -2,7 +2,7 @@
 //  TaskService.swift
 //  SmartTask
 //
-//  Created by BMad Agent on 10/02/2026.
+//  Created by Edouard Belhomme on 10/02/2026.
 //
 
 import Foundation
