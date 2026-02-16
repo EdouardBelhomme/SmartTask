@@ -91,6 +91,9 @@ struct TaskListView: View {
                                 FilterChip(title: NSLocalizedString("category_shopping", comment: ""), icon: "cart.fill", color: Color.Brand.shopping, isSelected: appState.currentContext == "Shopping") {
                                     withAnimation { appState.currentContext = "Shopping" }
                                 }
+                                FilterChip(title: NSLocalizedString("category_health", comment: ""), icon: "heart.fill", color: Color.Brand.health, isSelected: appState.currentContext == "Health") {
+                                    withAnimation { appState.currentContext = "Health" }
+                                }
                             }
                             .padding(.horizontal, 24)
                             .padding(.vertical, 12)
@@ -111,14 +114,8 @@ struct TaskListView: View {
             .adaptiveBackground()
             
             // --- STATUS BAR OPAQUE LAYER ---
-            // On utilise une Color clear avec le modificateur adaptiveBackground
-            // pour garantir que la couleur est EXACTEMENT la même que le fond.
-            Color.clear
-                .adaptiveBackground()
-                .ignoresSafeArea(.container, edges: .top)
-                .frame(height: 0) // Hack pour layout mais background s'étend safe area
-                .frame(maxHeight: .infinity, alignment: .top)
-                .allowsHitTesting(false)
+            // Supprimé car il masquait la "pile" (batterie/status bar).
+            // Le fond global (ligne 41) suffit à couvrir la safe area.
             
             // --- MAGIC FAB ---
             Button(action: { showingAddTask = true }) {

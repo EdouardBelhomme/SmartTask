@@ -81,29 +81,25 @@ struct SmartTaskWidgetEntryView : View {
     }
     
     // Dégradés temporels adaptés
-    private var timeGradient: LinearGradient {
+    // Dégradés de thème
+    private var themeGradient: LinearGradient {
+        let theme = AppTheme.current
         if colorScheme == .dark {
-            return LinearGradient(
-                colors: [Color.black, Color(hex: "1C1C1E")],
+             return LinearGradient(
+                colors: [Color.black, theme.primary.opacity(0.15)],
                 startPoint: .top,
                 endPoint: .bottom
             )
         }
-        
-        switch hour {
-        case 6..<12:
-            return LinearGradient(colors: [Color(hex: "FFF1E6"), Color(hex: "F7D9C4")], startPoint: .topLeading, endPoint: .bottomTrailing)
-        case 12..<18:
-            return LinearGradient(colors: [Color(hex: "F6F3EE"), Color(hex: "EBDCCF")], startPoint: .topLeading, endPoint: .bottomTrailing)
-        case 18..<22:
-            return LinearGradient(colors: [Color(hex: "F2E9E4"), Color(hex: "DDBEA9")], startPoint: .topLeading, endPoint: .bottomTrailing)
-        default:
-            return LinearGradient(colors: [Color(hex: "EAE2D9"), Color(hex: "B7B7A4")], startPoint: .topLeading, endPoint: .bottomTrailing)
-        }
+        return LinearGradient(
+            colors: [theme.primary.opacity(0.1), theme.secondary.opacity(0.15)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     }
     
-    private var timeAccent: Color {
-        return Color(hex: "E07A5F")
+    private var themeAccent: Color {
+        return AppTheme.current.primary
     }
 
     var body: some View {
@@ -111,11 +107,11 @@ struct SmartTaskWidgetEntryView : View {
             // Header fixe en haut
             HStack {
                 Image(systemName: "sparkles")
-                    .foregroundStyle(timeAccent)
+                    .foregroundStyle(themeAccent)
                     .font(.system(size: 14, weight: .bold))
                 Text("SmartTask")
                     .font(.system(.caption, design: .rounded).weight(.black))
-                    .foregroundStyle(timeAccent)
+                    .foregroundStyle(themeAccent)
                 Spacer()
             }
             .padding(.bottom, 12)
@@ -134,10 +130,10 @@ struct SmartTaskWidgetEntryView : View {
                             Button(intent: CompleteTaskIntent(taskId: task.id)) {
                                 ZStack {
                                     Circle()
-                                        .stroke(timeAccent.opacity(0.5), lineWidth: 2)
+                                        .stroke(themeAccent.opacity(0.5), lineWidth: 2)
                                         .frame(width: 22, height: 22)
                                     Circle()
-                                        .fill(timeAccent.opacity(0.1))
+                                        .fill(themeAccent.opacity(0.1))
                                         .frame(width: 14, height: 14)
                                 }
                             }
@@ -157,7 +153,7 @@ struct SmartTaskWidgetEntryView : View {
                 Spacer(minLength: 0)
             }
         }
-        .containerBackground(timeGradient, for: .widget)
+        .containerBackground(themeGradient, for: .widget)
     }
 }
 

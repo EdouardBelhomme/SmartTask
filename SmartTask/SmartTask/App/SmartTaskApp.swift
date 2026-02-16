@@ -21,6 +21,7 @@ struct SmartTaskApp: App {
     @State private var appState = AppState.shared
     @State private var appContainer = AppContainer.shared
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
+    @AppStorage("selectedTheme", store: UserDefaults(suiteName: "group.com.belhomme.SmartTask")) private var selectedTheme: String = AppTheme.terracotta.rawValue
 
     init() {
         if ProcessInfo.processInfo.arguments.contains("--reset-onboarding") {
@@ -60,6 +61,7 @@ struct SmartTaskApp: App {
                     OnboardingView()
                 }
             }
+            .id(selectedTheme) // ⚡️ Forces full re-render on theme change
             .environment(appState)
             .environment(appContainer)
             .environment(appContainer.locationManager)

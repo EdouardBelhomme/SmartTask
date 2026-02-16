@@ -1,0 +1,62 @@
+# --- System ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+**/.DS_Store
+
+# --- Xcode / iOS ---
+build/
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+xcuserdata/
+*.xccheckout
+*.moved-aside
+DerivedData/
+*.hmap
+*.ipa
+*.xg
+.swiftpm/
+.xcode.env.local
+
+# --- Swift Package Manager ---
+.build/
+Packages/
+Package.resolved
+
+# --- CocoaPods ---
+Pods/
+!Podfile
+!Podfile.lock
+
+# --- Editors ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Logs ---
+*.log
+SmartTask/test_output.log
+SmartTask/build*.log
+
+# --- AI Agents / Local Tools (User Specific) ---
+.gemini/
+.bmad-core/
+.claude/
+.agent/
+_bmad/
+_bmad-output/
+SmartTask/_bmad/
+SmartTask/_bmad-output/
+
+# --- Other Local ---
+fastlane/report.xml
+fastlane/screenshots
+fastlane/test_output

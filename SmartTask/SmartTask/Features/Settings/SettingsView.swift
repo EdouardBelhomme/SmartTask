@@ -7,11 +7,13 @@
 
 import SwiftUI
 import SwiftData
+import WidgetKit
 
 struct SettingsView: View {
     @Environment(AppContainer.self) private var appContainer
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [UserProfile]
+    @AppStorage("selectedTheme", store: UserDefaults(suiteName: "group.com.belhomme.SmartTask")) private var selectedTheme: String = AppTheme.terracotta.rawValue
     
     @State private var showingLocations = false
     @Environment(\.dismiss) var dismiss
@@ -35,6 +37,30 @@ struct SettingsView: View {
             Form {
                 Section(header: Text(LocalizedStringKey("settings_profile_section"))) {
                     TextField(LocalizedStringKey("settings_name_placeholder"), text: userNameBinding)
+                }
+                
+                Section(header: Text(LocalizedStringKey("settings_theme_section"))) {
+                    ForEach(AppTheme.allCases) { theme in
+                        Button(action: {
+                            withAnimation {
+                                selectedTheme = theme.rawValue
+                            }
+                        }) {
+                            HStack {
+                                Circle()
+                                    .fill(theme.primary)
+                                    .frame(width: 20, height: 20)
+                                Text(theme.localizedName)
+                                    .foregroundStyle(Color.primary)
+                                Spacer()
+                                if selectedTheme == theme.rawValue {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(theme.primary)
+                                        .fontWeight(.bold)
+                                }
+                            }
+                        }
+                    }
                 }
                 
                 Section(header: Text(LocalizedStringKey("settings_places_section"))) {
@@ -103,6 +129,9 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingLocations) {
                 LocationSettingsView()
+            }
+            .onChange(of: selectedTheme) { _, _ in
+                WidgetCenter.shared.reloadAllTimelines()
             }
         }
     }

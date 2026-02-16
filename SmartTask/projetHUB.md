@@ -16,94 +16,149 @@
 
 **Edouard Belhomme** – Lead Developer iOS & Product Owner (Projet Solo)
 
-* **Rôle :** Responsable de l'intégralité du cycle de vie de l'application : conception de l'architecture logicielle (SwiftUI/SwiftData), développement des fonctionnalités natives (NLP, CoreLocation), mise en place de la CI (Github Actions) et assurance qualité.
+- **Rôle :** Responsable de l'intégralité du cycle de vie de l'application : conception de l'architecture logicielle (SwiftUI/SwiftData), développement des fonctionnalités natives (NLP, CoreLocation), mise en place de la CI (Github Actions) et assurance qualité.
 
 ## Objectif fonctionnel
 
-*Lister les fonctionnalités majeures sous la forme de user story :*
+_Lister les fonctionnalités majeures sous la forme de user story :_
 
-* **Création en Langage Naturel (NLP) :**
-> « En tant qu'utilisateur, je veux saisir une phrase complexe (ex: "Envoyer le rapport à Michel vendredi à 14h") et que l'application détecte automatiquement le titre, la date, l'heure et le contexte pour créer la tâche sans que je remplisse un formulaire manuellement. »
+- **Saisie Naturelle (NLP) :**
 
+  > « En tant qu'utilisateur, je veux que l'application comprenne le langage naturel complexe (ex: "Réunion client chaque lundi à 9h") pour extraire automatiquement les métadonnées sans effort. »
 
-* **Automatisation du Contexte (Geofencing) :**
-> « En tant qu'utilisateur, je veux que l'application détecte automatiquement ma position géographique (ex: arrivée au bureau) pour basculer seule dans le mode d'affichage "Travail" et m'afficher les tâches correspondantes. »
+- **Réactivité d'Interface (Feedback temps-réel) :**
 
+  > « En tant qu'utilisateur, je veux que l'interface réagisse **instantanément** à ma saisie (surlignage des dates, changement de catégorie) pour me confirmer visuellement que ma demande est bien comprise avant validation. »
 
-* **Réorganisation Dynamique (Focus Filters) :**
-> « En tant qu'utilisateur, je veux que ma liste de tâches se filtre et se réorganise automatiquement dès que j'active un "Mode de Concentration" iOS (ex: "Ne pas déranger"), pour prioriser ce qui est urgent. »
+- **Création de Tâches Multiples (Batch) :**
 
+  > « En tant qu'utilisateur, je veux pouvoir saisir plusieurs actions dans une seule phrase (ex: "Acheter du lait et sortir les poubelles") et que l'application détecte la conjonction pour créer automatiquement **deux tâches distinctes**. »
 
-* **Notifications Contextuelles :**
-> « En tant qu'utilisateur, je souhaite recevoir une notification uniquement lorsque je suis dans le bon contexte pour réaliser l'action (Lieu ou Temps), avec la possibilité de valider la tâche directement depuis la notification. »
+- **Stratégie de Rappels Intelligents :**
 
+  > « En tant qu'utilisateur, je veux que la définition d'une date d'échéance active automatiquement une **stratégie de notifications progressive** (24h avant, 1h avant, et à l'heure pile) sans configuration manuelle. »
 
-* **Widgets Adaptatifs :**
-> « En tant qu'utilisateur, je veux consulter mes prochaines tâches directement sur mon écran d'accueil via des Widgets qui changent visuellement selon le moment de la journée. »
+- **Détection des Sous-tâches :**
 
+  > « En tant qu'utilisateur, je veux pouvoir coller une liste à puces ou saisir une phrase structurée pour que l'application génère automatiquement une **tâche principale et ses sous-tâches**. »
 
+- **Récurrence Naturelle :**
+
+  > « En tant qu'utilisateur, je veux définir la répétition de mes tâches directement via le langage naturel (ex: "Tous les premiers lundis du mois") pour automatiser mon planning. »
+
+- **Filtrage Automatique (Geofencing) :**
+
+  > « En tant qu'utilisateur, je veux que l'application détecte quand j'arrive au "Bureau" pour **filtrer automatiquement** ma liste et ne m'afficher que les tâches professionnelles. »
+
+- **Notifications de Zone (Context Alert) :**
+
+  > « En tant qu'utilisateur, je veux recevoir une **notification proactive** dès que j'entre dans un lieu pertinent (ex: Supermarché) si j'ai des tâches à y faire, pour ne rien oublier. »
+
+- **Configuration Visuelle des Lieux :**
+
+  > « En tant qu'utilisateur, je veux pouvoir définir et visualiser mes zones sur une **carte interactive** avec ajustement dynamique du rayon, pour une précision maximale. »
+
+- **Onboarding Guidé :**
+
+  > « En tant qu'utilisateur, je veux être guidé lors du premier lancement pour configurer mes lieux et permissions, afin que l'application soit opérationnelle immédiatement. »
+
+- **Widgets Harmonisés (Thèmes) :**
+
+  > « En tant qu'utilisateur, je veux que mes Widgets respectent le **thème visuel** choisi dans l'application (Terracotta, Océan...) pour une esthétique cohérente sur mon écran d'accueil. »
+
+- **Widgets Interactifs (Actions) :**
+
+  > « En tant qu'utilisateur, je veux pouvoir **cocher une tâche** directement depuis mon écran d'accueil via un Widget, sans avoir besoin d'ouvrir l'application. »
+
+- **Personnalisation Visuelle (Thèmes) :**
+
+  > « En tant qu'utilisateur, je veux pouvoir choisir parmi des thèmes harmonieux (Terracotta, Océan, Forêt) qui adaptent **l'ensemble des couleurs** de l'interface. »
+
+- **Architecture Locale (Privacy First) :**
+
+  > « En tant qu'utilisateur, je veux avoir l'assurance que mes données de position et mes tâches ne quittent **jamais mon appareil** (Offline First & Local Storage). »
 
 ## Environnement technique / technologique
 
 **Environnement de développement :**
 
-* **IDE :** Xcode 26.2
-* **Matériel :** MacBook Pro / iPhone 15 Pro
-* **CI/CD :** Github Actions (Workflow de build et test automatisé).
+- **IDE :** Xcode 26.2
+- **Matériel :** MacBook Pro / iPhone 15 Pro
+- **CI/CD :** Github Actions (Workflow de build et test automatisé).
 
 **Stack Technique (Native iOS) :**
 
-* **Langage :** Swift
-* **Interface :** SwiftUI
-* **Persistance :** SwiftData en mode local strict (Privacy First). Aucune donnée ne quitte l'appareil.
-* **Tests :** Stratégie hybride utilisant **Swift Testing** pour la logique métier (Unit Tests) et **XCTest** pour les parcours utilisateurs (UI Tests).
+- **Langage :** Swift
+- **Interface :** SwiftUI
+- **Persistance :** SwiftData en mode local strict (Privacy First). Aucune donnée ne quitte l'appareil.
+- **Tests :** Stratégie hybride utilisant **Swift Testing** pour la logique métier (Unit Tests) et **XCTest** pour les parcours utilisateurs (UI Tests).
 
 **Frameworks Système Clés :**
 
-* `NaturalLanguage` : Pour l'analyse syntaxique locale.
-* `CoreLocation` : Pour la gestion du Geofencing.
-* `AppIntents` : Pour l'intégration Siri et Raccourcis.
-* `FocusFilterIntent` : Pour la réaction aux modes de concentration.
+- `NaturalLanguage` : Pour l'analyse syntaxique locale.
+- `CoreLocation` : Pour la gestion du Geofencing.
+- `WidgetKit` : Pour les Widgets interactifs et thématiques.
+- `AppIntents` : Pour l'intégration Siri et Raccourcis.
 
 ## Description du livrable
 
 Le livrable sera un **repository GitHub** contenant le projet Xcode complet.
 
-* **L'application :** Fonctionnelle, signée pour tourner sur un appareil physique (iPhone personnel).
-* **Code Source :** Architecture propre (MVVM ou TCA), commentée et testée.
-* **Documentation :** Un fichier `README.md` expliquant l'installation et les choix d'architecture.
-* **Suites de Tests :** Tests unitaires (**Swift Testing**) validant la logique de parsing et de filtrage, et tests d'interface (**XCTest**) validant le tunnel d'Onboarding et la navigation.
+- **L'application :** Fonctionnelle, signée pour tourner sur un appareil physique (iPhone personnel).
+- **Code Source :** Architecture propre (MVVM ou TCA), commentée et testée.
+- **Documentation :** Un fichier `README.md` expliquant l'installation et les choix d'architecture.
+- **Suites de Tests :** Tests unitaires (**Swift Testing**) validant la logique de parsing et de filtrage, et tests d'interface (**XCTest**) validant le tunnel d'Onboarding et la navigation.
 
 ## Organisation et temporalité
 
-**Estimation globale : 42 XP** (21 jours de développement)
+**Estimation globale : 54 XP** (27 jours de développement)
 
 **Phase 1 : Socle Technique & Architecture (3 jours)**
 
-* **Parties :** Initialisation du projet Xcode 26, configuration CI/CD Github Actions, mise en place de l'architecture MVVM et conception du schéma de données SwiftData (Mode Local).
-* **Dépendances :** Aucune. C'est la fondation du projet.
-* **Planification :** Jours 1 à 3.
+- **Parties :**
+  - Initialisation du projet Xcode 26.
+  - Configuration du workflow CI/CD Github Actions.
+  - Mise en place de l'architecture MVVM.
+  - Conception du schéma de données SwiftData (Mode Local).
+- **Dépendances :** Aucune.
+- **Planification :** Jours 1 à 3.
 
-**Phase 2 : Core Features & Interface (5 jours)**
+**Phase 2 : Core Features & Interface (6 jours)**
 
-* **Parties :** Développement des vues SwiftUI principales (Liste, Ajout), implémentation du CRUD (Create, Read, Update, Delete) avec persistance locale SwiftData.
-* **Dépendances :** Nécessite la validation du modèle de données (Phase 1).
-* **Planification :** Jours 4 à 8.
+- **Parties :**
+  - Développement des vues SwiftUI principales (Liste, Ajout).
+  - Implémentation complexe du CRUD (Create, Read, Update, Delete).
+  - Gestion des relations techniques Parent-Enfant (Sous-tâches).
+  - Gestion des états d'interface et animations.
+- **Dépendances :** Nécessite une bonne compréhension du cycle de vie SwiftUI/SwiftData.
+- **Planification :** Jours 4 à 9.
 
-**Phase 3 : Intelligence & NLP (5 jours)**
+**Phase 3 : Intelligence & NLP (7 jours)**
 
-* **Parties :** Développement du moteur de parsing `NaturalLanguage` (extraction dates/lieux) et intégration dans le formulaire d'ajout rapide.
-* **Dépendances :** Peut être développé en parallèle de la Phase 2, mais nécessite le modèle de données (Phase 1) pour sauvegarder les résultats interprétés.
-* **Planification :** Jours 9 à 13.
+- **Parties :**
+  - Recherche algorithmique pour le moteur de parsing.
+  - Implémentation manuelle des RegEx (dates, heures, fréquences).
+  - Gestion des récurrences complexes.
+  - Calibration du moteur de détection hybride (Mots-clés + Embeddings).
+- **Dépendances :** Phase critique nécessitant de nombreux tests unitaires et ajustements.
+- **Planification :** Jours 10 à 16.
 
-**Phase 4 : Contexte Système (Geofencing & Focus) (5 jours)**
+**Phase 4 : Contexte Système & Geofencing (6 jours)**
 
-* **Parties :** Implémentation `CoreLocation` (détection entrée/sortie zone), gestion des permissions et intégration des `FocusFilterIntent` pour filtrer la liste selon le mode iOS actif.
-* **Dépendances :** Bloquante pour la Phase 5. Nécessite une interface fonctionnelle (Phase 2) pour visualiser les effets du filtrage.
-* **Planification :** Jours 14 à 18.
+- **Parties :**
+  - Implémentation du monitoring `CoreLocation`.
+  - Gestion fine des permissions (Always vs WhenInUse).
+  - Tests terrain et debugging du déclenchement en arrière-plan.
+  - Logique de filtrage automatique de la liste selon le lieu.
+- **Dépendances :** Forte complexité liée aux contraintes système d'iOS.
+- **Planification :** Jours 17 à 22.
 
-**Phase 5 : Extensions & Polishing (3 jours)**
+**Phase 5 : Expérience Utilisateur & Polishing (5 jours)**
 
-* **Parties :** Création des Widgets (Homescreen), intégration Siri (App Intents), tests finaux (Swift Testing & XCTest) et nettoyage du code.
-* **Dépendances :** Nécessite que toute la logique métier (Phases 3 et 4) soit stable pour être exposée dans les Widgets.
-* **Planification :** Jours 19 à 21.
+- **Parties :**
+  - Configuration des App Groups pour le partage de données.
+  - Création des Widgets Interactifs (AppIntents).
+  - Implémentation du système de Thèmes dynamique.
+  - Parcours d'Onboarding complet et stabilisation.
+- **Dépendances :** Intégration finale de tous les modules.
+- **Planification :** Jours 23 à 27.

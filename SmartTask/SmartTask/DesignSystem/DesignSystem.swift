@@ -70,21 +70,23 @@ extension Color {
     }
     
     struct Brand {
-        static let work = Color(hex: "3D405B")
-        static let personal = Color(hex: "E07A5F")
-        static let shopping = Color(hex: "F2CC8F")
-        static let health = Color(hex: "81B29A")
+        static var work: Color { AppTheme.current.work }
+        static var personal: Color { AppTheme.current.personal }
+        static var shopping: Color { AppTheme.current.shopping }
+        static var health: Color { AppTheme.current.health }
         
-        static let primary = Color(hex: "E07A5F")
-        static let secondary = Color(hex: "81B29A")
+        static var primary: Color { AppTheme.current.primary }
+        static var secondary: Color { AppTheme.current.secondary }
     }
     
     struct Gradients {
-        static let primary = LinearGradient(
-            colors: [Color.Brand.primary, Color.Brand.primary.opacity(0.8)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        static var primary: LinearGradient {
+            LinearGradient(
+                colors: [Color.Brand.primary, Color.Brand.primary.opacity(0.8)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+        }
     }
 }
 
@@ -104,7 +106,7 @@ struct AdaptiveBackground: ViewModifier {
     
     func body(content: Content) -> some View {
         content
-            .background(colorScheme == .dark ? Color.darkOffWhite : Color.lightOffWhite)
+            .background(colorScheme == .dark ? AppTheme.current.darkBackground : AppTheme.current.lightBackground)
     }
 }
 

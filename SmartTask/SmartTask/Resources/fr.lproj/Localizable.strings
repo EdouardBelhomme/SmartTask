@@ -44,6 +44,13 @@
 "keep_as_text" = "Garder comme texte";
 
 /* Settings View */
+"settings_theme_section" = "Apparence";
+"theme_terracotta" = "Terracotta (Défaut)";
+"theme_ocean" = "Océan";
+"theme_sunset" = "Coucher de soleil";
+"theme_forest" = "Forêt";
+
+/* Settings View */
 "profile_section" = "Profil";
 "name_placeholder" = "Votre Prénom";
 "places_section" = "Lieux";
