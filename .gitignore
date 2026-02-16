@@ -34,6 +34,11 @@ Package.resolved
 Pods/
 !Podfile
 !Podfile.lock
+# Documentation Artifacts (AI Generated)
+REPORT.md
+AGENTS.md
+TROUBLESHOOTING.md
+SmartTask/docs/PRD.md
 
 # --- Editors ---
 .vscode/
