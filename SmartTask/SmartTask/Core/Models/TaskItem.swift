@@ -9,6 +9,8 @@ import Foundation
 import SwiftData
 
 @Model
+/// The central entity representing a user task.
+/// Supports recursion (subtasks), recurrence, and rich metadata.
 final class TaskItem {
     @Attribute(.unique) var id: UUID = UUID()
     var title: String = ""

@@ -10,6 +10,8 @@ import SwiftData
 import WidgetKit
 
 @MainActor
+/// Service responsible for managing Task CRUD operations and state transitions.
+/// Handles recurrence logic, parent-child relationships, and SwiftData persistence.
 final class TaskService {
     static let shared = TaskService()
 
@@ -48,7 +50,8 @@ final class TaskService {
             }
 
             if task.parentTask == nil,
-               let interval = task.recurrenceInterval, !interval.isEmpty {
+                let interval = task.recurrenceInterval, !interval.isEmpty
+            {
                 spawnNextRecurringTask(from: task, interval: interval, in: context)
             }
         } else {
@@ -76,6 +79,11 @@ final class TaskService {
     /// - Parameters:
     ///   - task: The task to complete.
     ///   - context: The SwiftData ModelContext.
+    /// Marks a task as completed and spawns the next occurrence if it's a recurring task.
+    ///
+    /// - Parameters:
+    ///   - task: The task entity to complete.
+    ///   - context: The SwiftData context used for saving changes.
     func completeTask(_ task: TaskItem, in context: ModelContext) {
         task.isCompleted = true
         task.reminder24h = false
@@ -94,7 +102,9 @@ final class TaskService {
     }
 
     /// Creates the next instance of a recurring task.
-    private func spawnNextRecurringTask(from task: TaskItem, interval: String, in context: ModelContext) {
+    private func spawnNextRecurringTask(
+        from task: TaskItem, interval: String, in context: ModelContext
+    ) {
         guard let currentDueDate = task.dueDate else { return }
 
         guard let nextDate = calculateNextDate(from: currentDueDate, interval: interval) else {

@@ -1,7 +1,9 @@
-import SwiftUI
-import SwiftData
 import CoreLocation
+import SwiftData
+import SwiftUI
 
+/// Root view for the Onboarding flow.
+/// Orchestrates the page transitions (Welcome -> Location -> Notifications -> Widget).
 struct OnboardingView: View {
     @State private var currentPage = 0
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
@@ -31,7 +33,7 @@ struct OnboardingView: View {
                             currentPage += 1
                         }
                     })
-                        .transition(.move(edge: .trailing))
+                    .transition(.move(edge: .trailing))
                 case 4:
                     WidgetTutorialView()
                         .transition(.move(edge: .trailing))
@@ -45,10 +47,13 @@ struct OnboardingView: View {
                 Spacer()
                 Button(action: {
 
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    UIApplication.shared.sendAction(
+                        #selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 
                     if currentPage == 0 {
-                        if let profile = profiles.first, !profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        if let profile = profiles.first,
+                            !profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        {
 
                         } else {
                             showingNameAlert = true
@@ -84,7 +89,7 @@ struct OnboardingView: View {
                 }
         )
         .alert("onboarding_name_required_title", isPresented: $showingNameAlert) {
-            Button("OK", role: .cancel) { }
+            Button("OK", role: .cancel) {}
         } message: {
             Text("onboarding_name_required_message")
         }

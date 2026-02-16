@@ -5,22 +5,24 @@
 //  Created by Edouard Belhomme on 28/01/2026.
 //
 
-import WidgetKit
-import SwiftUI
-import SwiftData
 import AppIntents
+import SwiftData
+import SwiftUI
+import WidgetKit
 
 @MainActor
+/// Timeline provider for the SmartTask widget.
+/// Fetches upcoming tasks from the shared App Group container.
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> SimpleEntry {
         SimpleEntry(date: Date(), tasks: [])
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> ()) {
+    func getSnapshot(in context: Context, completion: @escaping (SimpleEntry) -> Void) {
         completion(SimpleEntry(date: Date(), tasks: []))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<SimpleEntry>) -> ()) {
+    func getTimeline(in context: Context, completion: @escaping (Timeline<SimpleEntry>) -> Void) {
         let tasks = fetchTasks()
         let entry = SimpleEntry(date: Date(), tasks: tasks)
         let timeline = Timeline(entries: [entry], policy: .atEnd)
@@ -28,15 +30,21 @@ struct Provider: TimelineProvider {
     }
 
     private func fetchTasks() -> [SimpleTask] {
-        guard let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask") else {
+        guard
+            let groupURL = FileManager.default.containerURL(
+                forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask")
+        else {
             return []
         }
 
         do {
             let storeURL = groupURL.appendingPathComponent("SmartTask.sqlite")
-            let container = try ModelContainer(for: TaskItem.self, configurations: ModelConfiguration(url: storeURL))
+            let container = try ModelContainer(
+                for: TaskItem.self, configurations: ModelConfiguration(url: storeURL))
 
-            let contextName = UserDefaults(suiteName: "group.com.belhomme.SmartTask")?.string(forKey: "currentContext") ?? "All"
+            let contextName =
+                UserDefaults(suiteName: "group.com.belhomme.SmartTask")?.string(
+                    forKey: "currentContext") ?? "All"
 
             let descriptor = FetchDescriptor<TaskItem>(
                 predicate: #Predicate<TaskItem> { !$0.isCompleted },
@@ -45,7 +53,8 @@ struct Provider: TimelineProvider {
 
             let allTasks = try container.mainContext.fetch(descriptor)
 
-            let filtered = contextName == "All"
+            let filtered =
+                contextName == "All"
                 ? allTasks
                 : allTasks.filter { $0.category == contextName }
 
@@ -68,7 +77,7 @@ struct SimpleEntry: TimelineEntry {
     let tasks: [SimpleTask]
 }
 
-struct SmartTaskWidgetEntryView : View {
+struct SmartTaskWidgetEntryView: View {
     var entry: Provider.Entry
     @Environment(\.colorScheme) var colorScheme
 
@@ -79,7 +88,7 @@ struct SmartTaskWidgetEntryView : View {
     private var themeGradient: LinearGradient {
         let theme = AppTheme.current
         if colorScheme == .dark {
-             return LinearGradient(
+            return LinearGradient(
                 colors: [Color.black, theme.primary.opacity(0.15)],
                 startPoint: .top,
                 endPoint: .bottom
@@ -114,7 +123,9 @@ struct SmartTaskWidgetEntryView : View {
                 Spacer()
                 Text(LocalizedStringKey("widget_empty_state"))
                     .font(.system(.footnote, design: .rounded).weight(.medium))
-                    .foregroundStyle(colorScheme == .dark ? .secondary : Color.darkText.opacity(0.6))
+                    .foregroundStyle(
+                        colorScheme == .dark ? .secondary : Color.darkText.opacity(0.6)
+                    )
                     .frame(maxWidth: .infinity, alignment: .center)
                 Spacer()
             } else {
@@ -152,6 +163,8 @@ struct SmartTaskWidgetEntryView : View {
 }
 
 @main
+/// The Widget extension entry point.
+/// Configures the widget kind, provider, and supported families (Small, Medium).
 struct SmartTaskWidget: Widget {
     let kind: String = "SmartTaskWidget"
 

@@ -98,16 +98,14 @@ _Lister les fonctionnalités majeures sous la forme de user story :_
 - `NaturalLanguage` : Pour l'analyse syntaxique locale.
 - `CoreLocation` : Pour la gestion du Geofencing.
 - `WidgetKit` : Pour les Widgets interactifs et thématiques.
-- `AppIntents` : Pour l'intégration Siri et Raccourcis.
 
 ## Description du livrable
 
-Le livrable sera un **repository GitHub** contenant le projet Xcode complet.
+Le livrable principal est l'**Application SmartTask** elle-même, accompagnée d'une **Présentation** et d'une **Démonstration Fonctionnelle**.
 
-- **L'application :** Fonctionnelle, signée pour tourner sur un appareil physique (iPhone personnel).
-- **Code Source :** Architecture propre (MVVM ou TCA), commentée et testée.
-- **Documentation :** Un fichier `README.md` expliquant l'installation et les choix d'architecture.
-- **Suites de Tests :** Tests unitaires (**Swift Testing**) validant la logique de parsing et de filtrage, et tests d'interface (**XCTest**) validant le tunnel d'Onboarding et la navigation.
+- **L'Application (Produit) :** Démonstration sur simulateur (iPhone 17 Pro) ou appareil physique, mettant en avant l'UX et les fonctionnalités contextuelles.
+- **Support Technique :** Le code source est disponible sur GitHub à titre de référence pour l'évaluation de la qualité technique (Architecture, Tests, Documentation).
+- **Documentation :** Un fichier `README.md` et un dossier `docs/` complet pour comprendre les choix d'implémentation.
 
 ## Organisation et temporalité
 

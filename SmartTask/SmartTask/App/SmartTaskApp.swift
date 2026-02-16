@@ -5,10 +5,10 @@
 //  Created by Edouard Belhomme on 22/01/2026.
 //
 
-import SwiftUI
-import SwiftData
-import CoreLocation
 import AppIntents
+import CoreLocation
+import SwiftData
+import SwiftUI
 
 struct SmartTaskIntentsPackage: AppIntentsPackage {
     static var intentClasses: [any AppIntent.Type] {
@@ -17,28 +17,42 @@ struct SmartTaskIntentsPackage: AppIntentsPackage {
 }
 
 @main
+/// The application entry point.
+/// Configures the SwiftData ModelContainer, AppState, and WindowGroup.
 struct SmartTaskApp: App {
     @State private var appState = AppState.shared
     @State private var appContainer = AppContainer.shared
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
-    @AppStorage("selectedTheme", store: UserDefaults(suiteName: "group.com.belhomme.SmartTask")) private var selectedTheme: String = AppTheme.terracotta.rawValue
+    @AppStorage("selectedTheme", store: UserDefaults(suiteName: "group.com.belhomme.SmartTask"))
+    private var selectedTheme: String = AppTheme.terracotta.rawValue
 
     init() {
         if ProcessInfo.processInfo.arguments.contains("--reset-onboarding") {
             UserDefaults.standard.set(false, forKey: "hasCompletedOnboarding")
         }
+        if ProcessInfo.processInfo.arguments.contains("--skip-onboarding") {
+            UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
+        }
     }
 
+        }
+    }()
+
+    /// Shared SwiftData container configuration.
+    /// Sets up the SQLite store in the App Group container to allow Widget access.
     static var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             TaskItem.self,
             UserProfile.self,
         ])
 
-        let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask")
+        let groupURL = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask")
 
-        let storeURL = groupURL?.appendingPathComponent("SmartTask.sqlite")
-            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("SmartTask.sqlite")
+        let storeURL =
+            groupURL?.appendingPathComponent("SmartTask.sqlite")
+            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("SmartTask.sqlite")
 
         let modelConfiguration = ModelConfiguration("SmartTask", schema: schema, url: storeURL)
 

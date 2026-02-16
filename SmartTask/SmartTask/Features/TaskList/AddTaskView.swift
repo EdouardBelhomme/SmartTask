@@ -5,10 +5,12 @@
 //  Created by Edouard Belhomme on 22/01/2026.
 //
 
-import SwiftUI
 import SwiftData
+import SwiftUI
 import WidgetKit
 
+/// View provided for creating new tasks.
+/// Integrates the NLP Parser for "Smart Input" and a comprehensive manual form.
 struct AddTaskView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -73,63 +75,82 @@ struct AddTaskView: View {
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .foregroundStyle(.tertiary)
 
-                                TextField(LocalizedStringKey("task_title_placeholder"), text: $title, axis: .vertical)
-                                    .font(.system(.title3, design: .rounded).weight(.semibold))
-                                    .foregroundStyle(Color.darkText)
-                                    .onChange(of: title) { _, newValue in
-                                        guard !newValue.isEmpty else { return }
+                                TextField(
+                                    LocalizedStringKey("task_title_placeholder"), text: $title,
+                                    axis: .vertical
+                                )
+                                .font(.system(.title3, design: .rounded).weight(.semibold))
+                                .foregroundStyle(Color.darkText)
+                                .accessibilityIdentifier("taskTitleField")
+                                .onChange(of: title) { _, newValue in
+                                    guard !newValue.isEmpty else { return }
 
-                                        let results = parser.parseComplexIntent(newValue)
-                                        if let result = results.first {
+                                    let results = parser.parseComplexIntent(newValue)
+                                    if let result = results.first {
 
-                                            if let detectedDate = result.date {
-                                                if !hasDueDate || abs(detectedDate.timeIntervalSince(dueDate)) > 60 {
-                                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
-                                                        dueDate = detectedDate
-                                                        hasDueDate = true
-                                                        datePulse = true
-                                                    }
-
-                                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                                                        datePulse = false
-                                                    }
-                                                }
-                                            }
-
-                                            if let detectedCategory = result.category, detectedCategory != category {
-                                                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
-                                                    category = detectedCategory
-                                                    categoryPulse = true
+                                        if let detectedDate = result.date {
+                                            if !hasDueDate
+                                                || abs(detectedDate.timeIntervalSince(dueDate)) > 60
+                                            {
+                                                withAnimation(
+                                                    .spring(response: 0.4, dampingFraction: 0.6)
+                                                ) {
+                                                    dueDate = detectedDate
+                                                    hasDueDate = true
+                                                    datePulse = true
                                                 }
 
-                                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                                                    categoryPulse = false
-                                                }
-                                            }
-
-                                            let detectedRecurrence = results.compactMap(\.recurrence).first
-                                            if let detectedRecurrence, detectedRecurrence != recurrenceInterval {
-                                                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
-                                                    recurrenceInterval = detectedRecurrence
-
-                                                    if !hasDueDate {
-                                                        hasDueDate = true
-                                                        dueDate = Date()
-                                                        datePulse = true
-                                                    }
-                                                }
-                                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                                DispatchQueue.main.asyncAfter(
+                                                    deadline: .now() + 0.5
+                                                ) {
                                                     datePulse = false
                                                 }
                                             }
+                                        }
 
-                                            if let detectedDetails = result.details {
-                                                withAnimation {
-                                                    details = detectedDetails
+                                        if let detectedCategory = result.category,
+                                            detectedCategory != category
+                                        {
+                                            withAnimation(
+                                                .spring(response: 0.4, dampingFraction: 0.6)
+                                            ) {
+                                                category = detectedCategory
+                                                categoryPulse = true
+                                            }
+
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                                categoryPulse = false
+                                            }
+                                        }
+
+                                        let detectedRecurrence = results.compactMap(\.recurrence)
+                                            .first
+                                        if let detectedRecurrence,
+                                            detectedRecurrence != recurrenceInterval
+                                        {
+                                            withAnimation(
+                                                .spring(response: 0.4, dampingFraction: 0.6)
+                                            ) {
+                                                recurrenceInterval = detectedRecurrence
+
+                                                if !hasDueDate {
+                                                    hasDueDate = true
+                                                    dueDate = Date()
+                                                    datePulse = true
                                                 }
+                                            }
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                                datePulse = false
+                                            }
+                                        }
+
+                                        if let detectedDetails = result.details {
+                                            withAnimation {
+                                                details = detectedDetails
                                             }
                                         }
                                     }
+                                }
                             }
 
                             Divider()
@@ -139,9 +160,12 @@ struct AddTaskView: View {
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .foregroundStyle(.tertiary)
 
-                                TextField(LocalizedStringKey("notes_placeholder"), text: $details, axis: .vertical)
-                                    .font(.system(.body, design: .rounded))
-                                    .foregroundStyle(Color.darkText)
+                                TextField(
+                                    LocalizedStringKey("notes_placeholder"), text: $details,
+                                    axis: .vertical
+                                )
+                                .font(.system(.body, design: .rounded))
+                                .foregroundStyle(Color.darkText)
                             }
 
                             Divider()
@@ -154,11 +178,16 @@ struct AddTaskView: View {
                                 ScrollView(.horizontal, showsIndicators: false) {
                                     HStack(spacing: 10) {
                                         ForEach(categories, id: \.self) { cat in
-                                            CategoryChip(category: cat, isSelected: category == cat) {
+                                            CategoryChip(category: cat, isSelected: category == cat)
+                                            {
                                                 withAnimation { category = cat }
                                             }
-                                            .scaleEffect((categoryPulse && category == cat) ? 1.1 : 1.0)
-                                            .animation(.spring(response: 0.3, dampingFraction: 0.5), value: categoryPulse)
+                                            .scaleEffect(
+                                                (categoryPulse && category == cat) ? 1.1 : 1.0
+                                            )
+                                            .animation(
+                                                .spring(response: 0.3, dampingFraction: 0.5),
+                                                value: categoryPulse)
                                         }
                                     }
                                 }
@@ -168,39 +197,59 @@ struct AddTaskView: View {
 
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack {
-                                    Label(LocalizedStringKey("due_date_section"), systemImage: "calendar")
-                                        .font(.system(size: 10, weight: .bold, design: .rounded))
-                                        .foregroundStyle(.tertiary)
+                                    Label(
+                                        LocalizedStringKey("due_date_section"),
+                                        systemImage: "calendar"
+                                    )
+                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .foregroundStyle(.tertiary)
                                     Spacer()
                                     Toggle("", isOn: $hasDueDate)
                                         .labelsHidden()
                                         .tint(Color.Brand.primary)
                                         .scaleEffect(datePulse ? 1.1 : 1.0)
-                                        .animation(.spring(response: 0.3, dampingFraction: 0.5), value: datePulse)
+                                        .animation(
+                                            .spring(response: 0.3, dampingFraction: 0.5),
+                                            value: datePulse)
                                 }
 
                                 if hasDueDate {
-                                    DatePicker("", selection: $dueDate, displayedComponents: [.date, .hourAndMinute])
-                                        .datePickerStyle(.compact)
-                                        .labelsHidden()
-                                        .transition(.move(edge: .top).combined(with: .opacity))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 8)
-                                                .stroke(Color.Brand.primary.opacity(datePulse ? 0.5 : 0), lineWidth: 2)
-                                                .scaleEffect(datePulse ? 1.05 : 1.0)
-                                                .opacity(datePulse ? 1 : 0)
-                                        )
-                                        .animation(.default, value: datePulse)
+                                    DatePicker(
+                                        "", selection: $dueDate,
+                                        displayedComponents: [.date, .hourAndMinute]
+                                    )
+                                    .datePickerStyle(.compact)
+                                    .labelsHidden()
+                                    .transition(.move(edge: .top).combined(with: .opacity))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .stroke(
+                                                Color.Brand.primary.opacity(datePulse ? 0.5 : 0),
+                                                lineWidth: 2
+                                            )
+                                            .scaleEffect(datePulse ? 1.05 : 1.0)
+                                            .opacity(datePulse ? 1 : 0)
+                                    )
+                                    .animation(.default, value: datePulse)
 
                                     VStack(alignment: .leading, spacing: 10) {
                                         Text(LocalizedStringKey("reminders_section"))
-                                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                                            .font(
+                                                .system(size: 10, weight: .bold, design: .rounded)
+                                            )
                                             .foregroundStyle(.tertiary)
 
                                         HStack(spacing: 8) {
-                                            ReminderChip(title: "24h", isSelected: reminder24h) { reminder24h.toggle() }
-                                            ReminderChip(title: "1h", isSelected: reminder1h) { reminder1h.toggle() }
-                                            ReminderChip(title: String(localized: "reminder_deadline"), isSelected: reminderAtDeadline) { reminderAtDeadline.toggle() }
+                                            ReminderChip(title: "24h", isSelected: reminder24h) {
+                                                reminder24h.toggle()
+                                            }
+                                            ReminderChip(title: "1h", isSelected: reminder1h) {
+                                                reminder1h.toggle()
+                                            }
+                                            ReminderChip(
+                                                title: String(localized: "reminder_deadline"),
+                                                isSelected: reminderAtDeadline
+                                            ) { reminderAtDeadline.toggle() }
                                         }
                                     }
                                     .padding(.top, 8)
@@ -209,7 +258,10 @@ struct AddTaskView: View {
                                     VStack(alignment: .leading, spacing: 10) {
                                         HStack {
                                             Text(LocalizedStringKey("recurrence_section"))
-                                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                .font(
+                                                    .system(
+                                                        size: 10, weight: .bold, design: .rounded)
+                                                )
                                                 .foregroundStyle(.tertiary)
                                             Spacer()
                                             if recurrenceInterval != "none" {
@@ -227,10 +279,13 @@ struct AddTaskView: View {
                                             HStack(spacing: 8) {
                                                 ForEach(recurrenceOptions, id: \.self) { option in
                                                     ReminderChip(
-                                                        title: NSLocalizedString("recurrence_\(option)", comment: ""),
+                                                        title: NSLocalizedString(
+                                                            "recurrence_\(option)", comment: ""),
                                                         isSelected: recurrenceInterval == option
                                                     ) {
-                                                        withAnimation { recurrenceInterval = option }
+                                                        withAnimation {
+                                                            recurrenceInterval = option
+                                                        }
                                                     }
                                                 }
                                             }
@@ -254,15 +309,24 @@ struct AddTaskView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 18)
                         .foregroundStyle(.white)
-                        .background(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.gray.opacity(0.2) : Color.Brand.primary)
+                        .background(
+                            title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                ? Color.gray.opacity(0.2) : Color.Brand.primary
+                        )
                         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        .shadow(color: title.isEmpty ? .clear : Color.Brand.primary.opacity(0.3), radius: 10, y: 5)
+                        .shadow(
+                            color: title.isEmpty ? .clear : Color.Brand.primary.opacity(0.3),
+                            radius: 10, y: 5)
                 }
+                .accessibilityIdentifier("saveTaskButton")
                 .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .padding(24)
             }
         }
-        .alert(NSLocalizedString("subtask_detected_title", comment: ""), isPresented: $showSubtaskConfirmation) {
+        .alert(
+            NSLocalizedString("subtask_detected_title", comment: ""),
+            isPresented: $showSubtaskConfirmation
+        ) {
             Button(NSLocalizedString("create_subtasks", comment: "")) {
                 createTaskWithSubtasks()
             }
@@ -270,7 +334,10 @@ struct AddTaskView: View {
                 addTaskAsText()
             }
         } message: {
-            Text(String(format: NSLocalizedString("subtask_detected_message", comment: ""), detectedSubtasks.count))
+            Text(
+                String(
+                    format: NSLocalizedString("subtask_detected_message", comment: ""),
+                    detectedSubtasks.count))
         }
     }
 
@@ -299,7 +366,8 @@ struct AddTaskView: View {
                 let taskDate = result.date ?? (hasDueDate ? dueDate : nil)
                 let taskCategory = result.category ?? category
                 let taskDetails = result.details ?? (results.count == 1 ? details : "")
-                let taskRecurrence = result.recurrence ?? (recurrenceInterval == "none" ? nil : recurrenceInterval)
+                let taskRecurrence =
+                    result.recurrence ?? (recurrenceInterval == "none" ? nil : recurrenceInterval)
 
                 let newTask = TaskItem(
                     title: result.title,

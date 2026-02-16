@@ -2,6 +2,8 @@ import Foundation
 import Observation
 
 @Observable
+/// Global application state manager.
+/// Handles transient UI state and shared App Group preferences (e.g. Current Context).
 final class AppState {
     static let shared = AppState()
 
@@ -14,6 +16,8 @@ final class AppState {
     }
 
     private init() {
-        self.currentContext = UserDefaults(suiteName: "group.com.belhomme.SmartTask")?.string(forKey: "currentContext") ?? "All"
+        self.currentContext =
+            UserDefaults(suiteName: "group.com.belhomme.SmartTask")?.string(
+                forKey: "currentContext") ?? "All"
     }
 }

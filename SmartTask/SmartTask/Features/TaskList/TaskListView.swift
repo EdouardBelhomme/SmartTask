@@ -5,10 +5,12 @@
 //  Created by Edouard Belhomme on 22/01/2026.
 //
 
-import SwiftUI
 import SwiftData
+import SwiftUI
 import WidgetKit
 
+/// Main view displaying the user's tasks.
+/// Features a context-aware header, horizontal filter chips, and a scrollable task list.
 struct TaskListView: View {
     @Environment(AppState.self) private var appState
     @Environment(AppContainer.self) private var appContainer
@@ -26,9 +28,13 @@ struct TaskListView: View {
     var greetingText: String {
         let hour = Calendar.current.component(.hour, from: Date())
         let key: String
-        if hour < 12 { key = "greeting_morning" }
-        else if hour < 18 { key = "greeting_afternoon" }
-        else { key = "greeting_evening" }
+        if hour < 12 {
+            key = "greeting_morning"
+        } else if hour < 18 {
+            key = "greeting_afternoon"
+        } else {
+            key = "greeting_evening"
+        }
 
         let format = NSLocalizedString(key, comment: "")
         return String(format: format, userName)
@@ -53,7 +59,9 @@ struct TaskListView: View {
                                 .font(.system(size: 34, weight: .black, design: .rounded))
                                 .foregroundStyle(Color.darkText)
                             Spacer()
-                            Button { showingSettings = true } label: {
+                            Button {
+                                showingSettings = true
+                            } label: {
                                 Image(systemName: "person.crop.circle.fill")
                                     .font(.system(size: 32))
                                     .foregroundStyle(Color.gray.opacity(0.8))
@@ -77,19 +85,38 @@ struct TaskListView: View {
                     VStack(spacing: 0) {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
-                                FilterChip(title: NSLocalizedString("filter_all", comment: ""), icon: "tray.full", isSelected: appState.currentContext == "All") {
+                                FilterChip(
+                                    title: NSLocalizedString("filter_all", comment: ""),
+                                    icon: "tray.full", isSelected: appState.currentContext == "All"
+                                ) {
                                     withAnimation { appState.currentContext = "All" }
                                 }
-                                FilterChip(title: NSLocalizedString("category_personal", comment: ""), icon: "person.fill", color: Color.Brand.personal, isSelected: appState.currentContext == "Personal") {
+                                FilterChip(
+                                    title: NSLocalizedString("category_personal", comment: ""),
+                                    icon: "person.fill", color: Color.Brand.personal,
+                                    isSelected: appState.currentContext == "Personal"
+                                ) {
                                     withAnimation { appState.currentContext = "Personal" }
                                 }
-                                FilterChip(title: NSLocalizedString("category_work", comment: ""), icon: "briefcase.fill", color: Color.Brand.work, isSelected: appState.currentContext == "Work") {
+                                FilterChip(
+                                    title: NSLocalizedString("category_work", comment: ""),
+                                    icon: "briefcase.fill", color: Color.Brand.work,
+                                    isSelected: appState.currentContext == "Work"
+                                ) {
                                     withAnimation { appState.currentContext = "Work" }
                                 }
-                                FilterChip(title: NSLocalizedString("category_shopping", comment: ""), icon: "cart.fill", color: Color.Brand.shopping, isSelected: appState.currentContext == "Shopping") {
+                                FilterChip(
+                                    title: NSLocalizedString("category_shopping", comment: ""),
+                                    icon: "cart.fill", color: Color.Brand.shopping,
+                                    isSelected: appState.currentContext == "Shopping"
+                                ) {
                                     withAnimation { appState.currentContext = "Shopping" }
                                 }
-                                FilterChip(title: NSLocalizedString("category_health", comment: ""), icon: "heart.fill", color: Color.Brand.health, isSelected: appState.currentContext == "Health") {
+                                FilterChip(
+                                    title: NSLocalizedString("category_health", comment: ""),
+                                    icon: "heart.fill", color: Color.Brand.health,
+                                    isSelected: appState.currentContext == "Health"
+                                ) {
                                     withAnimation { appState.currentContext = "Health" }
                                 }
                             }
@@ -98,8 +125,8 @@ struct TaskListView: View {
                         }
 
                         FilteredTaskSummary(filter: appState.currentContext)
-                             .padding(.horizontal, 16)
-                             .padding(.bottom, 4)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 4)
                     }
                     .adaptiveBackground()
                     .listRowInsets(EdgeInsets())
@@ -123,6 +150,7 @@ struct TaskListView: View {
             .padding(.trailing, 24)
             .padding(.bottom, 30)
             .frame(maxWidth: .infinity, alignment: .trailing)
+            .accessibilityIdentifier("addTaskButton")
 
             if showConfetti {
                 ConfettiView()
@@ -136,6 +164,7 @@ struct TaskListView: View {
     }
 }
 
+/// A sub-view that queries and displays tasks based on a specific category filter.
 struct FilteredTaskList: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var tasks: [TaskItem]
@@ -146,7 +175,9 @@ struct FilteredTaskList: View {
         if filter == "All" {
             _tasks = Query(sort: \TaskItem.createdAt, order: .reverse)
         } else {
-            _tasks = Query(filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt, order: .reverse)
+            _tasks = Query(
+                filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt,
+                order: .reverse)
         }
     }
 
@@ -248,7 +279,9 @@ struct FilteredTaskSummary: View {
         if filter == "All" {
             _tasks = Query(sort: \TaskItem.createdAt, order: .reverse)
         } else {
-            _tasks = Query(filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt, order: .reverse)
+            _tasks = Query(
+                filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt,
+                order: .reverse)
         }
     }
 
@@ -261,9 +294,13 @@ struct FilteredTaskSummary: View {
                     .font(.system(size: 42, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.Brand.primary)
 
-                Text(count == 0 ? LocalizedStringKey("all_done_summary") : LocalizedStringKey("tasks_remaining_summary"))
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
+                Text(
+                    count == 0
+                        ? LocalizedStringKey("all_done_summary")
+                        : LocalizedStringKey("tasks_remaining_summary")
+                )
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.secondary)
             }
 
             Spacer()

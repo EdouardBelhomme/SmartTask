@@ -5,12 +5,14 @@
 //  Created by Edouard Belhomme on 22/01/2026.
 //
 
-import Foundation
 import CoreLocation
+import Foundation
 import SwiftUI
 
 @Observable
 @MainActor
+/// Manager responsible for User Location and Geofencing.
+/// Uses `CLMonitor` for low-power background monitoring of circular regions.
 class LocationManager: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private var monitor: CLMonitor?
@@ -50,9 +52,19 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// Persists a new geofence location and starts monitoring it.
+    ///
+    /// - Parameters:
+    ///   - name: The unique identifier for the location (e.g. "Work").
+    ///   - latitude: Geographical latitude.
+    ///   - longitude: Geographical longitude.
+    ///   - radius: Radius of the geofence in meters.
     func saveLocation(name: String, latitude: Double, longitude: Double, radius: Double) {
-        let newLocation = SavedLocation(name: name, latitude: latitude, longitude: longitude, radius: radius)
-        print("📍 LocationManager: Saving location \(name) at \(latitude),\(longitude) with radius \(radius)m")
+        let newLocation = SavedLocation(
+            name: name, latitude: latitude, longitude: longitude, radius: radius)
+        print(
+            "📍 LocationManager: Saving location \(name) at \(latitude),\(longitude) with radius \(radius)m"
+        )
 
         savedLocations.removeAll { $0.name == name }
         savedLocations.append(newLocation)
@@ -76,8 +88,13 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
             let distance = current.distance(from: loc)
 
             if distance <= location.radius {
-                print("📍 LocationManager: User already inside \(location.name). Triggering immediate context switch.")
-                handleRegionEvent(region: CLCircularRegion(center: center, radius: location.radius, identifier: location.name), state: .satisfied)
+                print(
+                    "📍 LocationManager: User already inside \(location.name). Triggering immediate context switch."
+                )
+                handleRegionEvent(
+                    region: CLCircularRegion(
+                        center: center, radius: location.radius, identifier: location.name),
+                    state: .satisfied)
                 break
             }
         }
@@ -93,7 +110,8 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
 
     private func loadLocations() {
         if let data = UserDefaults.standard.data(forKey: locationsKey),
-           let decoded = try? JSONDecoder().decode([SavedLocation].self, from: data) {
+            let decoded = try? JSONDecoder().decode([SavedLocation].self, from: data)
+        {
             self.savedLocations = decoded
             print("📍 LocationManager: Loaded \(decoded.count) locations")
         }
@@ -114,6 +132,7 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
         manager.requestAlwaysAuthorization()
     }
 
+    /// Starts the background monitoring loop for `CLMonitor` events.
     private func startMonitoringLoop() async {
         guard let monitor = self.monitor else { return }
 
@@ -131,7 +150,8 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
 
     private func updateGeofences() async {
         guard let monitor = self.monitor,
-              (authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse) else { return }
+            authorizationStatus == .authorizedAlways || authorizationStatus == .authorizedWhenInUse
+        else { return }
 
         for identifier in await monitor.identifiers {
             await monitor.remove(identifier)
@@ -150,7 +170,8 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
             )
             await monitor.add(condition, identifier: location.name, assuming: .unsatisfied)
 
-            let region = CLCircularRegion(center: location.coordinate, radius: location.radius, identifier: location.name)
+            let region = CLCircularRegion(
+                center: location.coordinate, radius: location.radius, identifier: location.name)
             region.notifyOnEntry = true
             region.notifyOnExit = true
             manager.startMonitoring(for: region)
@@ -171,7 +192,9 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
             print("📍 LocationManager: Background task expired while handling region event.")
         }
 
-        print("📍 LocationManager: Background Event for \(region.identifier) - State: \(state == .satisfied ? "IN" : "OUT")")
+        print(
+            "📍 LocationManager: Background Event for \(region.identifier) - State: \(state == .satisfied ? "IN" : "OUT")"
+        )
 
         Task {
             if state == .satisfied {
@@ -180,9 +203,11 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
                         self.currentContext = region.identifier
                         AppState.shared.currentContext = region.identifier
                     }
-                    NotificationService.shared.sendContextSwitchNotification(contextName: region.identifier)
+                    NotificationService.shared.sendContextSwitchNotification(
+                        contextName: region.identifier)
                     await MainActor.run {
-                        NotificationService.shared.sendContextTaskNotification(contextName: region.identifier)
+                        NotificationService.shared.sendContextTaskNotification(
+                            contextName: region.identifier)
                     }
                 }
             } else if state == .unsatisfied {
