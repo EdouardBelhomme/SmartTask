@@ -42,7 +42,7 @@ jobs:
           xcodebuild \
             -project SmartTask/SmartTask.xcodeproj \
             -scheme SmartTask \
-            -destination "platform=iOS Simulator,name=iPhone 15 Pro,OS=${{ steps.runtime.outputs.version }}" \
+            -destination "platform=iOS Simulator,name=iPhone 15 Pro" \
             -derivedDataPath build \
             -only-testing SmartTaskTests \
             clean test
