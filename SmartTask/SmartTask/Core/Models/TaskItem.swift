@@ -18,21 +18,18 @@ final class TaskItem {
     var priority: Int = 0
     var createdAt: Date = Date()
     var category: String = "Personal"
-    
-    // Reminders
+
     var reminder24h: Bool = false
     var reminder1h: Bool = false
     var reminderAtDeadline: Bool = false
-    
-    // Recurrence (New in V2)
-    var recurrenceInterval: String? = nil // "daily", "weekly", "monthly", "yearly"
+
+    var recurrenceInterval: String? = nil
     var recurrenceEnd: Date? = nil
-    
-    // Subtasks (New in V3)
+
     @Relationship(deleteRule: .cascade, inverse: \TaskItem.parentTask)
     var subTasks: [TaskItem] = []
     var parentTask: TaskItem? = nil
-    
+
     init(
         id: UUID = UUID(),
         title: String,

@@ -10,7 +10,6 @@ import SwiftUI
 import SwiftData
 import AppIntents
 
-// 2. Fournisseur de données pour le widget
 @MainActor
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> SimpleEntry {
@@ -27,32 +26,31 @@ struct Provider: TimelineProvider {
         let timeline = Timeline(entries: [entry], policy: .atEnd)
         completion(timeline)
     }
-    
+
     private func fetchTasks() -> [SimpleTask] {
         guard let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask") else {
             return []
         }
-        
+
         do {
             let storeURL = groupURL.appendingPathComponent("SmartTask.sqlite")
             let container = try ModelContainer(for: TaskItem.self, configurations: ModelConfiguration(url: storeURL))
-            
+
             let contextName = UserDefaults(suiteName: "group.com.belhomme.SmartTask")?.string(forKey: "currentContext") ?? "All"
-            
+
             let descriptor = FetchDescriptor<TaskItem>(
                 predicate: #Predicate<TaskItem> { !$0.isCompleted },
                 sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
             )
-            
+
             let allTasks = try container.mainContext.fetch(descriptor)
-            
-            let filtered = contextName == "All" 
-                ? allTasks 
+
+            let filtered = contextName == "All"
+                ? allTasks
                 : allTasks.filter { $0.category == contextName }
-            
-            // Exclude subtasks from widget
+
             let rootTasks = filtered.filter { $0.parentTask == nil }
-                
+
             return rootTasks.map { SimpleTask(id: $0.id, title: $0.title) }
         } catch {
             return []
@@ -60,7 +58,6 @@ struct Provider: TimelineProvider {
     }
 }
 
-// Simple struct to hold data without keeping SwiftData references alive
 struct SimpleTask: Identifiable {
     let id: UUID
     let title: String
@@ -71,17 +68,14 @@ struct SimpleEntry: TimelineEntry {
     let tasks: [SimpleTask]
 }
 
-// 3. Interface visuelle du widget
 struct SmartTaskWidgetEntryView : View {
     var entry: Provider.Entry
     @Environment(\.colorScheme) var colorScheme
-    
+
     private var hour: Int {
         Calendar.current.component(.hour, from: entry.date)
     }
-    
-    // Dégradés temporels adaptés
-    // Dégradés de thème
+
     private var themeGradient: LinearGradient {
         let theme = AppTheme.current
         if colorScheme == .dark {
@@ -97,14 +91,14 @@ struct SmartTaskWidgetEntryView : View {
             endPoint: .bottomTrailing
         )
     }
-    
+
     private var themeAccent: Color {
         return AppTheme.current.primary
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Header fixe en haut
+
             HStack {
                 Image(systemName: "sparkles")
                     .foregroundStyle(themeAccent)
@@ -115,7 +109,7 @@ struct SmartTaskWidgetEntryView : View {
                 Spacer()
             }
             .padding(.bottom, 12)
-            
+
             if entry.tasks.isEmpty {
                 Spacer()
                 Text(LocalizedStringKey("widget_empty_state"))
@@ -138,13 +132,13 @@ struct SmartTaskWidgetEntryView : View {
                                 }
                             }
                             .buttonStyle(.plain)
-                            
+
                             Text(task.title)
                                 .font(.system(.footnote, design: .rounded).weight(.semibold))
                                 .lineLimit(1)
                                 .foregroundStyle(colorScheme == .dark ? .white : Color.darkText)
                         }
-                        
+
                         if task.id != entry.tasks.prefix(3).last?.id {
                             Divider().opacity(colorScheme == .dark ? 0.1 : 0.3)
                         }

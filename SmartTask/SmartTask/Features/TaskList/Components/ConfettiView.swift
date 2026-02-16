@@ -21,7 +21,7 @@ struct ConfettiParticle: Identifiable {
 struct ConfettiView: View {
     @State private var particles: [ConfettiParticle] = []
     let colors: [Color] = [.red, .blue, .green, .yellow, .pink, .purple, .orange, .cyan]
-    
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -39,13 +39,13 @@ struct ConfettiView: View {
             }
         }
     }
-    
+
     private func spawnParticles(in size: CGSize) {
-        // 1. Initial State (At the top, scattered)
+
         for _ in 0..<60 {
             let p = ConfettiParticle(
                 x: Double.random(in: 0...size.width),
-                y: -20, // Start just above the screen
+                y: -20,
                 color: colors.randomElement() ?? .blue,
                 width: Double.random(in: 6...12),
                 height: Double.random(in: 4...10),
@@ -54,21 +54,19 @@ struct ConfettiView: View {
             )
             particles.append(p)
         }
-        
-        // 2. Falling Animation
+
         for i in 0..<particles.count {
             withAnimation(.easeIn(duration: Double.random(in: 1.5...3.0))) {
-                particles[i].y = size.height + 50 // Fall to the bottom
-                particles[i].x += Double.random(in: -50...50) // Slight sway
-                particles[i].rotation += Double.random(in: 360...720) // Spin while falling
+                particles[i].y = size.height + 50
+                particles[i].x += Double.random(in: -50...50)
+                particles[i].rotation += Double.random(in: 360...720)
             }
-            
+
             withAnimation(.easeIn(duration: 3.0).delay(1.0)) {
-                particles[i].opacity = 0 // Fade out near the bottom
+                particles[i].opacity = 0
             }
         }
-        
-        // Cleanup
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
             particles.removeAll()
         }

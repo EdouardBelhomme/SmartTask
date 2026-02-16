@@ -17,7 +17,7 @@ extension String {
         default: return Color.gray
         }
     }
-    
+
     var categoryIcon: String {
         switch self {
         case "Work": return "briefcase.fill"
@@ -27,7 +27,7 @@ extension String {
         default: return "tag.fill"
         }
     }
-    
+
     var categoryLabel: String {
         switch self {
         case "Work": return NSLocalizedString("category_work", comment: "Work category")

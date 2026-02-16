@@ -13,7 +13,7 @@ struct FilterChip: View {
     var color: Color = Color.Brand.primary
     let isSelected: Bool
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {

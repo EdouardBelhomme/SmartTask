@@ -14,41 +14,40 @@ struct TaskListView: View {
     @Environment(AppContainer.self) private var appContainer
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [UserProfile]
-    
+
     @State private var showingAddTask = false
     @State private var showingSettings = false
     @State private var showConfetti = false
-    
+
     var userName: String {
         profiles.first?.name ?? "Guest"
     }
-    
+
     var greetingText: String {
         let hour = Calendar.current.component(.hour, from: Date())
         let key: String
         if hour < 12 { key = "greeting_morning" }
         else if hour < 18 { key = "greeting_afternoon" }
         else { key = "greeting_evening" }
-        
+
         let format = NSLocalizedString(key, comment: "")
         return String(format: format, userName)
     }
-    
+
     var body: some View {
         ZStack(alignment: .bottom) {
-            
-            // Fond global unifié (remplace Color.offWhite)
+
             Color.clear.adaptiveBackground().ignoresSafeArea()
-            
+
             List {
-                // --- HEADER SCROLLABLE ---
+
                 Group {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(Date().formatted(date: .complete, time: .omitted).capitalized)
                             .font(.system(.caption, design: .rounded).weight(.bold))
                             .foregroundStyle(.secondary)
                             .padding(.top, 4)
-                        
+
                         HStack(alignment: .top) {
                             Text(greetingText)
                                 .font(.system(size: 34, weight: .black, design: .rounded))
@@ -71,8 +70,7 @@ struct TaskListView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 16, leading: 16, bottom: 0, trailing: 16))
-                
-                // --- FILTRES STICKY ---
+
                 Section {
                     FilteredTaskList(filter: appState.currentContext, showConfetti: $showConfetti)
                 } header: {
@@ -98,12 +96,12 @@ struct TaskListView: View {
                             .padding(.horizontal, 24)
                             .padding(.vertical, 12)
                         }
-                        
+
                         FilteredTaskSummary(filter: appState.currentContext)
                              .padding(.horizontal, 16)
                              .padding(.bottom, 4)
                     }
-                    .adaptiveBackground() // Unifié avec le fond
+                    .adaptiveBackground()
                     .listRowInsets(EdgeInsets())
                 }
             }
@@ -112,12 +110,7 @@ struct TaskListView: View {
             .scrollDismissesKeyboard(.interactively)
             .contentMargins(.bottom, 100, for: .scrollContent)
             .adaptiveBackground()
-            
-            // --- STATUS BAR OPAQUE LAYER ---
-            // Supprimé car il masquait la "pile" (batterie/status bar).
-            // Le fond global (ligne 41) suffit à couvrir la safe area.
-            
-            // --- MAGIC FAB ---
+
             Button(action: { showingAddTask = true }) {
                 Image(systemName: "plus")
                     .font(.system(size: 24, weight: .bold))
@@ -130,7 +123,7 @@ struct TaskListView: View {
             .padding(.trailing, 24)
             .padding(.bottom, 30)
             .frame(maxWidth: .infinity, alignment: .trailing)
-            
+
             if showConfetti {
                 ConfettiView()
                     .ignoresSafeArea()
@@ -143,14 +136,11 @@ struct TaskListView: View {
     }
 }
 
-// --- SOUS-VUES (RETOUR À LA LOGIQUE SIMPLE D'ORIGINE) ---
-
 struct FilteredTaskList: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var tasks: [TaskItem]
     @Binding var showConfetti: Bool
-    
-    // Initialiseur simple qui fonctionnait avant
+
     init(filter: String, showConfetti: Binding<Bool>) {
         self._showConfetti = showConfetti
         if filter == "All" {
@@ -159,18 +149,17 @@ struct FilteredTaskList: View {
             _tasks = Query(filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt, order: .reverse)
         }
     }
-    
-    // Filter out subtasks — only show root tasks
+
     private var rootTasks: [TaskItem] {
         tasks.filter { $0.parentTask == nil }
             .sorted { lhs, rhs in
                 if lhs.isCompleted != rhs.isCompleted {
-                    return !lhs.isCompleted // incomplete first
+                    return !lhs.isCompleted
                 }
                 return lhs.createdAt > rhs.createdAt
             }
     }
-    
+
     var body: some View {
         if rootTasks.isEmpty {
             VStack(spacing: 16) {
@@ -178,14 +167,14 @@ struct FilteredTaskList: View {
                     .font(.system(size: 60))
                     .foregroundStyle(Color.Brand.primary.opacity(0.5))
                     .padding()
-                    .adaptiveBackground() // Fond adaptatif
-                    .clipShape(Circle()) // Forme de cercle restaurée
+                    .adaptiveBackground()
+                    .clipShape(Circle())
                     .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
-                
+
                 Text(LocalizedStringKey("no_tasks_title"))
                     .font(.system(.title2, design: .rounded).weight(.bold))
                     .foregroundStyle(Color.darkText)
-                
+
                 Text(LocalizedStringKey("no_tasks_desc"))
                     .font(.system(.body, design: .rounded))
                     .foregroundStyle(.secondary)
@@ -200,24 +189,24 @@ struct FilteredTaskList: View {
                         EmptyView()
                     }
                     .opacity(0)
-                    
+
                     TaskCard(task: task) {
                         withAnimation {
                             let wasCompleted = task.isCompleted
                             TaskService.shared.toggleCompletion(task, in: modelContext)
-                            
+
                             if !wasCompleted {
-                                // Was incomplete → now completed
+
                                 NotificationService.shared.cancelReminders(for: task)
                                 showConfetti = true
                                 let generator = UINotificationFeedbackGenerator()
                                 generator.notificationOccurred(.success)
-                                
+
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                                     showConfetti = false
                                 }
                             } else {
-                                // Was completed → now uncompleted
+
                                 NotificationService.shared.scheduleReminders(for: task)
                             }
                         }
@@ -254,8 +243,7 @@ struct FilteredTaskList: View {
 
 struct FilteredTaskSummary: View {
     @Query private var tasks: [TaskItem]
-    
-    // Initialiseur simple qui fonctionnait avant
+
     init(filter: String) {
         if filter == "All" {
             _tasks = Query(sort: \TaskItem.createdAt, order: .reverse)
@@ -263,7 +251,7 @@ struct FilteredTaskSummary: View {
             _tasks = Query(filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt, order: .reverse)
         }
     }
-    
+
     var body: some View {
         HStack {
             let rootTasks = tasks.filter { $0.parentTask == nil }
@@ -272,20 +260,20 @@ struct FilteredTaskSummary: View {
                 Text("\(count)")
                     .font(.system(size: 42, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.Brand.primary)
-                
+
                 Text(count == 0 ? LocalizedStringKey("all_done_summary") : LocalizedStringKey("tasks_remaining_summary"))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
             }
-            
+
             Spacer()
-            
+
             ZStack {
                 Circle().stroke(Color.Brand.personal.opacity(0.2), lineWidth: 8)
                 let completed = tasks.filter { $0.isCompleted }.count
                 let total = tasks.count
                 let progress = total > 0 ? Double(completed) / Double(total) : 0.0
-                
+
                 Circle()
                     .trim(from: 0, to: progress)
                     .stroke(

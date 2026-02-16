@@ -13,19 +13,18 @@ struct TaskDetailView: View {
     @Bindable var task: TaskItem
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
-    
+
     @State private var newSubtaskTitle: String = ""
-    
+
     let categories = ["Personal", "Work", "Shopping", "Health"]
-    
+
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.clear.adaptiveBackground().ignoresSafeArea()
-            
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    
-                    // --- HEADER ---
+
                     HStack {
                         Button {
                             dismiss()
@@ -38,9 +37,9 @@ struct TaskDetailView: View {
                                 .clipShape(Circle())
                                 .shadow(color: .black.opacity(0.05), radius: 5)
                         }
-                        
+
                         Spacer()
-                        
+
                         Button {
                             modelContext.delete(task)
                             try? modelContext.save()
@@ -57,24 +56,22 @@ struct TaskDetailView: View {
                         }
                     }
                     .padding(.top, 16)
-                    
-                    // --- TITRE ---
+
                     VStack(alignment: .leading, spacing: 8) {
                         Text(NSLocalizedString("title_field", comment: "").uppercased())
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .foregroundStyle(.tertiary)
-                        
+
                         TextField(LocalizedStringKey("task_title_placeholder"), text: $task.title, axis: .vertical)
                             .font(.system(size: 32, weight: .heavy, design: .rounded))
                             .foregroundStyle(Color.darkText)
                     }
-                    
-                    // --- CATÉGORIES ---
+
                     VStack(alignment: .leading, spacing: 12) {
                         Text(NSLocalizedString("category_section", comment: "").uppercased())
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .foregroundStyle(.tertiary)
-                        
+
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 10) {
                                 ForEach(categories, id: \.self) { cat in
@@ -85,10 +82,9 @@ struct TaskDetailView: View {
                             }
                         }
                     }
-                    
+
                     Divider()
-                    
-                    // --- DATE ---
+
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
                             Label(NSLocalizedString("due_date_section", comment: "").uppercased(), systemImage: "calendar")
@@ -102,7 +98,7 @@ struct TaskDetailView: View {
                             .labelsHidden()
                             .tint(Color.Brand.primary)
                         }
-                        
+
                         if task.dueDate != nil {
                             DatePicker(
                                 "",
@@ -116,15 +112,14 @@ struct TaskDetailView: View {
                             .padding(.vertical, 8)
                         }
                     }
-                    
+
                     Divider()
-                    
-                    // --- NOTES ---
+
                     VStack(alignment: .leading, spacing: 12) {
                         Text(NSLocalizedString("notes_section", comment: "").uppercased())
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .foregroundStyle(.tertiary)
-                        
+
                         TextEditor(text: $task.details)
                             .frame(minHeight: 150)
                             .padding(12)
@@ -133,13 +128,12 @@ struct TaskDetailView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 16))
                             .shadow(color: .black.opacity(0.03), radius: 5)
                     }
-                    
-                    // --- SUBTASKS --- (only for root tasks)
+
                     if task.parentTask == nil {
                         Divider()
-                        
+
                         VStack(alignment: .leading, spacing: 12) {
-                            // Header with counter
+
                             let completedCount = task.subTasks.filter(\.isCompleted).count
                             HStack {
                                 Label {
@@ -149,7 +143,7 @@ struct TaskDetailView: View {
                                 }
                                 .font(.system(size: 10, weight: .bold, design: .rounded))
                                 .foregroundStyle(.tertiary)
-                                
+
                                 if !task.subTasks.isEmpty {
                                     Text("\(completedCount)/\(task.subTasks.count)")
                                         .font(.system(size: 10, weight: .bold, design: .rounded))
@@ -159,19 +153,18 @@ struct TaskDetailView: View {
                                         .background(Color.Brand.primary.opacity(0.1))
                                         .clipShape(Capsule())
                                 }
-                                
+
                                 Spacer()
                             }
-                            
-                            // Subtask list
+
                             ForEach(task.subTasks.sorted { !$0.isCompleted && $1.isCompleted }) { subtask in
                                 HStack(spacing: 12) {
-                                    // Checkbox
+
                                     ZStack {
                                         Circle()
                                             .stroke(subtask.isCompleted ? Color.gray.opacity(0.5) : Color.Brand.primary.opacity(0.6), lineWidth: 1.5)
                                             .frame(width: 22, height: 22)
-                                        
+
                                         if subtask.isCompleted {
                                             Circle()
                                                 .fill(Color.gray)
@@ -187,16 +180,14 @@ struct TaskDetailView: View {
                                             TaskService.shared.toggleCompletion(subtask, in: modelContext)
                                         }
                                     }
-                                    
-                                    // Title
+
                                     Text(subtask.title)
                                         .font(.system(.body, design: .rounded))
                                         .strikethrough(subtask.isCompleted)
                                         .foregroundStyle(subtask.isCompleted ? .secondary : Color.darkText)
-                                    
+
                                     Spacer()
-                                    
-                                    // Delete button
+
                                     Button {
                                         withAnimation {
                                             modelContext.delete(subtask)
@@ -210,13 +201,12 @@ struct TaskDetailView: View {
                                 }
                                 .padding(.vertical, 4)
                             }
-                            
-                            // Inline add subtask
+
                             HStack(spacing: 12) {
                                 Circle()
                                     .stroke(Color.Brand.primary.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                                     .frame(width: 22, height: 22)
-                                
+
                                 TextField(LocalizedStringKey("add_subtask_placeholder"), text: $newSubtaskTitle)
                                     .font(.system(.body, design: .rounded))
                                     .foregroundStyle(Color.darkText)
@@ -224,7 +214,7 @@ struct TaskDetailView: View {
                                     .onSubmit {
                                         addSubtask()
                                     }
-                                
+
                                 if !newSubtaskTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                     Button {
                                         addSubtask()
@@ -240,13 +230,12 @@ struct TaskDetailView: View {
                             .animation(.spring(response: 0.3), value: newSubtaskTitle)
                         }
                     }
-                    
+
                     Spacer().frame(height: 120)
                 }
                 .padding(.horizontal, 24)
             }
-            
-            // --- ACTION BUTTON ---
+
             Button(action: {
                 withAnimation {
                     let wasCompleted = task.isCompleted
@@ -274,19 +263,19 @@ struct TaskDetailView: View {
         }
         .navigationBarHidden(true)
     }
-    
+
     private func addSubtask() {
         let trimmed = newSubtaskTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        
+
         let subtask = TaskItem(title: trimmed, category: task.category)
         subtask.parentTask = task
         modelContext.insert(subtask)
-        
+
         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
             newSubtaskTitle = ""
         }
-        
+
         try? modelContext.save()
     }
 }

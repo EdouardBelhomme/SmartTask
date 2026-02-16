@@ -4,11 +4,11 @@ import CoreLocation
 struct LocationSetupView: View {
     @Environment(LocationManager.self) private var locationManager
     @State private var showingAlert = false
-    
+
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            
+
             Image(systemName: "location.circle.fill")
                 .font(.system(size: 60))
                 .foregroundStyle(Color.Brand.primary)
@@ -19,31 +19,31 @@ struct LocationSetupView: View {
                         .blur(radius: 5)
                 )
                 .shadow(color: Color.Brand.primary.opacity(0.2), radius: 10, x: 0, y: 5)
-            
+
             Text("location_setup_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
-            
+
             Text("location_setup_desc")
                 .font(.App.body)
                 .foregroundStyle(Color.softText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
-            
+
             Group {
                 if locationManager.authorizationStatus == .denied {
                     VStack(spacing: 12) {
                         Text("location_setup_denied_title")
                             .font(.headline)
                             .foregroundStyle(.red)
-                        
+
                         Text("location_setup_denied_desc")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
-                        
+
                         Button("location_setup_continue_manual") {
-                            // Logic handled by OnboardingView via status change or manual next
+
                         }
                         .font(.caption.bold())
                         .foregroundStyle(.secondary)
@@ -67,15 +67,14 @@ struct LocationSetupView: View {
                 }
             }
             .padding(.horizontal, 32)
-            
+
             Text("onboarding_privacy_note")
                 .font(.caption)
                 .foregroundStyle(Color.softText.opacity(0.8))
                 .padding(.top)
-            
+
             Spacer()
-            
-            // Content spacer for floating button
+
             Color.clear.frame(height: 100)
         }
     }

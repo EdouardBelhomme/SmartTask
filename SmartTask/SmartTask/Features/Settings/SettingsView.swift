@@ -14,10 +14,10 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [UserProfile]
     @AppStorage("selectedTheme", store: UserDefaults(suiteName: "group.com.belhomme.SmartTask")) private var selectedTheme: String = AppTheme.terracotta.rawValue
-    
+
     @State private var showingLocations = false
     @Environment(\.dismiss) var dismiss
-    
+
     private var userNameBinding: Binding<String> {
         Binding(
             get: { profiles.first?.name ?? "" },
@@ -31,14 +31,14 @@ struct SettingsView: View {
             }
         )
     }
-    
+
     var body: some View {
         NavigationStack {
             Form {
                 Section(header: Text(LocalizedStringKey("settings_profile_section"))) {
                     TextField(LocalizedStringKey("settings_name_placeholder"), text: userNameBinding)
                 }
-                
+
                 Section(header: Text(LocalizedStringKey("settings_theme_section"))) {
                     ForEach(AppTheme.allCases) { theme in
                         Button(action: {
@@ -62,7 +62,7 @@ struct SettingsView: View {
                         }
                     }
                 }
-                
+
                 Section(header: Text(LocalizedStringKey("settings_places_section"))) {
                     if appContainer.locationManager.savedLocations.isEmpty {
                         Text(LocalizedStringKey("settings_no_places"))
@@ -74,7 +74,7 @@ struct SettingsView: View {
                                 Image(systemName: location.name == "Personal" ? "house.fill" : "briefcase.fill")
                                     .foregroundStyle(location.name == "Personal" ? Color.Brand.personal : Color.Brand.work)
                                     .frame(width: 30)
-                                
+
                                 VStack(alignment: .leading) {
                                     Text(location.name == "Personal" ? LocalizedStringKey("settings_personal_label") : LocalizedStringKey("settings_work_label"))
                                         .font(.headline)
@@ -86,7 +86,7 @@ struct SettingsView: View {
                         }
                         .onDelete(perform: deleteLocation)
                     }
-                    
+
                     Button {
                         showingLocations = true
                     } label: {
@@ -94,7 +94,7 @@ struct SettingsView: View {
                             .font(.subheadline.bold())
                     }
                 }
-                
+
                 Section(header: Text(LocalizedStringKey("settings_permissions_section"))) {
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -108,7 +108,7 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                
+
                 Section(header: Text(LocalizedStringKey("settings_about_section"))) {
                     HStack {
                         Text(LocalizedStringKey("settings_version_label"))
@@ -118,7 +118,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            .navigationTitle(LocalizedStringKey("settings_profile_section")) // Or "Settings", reusing profile section title for now or add specific key
+            .navigationTitle(LocalizedStringKey("settings_profile_section"))
             .toolbar {
                 Button("OK") {
                     if let profile = profiles.first, profile.name.isEmpty {
@@ -135,7 +135,7 @@ struct SettingsView: View {
             }
         }
     }
-    
+
     private func deleteLocation(at offsets: IndexSet) {
         for index in offsets {
             let location = appContainer.locationManager.savedLocations[index]

@@ -8,13 +8,12 @@ struct OnboardingView: View {
     @Query private var profiles: [UserProfile]
     @State private var showingNameAlert = false
     @Environment(LocationManager.self) private var locationManager
-    
+
     var body: some View {
         ZStack {
-            // Simple Background
+
             Color.clear.adaptiveBackground().ignoresSafeArea()
-            
-            // Content
+
             Group {
                 switch currentPage {
                 case 0:
@@ -41,24 +40,22 @@ struct OnboardingView: View {
                 }
             }
             .animation(.easeInOut, value: currentPage)
-            
-            // Persistent Navigation Button
+
             VStack {
                 Spacer()
                 Button(action: {
-                    // Dismiss keyboard if open
+
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                    
-                    // Name Validation
+
                     if currentPage == 0 {
                         if let profile = profiles.first, !profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            // Valid
+
                         } else {
                             showingNameAlert = true
                             return
                         }
                     }
-                    
+
                     withAnimation {
                         if currentPage < 4 {
                             currentPage += 1
@@ -74,12 +71,12 @@ struct OnboardingView: View {
                 .padding(.bottom, 50)
             }
         }
-        .contentShape(Rectangle()) // Ensure the entire area is tappable/swipeable
+        .contentShape(Rectangle())
         .highPriorityGesture(
             DragGesture()
                 .onEnded { value in
                     if value.translation.width > 50 && currentPage > 0 {
-                        // Swipe Right (Back)
+
                         withAnimation {
                             currentPage -= 1
                         }
@@ -98,9 +95,9 @@ struct OnboardingView: View {
                         currentPage += 1
                     }
                 } else if status == .denied || status == .restricted {
-                    // Skip location configuration if denied
+
                     withAnimation {
-                        currentPage = 3 // Skip to Notification Permission (index 3)
+                        currentPage = 3
                     }
                 }
             }

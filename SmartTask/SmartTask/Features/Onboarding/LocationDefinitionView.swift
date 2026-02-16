@@ -3,16 +3,16 @@ import CoreLocation
 
 struct LocationDefinitionView: View {
     @Environment(LocationManager.self) private var locationManager
-    
+
     @State private var showingMap = false
     @State private var locationToEdit: String?
     @State private var homeCoordinate: CLLocationCoordinate2D?
     @State private var workCoordinate: CLLocationCoordinate2D?
-    
+
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            
+
             Image(systemName: "map.fill")
                 .font(.system(size: 60))
                 .foregroundStyle(Color.Brand.primary)
@@ -23,17 +23,17 @@ struct LocationDefinitionView: View {
                         .blur(radius: 5)
                 )
                 .shadow(color: Color.Brand.primary.opacity(0.2), radius: 10, x: 0, y: 5)
-            
+
             Text("location_def_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
-            
+
             Text("location_def_desc")
                 .font(.App.body)
                 .foregroundStyle(Color.softText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
-            
+
             VStack(spacing: 16) {
                 LocationCard(
                     icon: "house.fill",
@@ -44,7 +44,7 @@ struct LocationDefinitionView: View {
                     locationToEdit = "Personal"
                     showingMap = true
                 }
-                
+
                 LocationCard(
                     icon: "briefcase.fill",
                     title: String(localized: "location_def_work_card"),
@@ -56,10 +56,9 @@ struct LocationDefinitionView: View {
                 }
             }
             .padding(.horizontal)
-            
+
             Spacer()
-            
-            // Content spacer for floating button
+
             Color.clear.frame(height: 100)
         }
         .sheet(isPresented: $showingMap) {
@@ -70,19 +69,18 @@ struct LocationDefinitionView: View {
             }
         }
     }
-    
+
     private func coordinateString(for coordinate: CLLocationCoordinate2D) -> String {
         String(format: "%.4f, %.4f", coordinate.latitude, coordinate.longitude)
     }
-    
+
     private func saveLocation(coordinate: CLLocationCoordinate2D, radius: Double, as name: String) {
         if name == "Personal" {
             homeCoordinate = coordinate
         } else if name == "Work" {
             workCoordinate = coordinate
         }
-        
-        // Save to LocationManager for persistence
+
         locationManager.saveLocation(
             name: name,
             latitude: coordinate.latitude,
@@ -98,7 +96,7 @@ struct LocationCard: View {
     let color: Color
     var subtitle: String? = nil
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             HStack {
@@ -108,21 +106,21 @@ struct LocationCard: View {
                     .frame(width: 44, height: 44)
                     .background(color)
                     .clipShape(Circle())
-                
+
                 VStack(alignment: .leading) {
                     Text(title)
                         .font(.App.title2)
                         .foregroundStyle(Color.darkText)
-                    
+
                     if let subtitle {
                         Text(subtitle)
                             .font(.caption)
                             .foregroundStyle(Color.softText)
                     }
                 }
-                
+
                 Spacer()
-                
+
                 Image(systemName: subtitle != nil ? "checkmark.circle.fill" : "plus.circle")
                     .font(.title2)
                     .foregroundStyle(subtitle != nil ? Color.Brand.secondary : Color.softText)

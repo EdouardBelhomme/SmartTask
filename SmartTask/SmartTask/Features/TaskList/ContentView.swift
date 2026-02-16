@@ -9,9 +9,7 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
-    // ContentView est maintenant un simple wrapper.
-    // Toute la logique d'état et de vue principale est dans TaskListView.
-    
+
     var body: some View {
         NavigationStack {
             TaskListView()

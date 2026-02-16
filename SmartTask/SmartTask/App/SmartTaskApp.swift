@@ -34,14 +34,12 @@ struct SmartTaskApp: App {
             TaskItem.self,
             UserProfile.self,
         ])
-        
-        // Tentative de récupération de l'URL de l'App Group
+
         let groupURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask")
-        
-        // Fallback sur le dossier documents local si l'App Group n'est pas dispo
-        let storeURL = groupURL?.appendingPathComponent("SmartTask.sqlite") 
+
+        let storeURL = groupURL?.appendingPathComponent("SmartTask.sqlite")
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("SmartTask.sqlite")
-            
+
         let modelConfiguration = ModelConfiguration("SmartTask", schema: schema, url: storeURL)
 
         do {
@@ -61,7 +59,7 @@ struct SmartTaskApp: App {
                     OnboardingView()
                 }
             }
-            .id(selectedTheme) // ⚡️ Forces full re-render on theme change
+            .id(selectedTheme)
             .environment(appState)
             .environment(appContainer)
             .environment(appContainer.locationManager)

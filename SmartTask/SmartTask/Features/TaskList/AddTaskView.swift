@@ -12,47 +12,43 @@ import WidgetKit
 struct AddTaskView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    
+
     @State private var title: String = ""
     @State private var details: String = ""
     @State private var dueDate: Date = Date()
     @State private var hasDueDate: Bool = false
     @State private var category: String = "Personal"
-    
-    // Reminders
+
     @State private var reminder24h: Bool = false
     @State private var reminder1h: Bool = true
     @State private var reminderAtDeadline: Bool = true
-    
-    // Recurrence
+
     @State private var recurrenceInterval: String = "none"
     private let recurrenceOptions = ["daily", "weekly", "monthly", "yearly"]
-    
-    // Animation triggers
+
     @State private var datePulse: Bool = false
     @State private var categoryPulse: Bool = false
-    
-    // Subtask detection
+
     @State private var showSubtaskConfirmation: Bool = false
     @State private var detectedSubtaskTitle: String = ""
     @State private var detectedSubtasks: [String] = []
-    
+
     private let parser = NLPParser()
     let categories = ["Personal", "Work", "Shopping", "Health"]
-    
+
     var body: some View {
         ZStack(alignment: .bottom) {
             Color.clear.adaptiveBackground().ignoresSafeArea()
-            
+
             VStack(alignment: .leading, spacing: 0) {
-                // --- HEADER ---
+
                 HStack {
                     Text(LocalizedStringKey("new_task_title"))
                         .font(.system(.title, design: .rounded).weight(.heavy))
                         .foregroundStyle(Color.darkText)
-                    
+
                     Spacer()
-                    
+
                     Button {
                         dismiss()
                     } label: {
@@ -66,28 +62,26 @@ struct AddTaskView: View {
                     }
                 }
                 .padding(24)
-                
+
                 ScrollView {
                     VStack(spacing: 20) {
-                        // --- INPUT CARD ---
+
                         VStack(alignment: .leading, spacing: 20) {
-                            
-                            // Champ Titre
+
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(LocalizedStringKey("task_title_label"))
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .foregroundStyle(.tertiary)
-                                
+
                                 TextField(LocalizedStringKey("task_title_placeholder"), text: $title, axis: .vertical)
                                     .font(.system(.title3, design: .rounded).weight(.semibold))
                                     .foregroundStyle(Color.darkText)
                                     .onChange(of: title) { _, newValue in
                                         guard !newValue.isEmpty else { return }
-                                        
-                                        // Reactive NLP Parsing
+
                                         let results = parser.parseComplexIntent(newValue)
                                         if let result = results.first {
-                                            // Update Date
+
                                             if let detectedDate = result.date {
                                                 if !hasDueDate || abs(detectedDate.timeIntervalSince(dueDate)) > 60 {
                                                     withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
@@ -95,31 +89,29 @@ struct AddTaskView: View {
                                                         hasDueDate = true
                                                         datePulse = true
                                                     }
-                                                    // Reset pulse
+
                                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                                         datePulse = false
                                                     }
                                                 }
                                             }
-                                            
-                                            // Update Category
+
                                             if let detectedCategory = result.category, detectedCategory != category {
                                                 withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
                                                     category = detectedCategory
                                                     categoryPulse = true
                                                 }
-                                                // Reset pulse
+
                                                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                                     categoryPulse = false
                                                 }
                                             }
-                                            
-                                            // Update Recurrence (check all results since recurrence may be in any segment)
+
                                             let detectedRecurrence = results.compactMap(\.recurrence).first
                                             if let detectedRecurrence, detectedRecurrence != recurrenceInterval {
                                                 withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
                                                     recurrenceInterval = detectedRecurrence
-                                                    // Auto-enable due date if recurrence detected but no date set
+
                                                     if !hasDueDate {
                                                         hasDueDate = true
                                                         dueDate = Date()
@@ -130,8 +122,7 @@ struct AddTaskView: View {
                                                     datePulse = false
                                                 }
                                             }
-                                            
-                                            // Update Details (Reactive: updates as you type)
+
                                             if let detectedDetails = result.details {
                                                 withAnimation {
                                                     details = detectedDetails
@@ -140,28 +131,26 @@ struct AddTaskView: View {
                                         }
                                     }
                             }
-                            
+
                             Divider()
-                            
-                            // Champ Détails
+
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(LocalizedStringKey("notes_section"))
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .foregroundStyle(.tertiary)
-                                
+
                                 TextField(LocalizedStringKey("notes_placeholder"), text: $details, axis: .vertical)
                                     .font(.system(.body, design: .rounded))
                                     .foregroundStyle(Color.darkText)
                             }
-                            
+
                             Divider()
-                            
-                            // Catégories
+
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(LocalizedStringKey("category_section"))
                                     .font(.system(size: 10, weight: .bold, design: .rounded))
                                     .foregroundStyle(.tertiary)
-                                
+
                                 ScrollView(.horizontal, showsIndicators: false) {
                                     HStack(spacing: 10) {
                                         ForEach(categories, id: \.self) { cat in
@@ -174,10 +163,9 @@ struct AddTaskView: View {
                                     }
                                 }
                             }
-                            
+
                             Divider()
-                            
-                            // Date Toggle
+
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack {
                                     Label(LocalizedStringKey("due_date_section"), systemImage: "calendar")
@@ -190,7 +178,7 @@ struct AddTaskView: View {
                                         .scaleEffect(datePulse ? 1.1 : 1.0)
                                         .animation(.spring(response: 0.3, dampingFraction: 0.5), value: datePulse)
                                 }
-                                
+
                                 if hasDueDate {
                                     DatePicker("", selection: $dueDate, displayedComponents: [.date, .hourAndMinute])
                                         .datePickerStyle(.compact)
@@ -203,13 +191,12 @@ struct AddTaskView: View {
                                                 .opacity(datePulse ? 1 : 0)
                                         )
                                         .animation(.default, value: datePulse)
-                                    
-                                    // Reminder Selection
+
                                     VStack(alignment: .leading, spacing: 10) {
                                         Text(LocalizedStringKey("reminders_section"))
                                             .font(.system(size: 10, weight: .bold, design: .rounded))
                                             .foregroundStyle(.tertiary)
-                                        
+
                                         HStack(spacing: 8) {
                                             ReminderChip(title: "24h", isSelected: reminder24h) { reminder24h.toggle() }
                                             ReminderChip(title: "1h", isSelected: reminder1h) { reminder1h.toggle() }
@@ -218,8 +205,7 @@ struct AddTaskView: View {
                                     }
                                     .padding(.top, 8)
                                     .transition(.opacity)
-                                    
-                                    // Recurrence Selection
+
                                     VStack(alignment: .leading, spacing: 10) {
                                         HStack {
                                             Text(LocalizedStringKey("recurrence_section"))
@@ -236,7 +222,7 @@ struct AddTaskView: View {
                                                 }
                                             }
                                         }
-                                        
+
                                         ScrollView(.horizontal, showsIndicators: false) {
                                             HStack(spacing: 8) {
                                                 ForEach(recurrenceOptions, id: \.self) { option in
@@ -261,8 +247,7 @@ struct AddTaskView: View {
                     }
                     .padding(.bottom, 120)
                 }
-                
-                // --- ADD BUTTON ---
+
                 Button(action: addTask) {
                     Text(LocalizedStringKey("add_button"))
                         .font(.system(.headline, design: .rounded).weight(.bold))
@@ -288,36 +273,34 @@ struct AddTaskView: View {
             Text(String(format: NSLocalizedString("subtask_detected_message", comment: ""), detectedSubtasks.count))
         }
     }
-    
+
     private func addTask() {
         let input = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { return }
-        
-        // Check for subtask patterns first
+
         if let candidates = parser.detectSubtaskCandidates(input) {
             detectedSubtaskTitle = candidates.title
             detectedSubtasks = candidates.subtasks
             showSubtaskConfirmation = true
             return
         }
-        
-        // Normal task creation flow
+
         addTaskAsText()
     }
-    
+
     private func addTaskAsText() {
         let input = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { return }
-        
+
         let results = parser.parseComplexIntent(input)
-        
+
         withAnimation {
             for result in results {
                 let taskDate = result.date ?? (hasDueDate ? dueDate : nil)
                 let taskCategory = result.category ?? category
                 let taskDetails = result.details ?? (results.count == 1 ? details : "")
                 let taskRecurrence = result.recurrence ?? (recurrenceInterval == "none" ? nil : recurrenceInterval)
-                
+
                 let newTask = TaskItem(
                     title: result.title,
                     details: taskDetails,
@@ -332,18 +315,17 @@ struct AddTaskView: View {
                 NotificationService.shared.scheduleReminders(for: newTask)
             }
         }
-        
+
         try? modelContext.save()
         WidgetCenter.shared.reloadAllTimelines()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }
-    
+
     private func createTaskWithSubtasks() {
         let taskDate = hasDueDate ? dueDate : nil
         let taskRecurrence = recurrenceInterval == "none" ? nil : recurrenceInterval
-        
-        // Create parent
+
         let parent = TaskItem(
             title: detectedSubtaskTitle,
             details: details,
@@ -355,16 +337,15 @@ struct AddTaskView: View {
             recurrenceInterval: taskRecurrence
         )
         modelContext.insert(parent)
-        
-        // Create children
+
         for subtaskTitle in detectedSubtasks {
             let child = TaskItem(title: subtaskTitle, category: category)
             child.parentTask = parent
             modelContext.insert(child)
         }
-        
+
         NotificationService.shared.scheduleReminders(for: parent)
-        
+
         try? modelContext.save()
         WidgetCenter.shared.reloadAllTimelines()
         UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -376,7 +357,7 @@ struct ReminderChip: View {
     let title: String
     let isSelected: Bool
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             Text(title)
@@ -399,7 +380,7 @@ struct CategoryChip: View {
     let category: String
     let isSelected: Bool
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             Text(LocalizedStringKey(category.categoryLabel))

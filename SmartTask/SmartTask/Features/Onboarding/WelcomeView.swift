@@ -5,12 +5,11 @@ struct WelcomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [UserProfile]
     @State private var name: String = ""
-    
+
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            
-            // Icon / Logo
+
             Image(systemName: "sparkles")
                 .font(.system(size: 60))
                 .foregroundStyle(Color.Brand.primary)
@@ -21,16 +20,15 @@ struct WelcomeView: View {
                         .blur(radius: 5)
                 )
                 .shadow(color: Color.Brand.primary.opacity(0.2), radius: 10, x: 0, y: 5)
-            
+
             Text("welcome_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
-            
+
             Text("welcome_subtitle")
                 .font(.App.body)
                 .foregroundStyle(Color.softText)
-            
-            // Input Field
+
             TextField("welcome_name_placeholder", text: $name)
                 .font(.App.title2)
                 .multilineTextAlignment(.center)
@@ -44,10 +42,9 @@ struct WelcomeView: View {
                 .onChange(of: name) { _, newValue in
                     saveName(newValue)
                 }
-            
+
             Spacer()
-            
-            // Content spacer for floating button
+
             Color.clear.frame(height: 100)
         }
         .onAppear {
@@ -59,11 +56,11 @@ struct WelcomeView: View {
             }
         }
     }
-    
+
     private func saveName(_ newName: String) {
         if let profile = profiles.first {
             profile.name = newName
-            // Auto-saved by SwiftData
+
         }
     }
 }

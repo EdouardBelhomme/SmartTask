@@ -23,17 +23,17 @@ struct AddTaskIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         let modelContext = SmartTaskApp.sharedModelContainer.mainContext
-        
+
         let finalTitle = title ?? "Nouvelle tâche"
-        
+
         let newTask = TaskItem(
             title: finalTitle,
             details: "",
             category: category ?? "Personal"
         )
-        
+
         modelContext.insert(newTask)
-        
+
         return .result(dialog: "Tâche '\(finalTitle)' ajoutée !")
     }
 }
