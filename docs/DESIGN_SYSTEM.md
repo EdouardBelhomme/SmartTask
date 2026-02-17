@@ -32,6 +32,16 @@ Navigation tabs for filtering categories.
 - **State:** Active (Filled with Theme Color) vs Inactive (Gray Outline).
 - **Animation:** Scale effect on tap.
 
+### `ProgressHeaderView`
+
+The dashboard header displaying daily progress.
+
+- **Layout:**
+  - **Left:** Large Task Count + Label.
+  - **Right:** History Link (Top) + Progress Ring (Bottom).
+- **Style:** Card Appearance (Rounded Rect 20px, Shadow, Adaptive Background).
+- **Behavior:** Tapping the right side navigates to `CompletedTasksView`.
+
 ### `ConfettiView`
 
 Reward animation played upon task completion.

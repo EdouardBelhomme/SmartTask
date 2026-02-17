@@ -56,3 +56,91 @@ SmartTask monitors user entry/exit in defined circular regions.
 - **Logic:**
   - When entering "Work" zone -> Send "Work Focus" notification.
   - When entering "Supermarket" zone -> Filter list to show "Shopping" tasks.
+
+## ⚙️ Core Algorithms
+
+### 1. Smart Input (NLP)
+
+The `NLPParser` uses a hybrid approach combining Regex and Apple's Natural Language framework.
+
+```mermaid
+graph LR
+    Input["User Input"] --> Tokenizer
+    Tokenizer --> Vectors["Vector Search (NLEmbedding)"]
+    Tokenizer --> Regex["Regex / NSDataDetector"]
+
+    Vectors --> Category["Category (e.g. Health)"]
+    Regex --> Date["Date (e.g. Tomorrow)"]
+    Regex --> Recur["Recurrence (e.g. Weekly)"]
+
+    Category --> Result["ParsedTask"]
+    Date --> Result
+    Recur --> Result
+```
+
+- **Vector Search:** Uses `NLEmbedding` to calculate semantic distance between user input and category anchors (e.g., "Gym" is close to "Health").
+- **Extraction Pipeline:**
+  1.  **Date:** `NSDataDetector` extracts absolute and relative dates ("tomorrow", "next friday").
+  2.  **Recurrence:** Regex matching for patterns like `every [day|week|month]` or `tous les [jours|lundis]`.
+  3.  **Subtasks:** Detects bullet points (`-`, `•`) or inline lists (`Title: item1, item2`).
+  4.  **Cleanup:** Removes detected metadata from the raw text to produce a clean Title.
+
+### 2. Geofencing State Machine
+
+Managed by `LocationManager`, utilizing `CLMonitor` for robust background execution:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Monitoring
+    Monitoring --> Inside: Enter Region
+    Inside --> Outside: Exit Region
+    Outside --> Inside: Enter Region
+
+    state Inside {
+        [*] --> CheckContext
+        CheckContext --> Notify: Context != Current
+        Notify --> SwitchContext: User Taps / Auto
+        SwitchContext --> [*]
+    }
+
+    state Outside {
+        [*] --> ResetContext
+        ResetContext --> [*]
+    }
+```
+
+- **State Entry (`satisfied`):**
+  - Checks if `Region.identifier != CurrentContext`.
+  - **Action:** Updates `AppState.currentContext`, triggers `NotificationService` to send a context alert.
+- **State Exit (`unsatisfied`):**
+  - Checks if `Region.identifier == CurrentContext`.
+  - **Action:** Resets `AppState.currentContext` to `"All"`.
+
+### 3. Recurrence Engine
+
+Handled by `TaskService` upon task completion:
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Task as TaskItem (Original)
+    participant Service as TaskService
+    participant DB as SwiftData
+
+    User->>Task: Toggle Complete
+    Task->>Service: handleCompletion()
+
+    alt is Recurring
+        Service->>Service: Calculate Next Date
+        Service->>DB: Insert New Task (Clone)
+        DB-->>Service: New ID
+    end
+
+    Service->>Task: Mark Completed
+    Task-->>DB: Save
+```
+
+- **Trigger:** When `isCompleted` toggles to `true`.
+- **Validation:** Checks if `recurrenceInterval` is present.
+- **Calculation:** `Calendar.current.date(byAdding: Component, to: currentDueDate)`.
+- **Spawn:** Creates a **new** `TaskItem` (clone) with the new `dueDate` and `isCompleted = false`. The original task remains in History.

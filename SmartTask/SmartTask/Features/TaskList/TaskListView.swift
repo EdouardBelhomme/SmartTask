@@ -124,9 +124,8 @@ struct TaskListView: View {
                             .padding(.vertical, 12)
                         }
 
-                        FilteredTaskSummary(filter: appState.currentContext)
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, 4)
+                        ProgressHeaderView(filter: appState.currentContext)
+                            .padding(.bottom, 8)
                     }
                     .adaptiveBackground()
                     .listRowInsets(EdgeInsets())
@@ -173,7 +172,9 @@ struct FilteredTaskList: View {
     init(filter: String, showConfetti: Binding<Bool>) {
         self._showConfetti = showConfetti
         if filter == "All" {
-            _tasks = Query(sort: \TaskItem.createdAt, order: .reverse)
+            _tasks = Query(
+                filter: #Predicate<TaskItem> { !$0.isCompleted }, sort: \TaskItem.createdAt,
+                order: .reverse)
         } else {
             _tasks = Query(
                 filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt,
@@ -269,61 +270,6 @@ struct FilteredTaskList: View {
                 }
             }
         }
-    }
-}
-
-struct FilteredTaskSummary: View {
-    @Query private var tasks: [TaskItem]
-
-    init(filter: String) {
-        if filter == "All" {
-            _tasks = Query(sort: \TaskItem.createdAt, order: .reverse)
-        } else {
-            _tasks = Query(
-                filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt,
-                order: .reverse)
-        }
-    }
-
-    var body: some View {
-        HStack {
-            let rootTasks = tasks.filter { $0.parentTask == nil }
-            let count = rootTasks.filter { !$0.isCompleted }.count
-            VStack(alignment: .leading) {
-                Text("\(count)")
-                    .font(.system(size: 42, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.Brand.primary)
-
-                Text(
-                    count == 0
-                        ? LocalizedStringKey("all_done_summary")
-                        : LocalizedStringKey("tasks_remaining_summary")
-                )
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            ZStack {
-                Circle().stroke(Color.Brand.personal.opacity(0.2), lineWidth: 8)
-                let completed = tasks.filter { $0.isCompleted }.count
-                let total = tasks.count
-                let progress = total > 0 ? Double(completed) / Double(total) : 0.0
-
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(
-                        Color.Gradients.primary,
-                        style: StrokeStyle(lineWidth: 8, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeOut(duration: 1.0), value: progress)
-            }
-            .frame(width: 60, height: 60)
-        }
-        .padding(20)
-        .cardStyle()
     }
 }
 

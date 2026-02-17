@@ -35,9 +35,6 @@ struct SmartTaskApp: App {
         }
     }
 
-        }
-    }()
-
     /// Shared SwiftData container configuration.
     /// Sets up the SQLite store in the App Group container to allow Widget access.
     static var sharedModelContainer: ModelContainer = {

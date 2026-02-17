@@ -1,8 +1,15 @@
-/* 
+/*
   Localizable.strings
   SmartTask
   English (Base)
 */
+
+/* History */
+"history_title" = "Task History";
+"history_empty_title" = "No Completed Tasks";
+"history_empty_desc" = "Tasks you complete will appear here. Build your streak!";
+"history_button" = "History";
+"restore_button" = "Restore";
 
 "greeting_morning" = "Good morning, %@";
 "greeting_afternoon" = "Good afternoon, %@";

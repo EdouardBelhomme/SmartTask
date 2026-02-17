@@ -1,8 +1,14 @@
-/* 
+/*
   Localizable.strings
   SmartTask
   Français
 */
+
+"history_title" = "Historique";
+"history_empty_title" = "Aucune tâche terminée";
+"history_empty_desc" = "Les tâches que vous terminez apparaîtront ici. Continuez comme ça !";
+"history_button" = "Historique";
+"restore_button" = "Restaurer";
 
 "greeting_morning" = "Bonjour, %@";
 "greeting_afternoon" = "Bon après-midi, %@";
