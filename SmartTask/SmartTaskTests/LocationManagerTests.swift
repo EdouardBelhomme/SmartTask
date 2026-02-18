@@ -16,7 +16,7 @@ struct LocationManagerTests {
 
     @Test
     func location_persistence_save() async {
-        let manager = LocationManager()
+        let manager = LocationManager(monitorName: "TestMonitorSave\(Int.random(in: 1000...9999))")
         let name = "Test Location"
         let lat = 48.8566
         let lon = 2.3522
@@ -40,7 +40,8 @@ struct LocationManagerTests {
 
     @Test
     func location_persistence_delete() async {
-        let manager = LocationManager()
+        let manager = LocationManager(
+            monitorName: "TestMonitorDelete\(Int.random(in: 1000...9999))")
         let name = "Delete Me"
 
         manager.saveLocation(name: name, latitude: 0, longitude: 0, radius: 50)

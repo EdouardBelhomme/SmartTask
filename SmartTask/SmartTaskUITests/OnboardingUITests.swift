@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 final class OnboardingUITests: XCTestCase {
 
     override func setUpWithError() throws {
@@ -13,29 +14,29 @@ final class OnboardingUITests: XCTestCase {
         app.launch()
 
         // Check if OnboardingView is displayed
-        XCTAssertTrue(app.staticTexts["Welcome to SmartTask"].exists)
-        
+        XCTAssertTrue(app.staticTexts["welcomeTitle"].exists)
+
         // Enter Name (Validation requirement)
-        let nameField = app.textFields["Your Name"]
+        let nameField = app.textFields["onboardingNameField"]
         XCTAssertTrue(nameField.exists)
         nameField.tap()
         nameField.typeText("Test User")
-        
+
         // Next -> Location
-        app.buttons["Next"].tap()
-        XCTAssertTrue(app.staticTexts["Enable Context Awareness"].exists)
-        
+        app.buttons["onboardingNextButton"].tap()
+        XCTAssertTrue(app.staticTexts["locationSetupTitle"].waitForExistence(timeout: 2.0))
+
         // Next -> Define
-        app.buttons["Next"].tap()
-        XCTAssertTrue(app.staticTexts["Define Your Places"].exists)
-        
+        app.buttons["onboardingNextButton"].tap()
+        XCTAssertTrue(app.staticTexts["locationDefTitle"].waitForExistence(timeout: 2.0))
+
         // Next -> Notification
-        app.buttons["Next"].tap()
-        XCTAssertTrue(app.staticTexts["Stay Updated"].exists)
-        
+        app.buttons["onboardingNextButton"].tap()
+        XCTAssertTrue(app.staticTexts["notificationsTitle"].waitForExistence(timeout: 2.0))
+
         // Next -> Widget
-        app.buttons["Next"].tap()
-        XCTAssertTrue(app.staticTexts["Stay in Context"].exists)
-        XCTAssertTrue(app.buttons["Get Started"].exists)
+        app.buttons["onboardingNextButton"].tap()
+        XCTAssertTrue(app.staticTexts["widgetTutorialTitle"].waitForExistence(timeout: 2.0))
+        XCTAssertTrue(app.buttons["onboardingNextButton"].exists)
     }
 }

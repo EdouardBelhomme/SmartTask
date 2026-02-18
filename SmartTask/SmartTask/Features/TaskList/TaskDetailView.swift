@@ -5,8 +5,8 @@
 //  Created by Edouard Belhomme on 22/01/2026.
 //
 
-import SwiftUI
 import SwiftData
+import SwiftUI
 import WidgetKit
 
 struct TaskDetailView: View {
@@ -62,9 +62,12 @@ struct TaskDetailView: View {
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .foregroundStyle(.tertiary)
 
-                        TextField(LocalizedStringKey("task_title_placeholder"), text: $task.title, axis: .vertical)
-                            .font(.system(size: 32, weight: .heavy, design: .rounded))
-                            .foregroundStyle(Color.darkText)
+                        TextField(
+                            LocalizedStringKey("task_title_placeholder"), text: $task.title,
+                            axis: .vertical
+                        )
+                        .font(.system(size: 32, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.darkText)
                     }
 
                     VStack(alignment: .leading, spacing: 12) {
@@ -87,14 +90,22 @@ struct TaskDetailView: View {
 
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Label(NSLocalizedString("due_date_section", comment: "").uppercased(), systemImage: "calendar")
-                                .font(.system(size: 10, weight: .bold, design: .rounded))
-                                .foregroundStyle(.tertiary)
+                            Label(
+                                NSLocalizedString("due_date_section", comment: "").uppercased(),
+                                systemImage: "calendar"
+                            )
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .foregroundStyle(.tertiary)
                             Spacer()
-                            Toggle("", isOn: Binding(
-                                get: { task.dueDate != nil },
-                                set: { if $0 { task.dueDate = Date() } else { task.dueDate = nil } }
-                            ))
+                            Toggle(
+                                "",
+                                isOn: Binding(
+                                    get: { task.dueDate != nil },
+                                    set: {
+                                        if $0 { task.dueDate = Date() } else { task.dueDate = nil }
+                                    }
+                                )
+                            )
                             .labelsHidden()
                             .tint(Color.Brand.primary)
                         }
@@ -137,7 +148,9 @@ struct TaskDetailView: View {
                             let completedCount = task.subTasks.filter(\.isCompleted).count
                             HStack {
                                 Label {
-                                    Text(NSLocalizedString("subtasks_section", comment: "").uppercased())
+                                    Text(
+                                        NSLocalizedString("subtasks_section", comment: "")
+                                            .uppercased())
                                 } icon: {
                                     Image(systemName: "list.bullet.indent")
                                 }
@@ -157,12 +170,18 @@ struct TaskDetailView: View {
                                 Spacer()
                             }
 
-                            ForEach(task.subTasks.sorted { !$0.isCompleted && $1.isCompleted }) { subtask in
+                            ForEach(task.subTasks.sorted { !$0.isCompleted && $1.isCompleted }) {
+                                subtask in
                                 HStack(spacing: 12) {
 
                                     ZStack {
                                         Circle()
-                                            .stroke(subtask.isCompleted ? Color.gray.opacity(0.5) : Color.Brand.primary.opacity(0.6), lineWidth: 1.5)
+                                            .stroke(
+                                                subtask.isCompleted
+                                                    ? Color.gray.opacity(0.5)
+                                                    : Color.Brand.primary.opacity(0.6),
+                                                lineWidth: 1.5
+                                            )
                                             .frame(width: 22, height: 22)
 
                                         if subtask.isCompleted {
@@ -176,15 +195,18 @@ struct TaskDetailView: View {
                                     }
                                     .contentShape(Circle())
                                     .onTapGesture {
-                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                            TaskService.shared.toggleCompletion(subtask, in: modelContext)
+                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7))
+                                        {
+                                            TaskService.shared.toggleCompletion(
+                                                subtask, in: modelContext)
                                         }
                                     }
 
                                     Text(subtask.title)
                                         .font(.system(.body, design: .rounded))
                                         .strikethrough(subtask.isCompleted)
-                                        .foregroundStyle(subtask.isCompleted ? .secondary : Color.darkText)
+                                        .foregroundStyle(
+                                            subtask.isCompleted ? .secondary : Color.darkText)
 
                                     Spacer()
 
@@ -204,18 +226,26 @@ struct TaskDetailView: View {
 
                             HStack(spacing: 12) {
                                 Circle()
-                                    .stroke(Color.Brand.primary.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+                                    .stroke(
+                                        Color.Brand.primary.opacity(0.3),
+                                        style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])
+                                    )
                                     .frame(width: 22, height: 22)
 
-                                TextField(LocalizedStringKey("add_subtask_placeholder"), text: $newSubtaskTitle)
-                                    .font(.system(.body, design: .rounded))
-                                    .foregroundStyle(Color.darkText)
-                                    .submitLabel(.done)
-                                    .onSubmit {
-                                        addSubtask()
-                                    }
+                                TextField(
+                                    LocalizedStringKey("add_subtask_placeholder"),
+                                    text: $newSubtaskTitle
+                                )
+                                .font(.system(.body, design: .rounded))
+                                .foregroundStyle(Color.darkText)
+                                .submitLabel(.done)
+                                .onSubmit {
+                                    addSubtask()
+                                }
 
-                                if !newSubtaskTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                if !newSubtaskTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    .isEmpty
+                                {
                                     Button {
                                         addSubtask()
                                     } label: {
@@ -245,18 +275,23 @@ struct TaskDetailView: View {
                         let generator = UINotificationFeedbackGenerator()
                         generator.notificationOccurred(.success)
                     } else {
-                        NotificationService.shared.scheduleReminders(for: task)
+                        Task { await NotificationService.shared.scheduleReminders(for: task) }
                     }
                 }
             }) {
-                Text(task.isCompleted ? LocalizedStringKey("status_todo") : LocalizedStringKey("status_completed"))
-                    .font(.system(.headline, design: .rounded).weight(.bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 18)
-                    .foregroundStyle(.white)
-                    .background(task.isCompleted ? Color.softText : Color.Brand.primary)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .shadow(color: (task.isCompleted ? Color.softText : Color.Brand.primary).opacity(0.3), radius: 10, y: 5)
+                Text(
+                    task.isCompleted
+                        ? LocalizedStringKey("status_todo") : LocalizedStringKey("status_completed")
+                )
+                .font(.system(.headline, design: .rounded).weight(.bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 18)
+                .foregroundStyle(.white)
+                .background(task.isCompleted ? Color.softText : Color.Brand.primary)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .shadow(
+                    color: (task.isCompleted ? Color.softText : Color.Brand.primary).opacity(0.3),
+                    radius: 10, y: 5)
             }
             .padding(24)
             .background(Color.clear.adaptiveBackground().ignoresSafeArea())

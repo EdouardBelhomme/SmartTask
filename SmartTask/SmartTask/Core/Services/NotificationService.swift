@@ -59,7 +59,8 @@ class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     /// Does nothing if the task is completed or has no due date.
     ///
     /// - Parameter task: The task item to schedule notifications for.
-    func scheduleReminders(for task: TaskItem) {
+    /// - Parameter task: The task item to schedule notifications for.
+    func scheduleReminders(for task: TaskItem) async {
         cancelReminders(for: task)
 
         guard let dueDate = task.dueDate, !task.isCompleted else { return }
@@ -102,7 +103,11 @@ class NotificationService: NSObject, UNUserNotificationCenterDelegate {
                 trigger: trigger
             )
 
-            UNUserNotificationCenter.current().add(request)
+            do {
+                try await UNUserNotificationCenter.current().add(request)
+            } catch {
+                print("❌ Failed to schedule notification: \(error)")
+            }
         }
     }
 

@@ -7,6 +7,7 @@
 
 import XCTest
 
+@MainActor
 final class SmartTaskUITests: XCTestCase {
 
     override func setUpWithError() throws {

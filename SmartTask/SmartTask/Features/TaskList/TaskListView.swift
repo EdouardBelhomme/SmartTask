@@ -239,7 +239,9 @@ struct FilteredTaskList: View {
                                 }
                             } else {
 
-                                NotificationService.shared.scheduleReminders(for: task)
+                                Task {
+                                    await NotificationService.shared.scheduleReminders(for: task)
+                                }
                             }
                         }
                     }

@@ -20,29 +20,56 @@ class NLPParser {
 
     private let categoryAnchors: [String: [String: [String]]] = [
         "Work": [
-            "en": ["work", "business", "meeting", "office", "project", "deadline", "report", "client", "boss", "slide", "email", "presentation", "call"],
-            "fr": ["travail", "bureau", "réunion", "projet", "professionnel", "échéance", "rapport", "cr", "client", "slide", "deadline", "mail", "présentation", "appel", "conférence"],
+            "en": [
+                "work", "business", "meeting", "office", "project", "deadline", "report", "client",
+                "boss", "slide", "email", "presentation", "call",
+            ],
+            "fr": [
+                "travail", "bureau", "réunion", "projet", "professionnel", "échéance", "rapport",
+                "cr", "client", "slide", "deadline", "mail", "présentation", "appel", "conférence",
+            ],
             "es": ["trabajo", "oficina", "reunión", "proyecto", "negocio", "cliente", "informe"],
-            "de": ["arbeit", "büro", "meeting", "projekt", "geschäft", "kunde"]
+            "de": ["arbeit", "büro", "meeting", "projekt", "geschäft", "kunde"],
         ],
         "Personal": [
-            "en": ["book", "movie", "game", "home", "friend", "family", "read", "watch", "hobby", "dinner", "relax", "clean", "trash", "laundry", "dishes", "garden", "cook", "grocery"],
-            "fr": ["livre", "film", "jeu", "maison", "ami", "famille", "lire", "regarder", "passion", "dîner", "repas", "balade", "dormir", "coucher", "lit", "poubelle", "ménage", "vaisselle", "linge", "jardin", "cuisine", "rangement", "aspirateur", "repassage", "sortir"],
+            "en": [
+                "book", "movie", "game", "home", "friend", "family", "read", "watch", "hobby",
+                "dinner", "relax", "clean", "trash", "laundry", "dishes", "garden", "cook",
+                "grocery",
+            ],
+            "fr": [
+                "livre", "film", "jeu", "maison", "ami", "famille", "lire", "regarder", "passion",
+                "dîner", "repas", "balade", "dormir", "coucher", "lit", "poubelle", "ménage",
+                "vaisselle", "linge", "jardin", "cuisine", "rangement", "aspirateur", "repassage",
+                "sortir",
+            ],
             "es": ["libro", "película", "juego", "casa", "amigo", "familia", "leer"],
-            "de": ["buch", "film", "spiel", "haus", "freund", "familie", "lesen"]
+            "de": ["buch", "film", "spiel", "haus", "freund", "familie", "lesen"],
         ],
         "Shopping": [
-            "en": ["buy", "grocery", "food", "supermarket", "store", "price", "pay", "bread", "milk", "eggs", "list"],
-            "fr": ["acheter", "courses", "nourriture", "supermarché", "magasin", "prix", "payer", "pain", "lait", "beurre", "oeufs", "liste"],
+            "en": [
+                "buy", "grocery", "food", "supermarket", "store", "price", "pay", "bread", "milk",
+                "eggs", "list",
+            ],
+            "fr": [
+                "acheter", "courses", "nourriture", "supermarché", "magasin", "prix", "payer",
+                "pain", "lait", "beurre", "oeufs", "liste",
+            ],
             "es": ["comprar", "supermercado", "comida", "tienda"],
-            "de": ["kaufen", "supermarkt", "essen", "laden"]
+            "de": ["kaufen", "supermarkt", "essen", "laden"],
         ],
         "Health": [
-            "en": ["doctor", "health", "hospital", "medicine", "gym", "sport", "workout", "dentist", "pharmacy"],
-            "fr": ["médecin", "santé", "hôpital", "médicament", "sport", "pharmacie", "docteur", "dentiste", "gym", "entraînement"],
+            "en": [
+                "doctor", "health", "hospital", "medicine", "gym", "sport", "workout", "dentist",
+                "pharmacy",
+            ],
+            "fr": [
+                "médecin", "santé", "hôpital", "médicament", "sport", "pharmacie", "docteur",
+                "dentiste", "gym", "entraînement",
+            ],
             "es": ["médico", "salud", "hospital", "medicina"],
-            "de": ["arzt", "gesundheit", "krankenhaus", "medizin"]
-        ]
+            "de": ["arzt", "gesundheit", "krankenhaus", "medizin"],
+        ],
     ]
 
     private let tagger = NLTagger(tagSchemes: [.lexicalClass, .language, .lemma])
@@ -56,11 +83,14 @@ class NLPParser {
         var segments: [String] = []
         var currentSegmentStart = text.startIndex
 
-        tagger.enumerateTags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass) { tag, tokenRange in
+        tagger.enumerateTags(
+            in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass
+        ) { tag, tokenRange in
             let word = String(text[tokenRange]).lowercased()
 
-            if (tag == .conjunction || ["et", "and", "ensuite", "then"].contains(word)) {
-                let distanceToStart = text.distance(from: currentSegmentStart, to: tokenRange.lowerBound)
+            if tag == .conjunction || ["et", "and", "ensuite", "then"].contains(word) {
+                let distanceToStart = text.distance(
+                    from: currentSegmentStart, to: tokenRange.lowerBound)
                 let distanceToEnd = text.distance(from: tokenRange.upperBound, to: text.endIndex)
 
                 if distanceToStart >= 5 && distanceToEnd >= 5 {
@@ -117,7 +147,9 @@ class NLPParser {
 
         var cleanTitle = normalizeText(title)
 
-        if let match = detector?.firstMatch(in: cleanTitle, options: [], range: NSRange(location: 0, length: cleanTitle.utf16.count)) {
+        if let match = detector?.firstMatch(
+            in: cleanTitle, options: [], range: NSRange(location: 0, length: cleanTitle.utf16.count)
+        ) {
             if let swiftRange = Range(match.range, in: cleanTitle) {
                 cleanTitle.removeSubrange(swiftRange)
                 cleanTitle = normalizeText(cleanTitle)
@@ -127,7 +159,10 @@ class NLPParser {
         var cleanDetails = details != nil ? normalizeText(details!) : nil
 
         if let currentDetails = cleanDetails,
-           let match = detector?.firstMatch(in: currentDetails, options: [], range: NSRange(location: 0, length: currentDetails.utf16.count)) {
+            let match = detector?.firstMatch(
+                in: currentDetails, options: [],
+                range: NSRange(location: 0, length: currentDetails.utf16.count))
+        {
             if let swiftRange = Range(match.range, in: currentDetails) {
                 var stripped = currentDetails
                 stripped.removeSubrange(swiftRange)
@@ -146,7 +181,9 @@ class NLPParser {
             }
         }
 
-        return ParsedTask(title: cleanTitle, details: cleanDetails, date: detectedDate, category: category, recurrence: recurrence)
+        return ParsedTask(
+            title: cleanTitle, details: cleanDetails, date: detectedDate, category: category,
+            recurrence: recurrence)
     }
 
     private func splitTitleAndDetails(_ text: String) -> (String, String?) {
@@ -155,9 +192,14 @@ class NLPParser {
         var wordCount = 0
 
         let strongDetailTriggers = ["pour", "avec", "afin", "with", "for", "to"]
-        let linkers = ["de", "du", "des", "le", "la", "les", "un", "une", "of", "the", "a", "an", "my", "mon", "ma", "mes"]
+        let linkers = [
+            "de", "du", "des", "le", "la", "les", "un", "une", "of", "the", "a", "an", "my", "mon",
+            "ma", "mes",
+        ]
 
-        tagger.enumerateTags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass) { tag, tokenRange in
+        tagger.enumerateTags(
+            in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass
+        ) { tag, tokenRange in
             wordCount += 1
             let word = String(text[tokenRange]).lowercased()
 
@@ -187,9 +229,12 @@ class NLPParser {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
 
         let trailingScoriaPattern = "\\s+(ce|cet|cette|le|la|les|au|à|en|this|the|at|on|in)$"
-        if let regex = try? NSRegularExpression(pattern: trailingScoriaPattern, options: .caseInsensitive) {
+        if let regex = try? NSRegularExpression(
+            pattern: trailingScoriaPattern, options: .caseInsensitive)
+        {
             let range = NSRange(location: 0, length: text.utf16.count)
-            text = regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: "")
+            text = regex.stringByReplacingMatches(
+                in: text, options: [], range: range, withTemplate: "")
         }
 
         while text.contains("  ") { text = text.replacingOccurrences(of: "  ", with: " ") }
@@ -214,7 +259,9 @@ class NLPParser {
         for (category, anchorsByLang) in categoryAnchors {
             guard let anchors = anchorsByLang[supportedLang] else { continue }
             for anchor in anchors {
-                if lowerText.contains(anchor) {
+                // Use word boundaries to avoid partial matches (e.g., "read" inside "bread")
+                let pattern = "\\b\(NSRegularExpression.escapedPattern(for: anchor))\\b"
+                if lowerText.range(of: pattern, options: .regularExpression) != nil {
                     return category
                 }
             }
@@ -223,7 +270,9 @@ class NLPParser {
         var vectorCategory: String? = nil
         if let embedding = NLEmbedding.wordEmbedding(for: language) {
             var significantWords: [String] = []
-            tagger.enumerateTags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass) { tag, tokenRange in
+            tagger.enumerateTags(
+                in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass
+            ) { tag, tokenRange in
                 if let tag = tag, [.noun, .verb].contains(tag) {
                     significantWords.append(String(text[tokenRange]).lowercased())
                 }
@@ -256,7 +305,7 @@ class NLPParser {
 
         let dailyPatterns = [
             "tous les jours", "chaque jour", "quotidien",
-            "every day", "daily", "each day"
+            "every day", "daily", "each day",
         ]
         for p in dailyPatterns {
             if lower.contains(p) { return "daily" }
@@ -264,7 +313,7 @@ class NLPParser {
 
         let weeklyPatterns = [
             "chaque semaine", "toutes les semaines", "hebdomadaire",
-            "every week", "weekly", "each week"
+            "every week", "weekly", "each week",
         ]
         for p in weeklyPatterns {
             if lower.contains(p) { return "weekly" }
@@ -286,7 +335,7 @@ class NLPParser {
 
         let monthlyPatterns = [
             "tous les mois", "chaque mois", "mensuel",
-            "every month", "monthly", "each month"
+            "every month", "monthly", "each month",
         ]
         for p in monthlyPatterns {
             if lower.contains(p) { return "monthly" }
@@ -294,7 +343,7 @@ class NLPParser {
 
         let yearlyPatterns = [
             "tous les ans", "chaque année", "annuel",
-            "every year", "yearly", "annually", "each year"
+            "every year", "yearly", "annually", "each year",
         ]
         for p in yearlyPatterns {
             if lower.contains(p) { return "yearly" }
@@ -306,30 +355,37 @@ class NLPParser {
     private func stripRecurrenceMarkers(_ text: String) -> String {
         var result = text
 
-        let frDays = ["lundis?", "mardis?", "mercredis?", "jeudis?", "vendredis?", "samedis?", "dimanches?"]
+        let frDays = [
+            "lundis?", "mardis?", "mercredis?", "jeudis?", "vendredis?", "samedis?", "dimanches?",
+        ]
         for day in frDays {
             let patterns = [
                 "tous les \(day)",
-                "chaque \(day)"
+                "chaque \(day)",
             ]
             for p in patterns {
                 if let regex = try? NSRegularExpression(pattern: p, options: .caseInsensitive) {
                     let range = NSRange(location: 0, length: result.utf16.count)
-                    result = regex.stringByReplacingMatches(in: result, options: [], range: range, withTemplate: "")
+                    result = regex.stringByReplacingMatches(
+                        in: result, options: [], range: range, withTemplate: "")
                 }
             }
         }
 
-        let enDays = ["mondays?", "tuesdays?", "wednesdays?", "thursdays?", "fridays?", "saturdays?", "sundays?"]
+        let enDays = [
+            "mondays?", "tuesdays?", "wednesdays?", "thursdays?", "fridays?", "saturdays?",
+            "sundays?",
+        ]
         for day in enDays {
             let patterns = [
                 "every \(day)",
-                "each \(day)"
+                "each \(day)",
             ]
             for p in patterns {
                 if let regex = try? NSRegularExpression(pattern: p, options: .caseInsensitive) {
                     let range = NSRange(location: 0, length: result.utf16.count)
-                    result = regex.stringByReplacingMatches(in: result, options: [], range: range, withTemplate: "")
+                    result = regex.stringByReplacingMatches(
+                        in: result, options: [], range: range, withTemplate: "")
                 }
             }
         }
@@ -342,13 +398,14 @@ class NLPParser {
 
             "every day", "every week", "every month", "every year",
             "each day", "each week", "each month", "each year",
-            "daily", "weekly", "monthly", "yearly", "annually"
+            "daily", "weekly", "monthly", "yearly", "annually",
         ]
 
         for phrase in phrases {
             if let regex = try? NSRegularExpression(pattern: phrase, options: .caseInsensitive) {
                 let range = NSRange(location: 0, length: result.utf16.count)
-                result = regex.stringByReplacingMatches(in: result, options: [], range: range, withTemplate: "")
+                result = regex.stringByReplacingMatches(
+                    in: result, options: [], range: range, withTemplate: "")
             }
         }
 
@@ -365,7 +422,9 @@ class NLPParser {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
-        let lines = trimmed.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
+        let lines = trimmed.components(separatedBy: .newlines).map {
+            $0.trimmingCharacters(in: .whitespaces)
+        }
         let bulletPrefixes = ["-", "•", "[ ]", "* "]
 
         var titleLine: String? = nil
@@ -388,7 +447,9 @@ class NLPParser {
                 }
             } else if !line.isEmpty && titleLine == nil && bulletItems.isEmpty {
 
-                titleLine = line.hasSuffix(":") ? String(line.dropLast()).trimmingCharacters(in: .whitespaces) : line
+                titleLine =
+                    line.hasSuffix(":")
+                    ? String(line.dropLast()).trimmingCharacters(in: .whitespaces) : line
             }
         }
 
@@ -397,15 +458,21 @@ class NLPParser {
         }
 
         if let colonRange = trimmed.range(of: ":"), !trimmed.contains("\n") {
-            let title = String(trimmed[trimmed.startIndex..<colonRange.lowerBound]).trimmingCharacters(in: .whitespaces)
-            let rest = String(trimmed[colonRange.upperBound...]).trimmingCharacters(in: .whitespaces)
+            let title = String(trimmed[trimmed.startIndex..<colonRange.lowerBound])
+                .trimmingCharacters(in: .whitespaces)
+            let rest = String(trimmed[colonRange.upperBound...]).trimmingCharacters(
+                in: .whitespaces)
 
-            let semicolonItems = rest.components(separatedBy: ";").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            let semicolonItems = rest.components(separatedBy: ";").map {
+                $0.trimmingCharacters(in: .whitespaces)
+            }.filter { !$0.isEmpty }
             if semicolonItems.count >= 2 && !title.isEmpty {
                 return (title: title, subtasks: semicolonItems)
             }
 
-            let commaItems = rest.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            let commaItems = rest.components(separatedBy: ",").map {
+                $0.trimmingCharacters(in: .whitespaces)
+            }.filter { !$0.isEmpty }
             if commaItems.count >= 2 && !title.isEmpty {
                 return (title: title, subtasks: commaItems)
             }

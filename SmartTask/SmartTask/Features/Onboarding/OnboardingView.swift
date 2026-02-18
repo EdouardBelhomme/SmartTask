@@ -72,6 +72,7 @@ struct OnboardingView: View {
                     Text(currentPage < 4 ? "onboarding_next" : "onboarding_get_started")
                 }
                 .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("onboardingNextButton")
                 .padding(.horizontal, 32)
                 .padding(.bottom, 50)
             }

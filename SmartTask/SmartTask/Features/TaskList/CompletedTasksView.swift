@@ -83,7 +83,7 @@ struct CompletedTasksView: View {
             task.isCompleted = false
             // Re-schedule reminders if needed (optional logic)
             if task.dueDate != nil && task.dueDate! > Date() {
-                NotificationService.shared.scheduleReminders(for: task)
+                Task { await NotificationService.shared.scheduleReminders(for: task) }
             }
         }
         try? modelContext.save()

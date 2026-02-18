@@ -380,7 +380,7 @@ struct AddTaskView: View {
                     recurrenceInterval: taskRecurrence
                 )
                 modelContext.insert(newTask)
-                NotificationService.shared.scheduleReminders(for: newTask)
+                Task { await NotificationService.shared.scheduleReminders(for: newTask) }
             }
         }
 
@@ -412,7 +412,7 @@ struct AddTaskView: View {
             modelContext.insert(child)
         }
 
-        NotificationService.shared.scheduleReminders(for: parent)
+        Task { await NotificationService.shared.scheduleReminders(for: parent) }
 
         try? modelContext.save()
         WidgetCenter.shared.reloadAllTimelines()

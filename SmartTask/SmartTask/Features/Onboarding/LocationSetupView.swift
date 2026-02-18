@@ -1,5 +1,5 @@
-import SwiftUI
 import CoreLocation
+import SwiftUI
 
 struct LocationSetupView: View {
     @Environment(LocationManager.self) private var locationManager
@@ -23,6 +23,7 @@ struct LocationSetupView: View {
             Text("location_setup_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
+                .accessibilityIdentifier("locationSetupTitle")
 
             Text("location_setup_desc")
                 .font(.App.body)

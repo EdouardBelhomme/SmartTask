@@ -37,7 +37,10 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
 
     private(set) var savedLocations: [SavedLocation] = []
 
-    override init() {
+    private let monitorName: String
+
+    init(monitorName: String = "SmartTaskMonitor") {
+        self.monitorName = monitorName
         super.init()
         self.authorizationStatus = manager.authorizationStatus
         self.manager.delegate = self
@@ -47,7 +50,7 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
         loadLocations()
 
         Task {
-            self.monitor = await CLMonitor("SmartTaskMonitor")
+            self.monitor = await CLMonitor(monitorName)
             await startMonitoringLoop()
         }
     }
@@ -188,38 +191,42 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
 
     private func handleRegionEvent(region: CLRegion, state: CLMonitor.Event.State) {
 
-        let taskID = UIApplication.shared.beginBackgroundTask {
-            print("📍 LocationManager: Background task expired while handling region event.")
-        }
+        #if !WIDGET
+            let taskID = UIApplication.shared.beginBackgroundTask {
+                print("📍 LocationManager: Background task expired while handling region event.")
+            }
+        #endif
 
         print(
             "📍 LocationManager: Background Event for \(region.identifier) - State: \(state == .satisfied ? "IN" : "OUT")"
         )
 
         Task {
-            if state == .satisfied {
-                if AppState.shared.currentContext != region.identifier {
-                    await MainActor.run {
-                        self.currentContext = region.identifier
-                        AppState.shared.currentContext = region.identifier
-                    }
-                    NotificationService.shared.sendContextSwitchNotification(
-                        contextName: region.identifier)
-                    await MainActor.run {
-                        NotificationService.shared.sendContextTaskNotification(
+            #if !WIDGET
+                if state == .satisfied {
+                    if AppState.shared.currentContext != region.identifier {
+                        await MainActor.run {
+                            self.currentContext = region.identifier
+                            AppState.shared.currentContext = region.identifier
+                        }
+                        NotificationService.shared.sendContextSwitchNotification(
                             contextName: region.identifier)
+                        await MainActor.run {
+                            NotificationService.shared.sendContextTaskNotification(
+                                contextName: region.identifier)
+                        }
+                    }
+                } else if state == .unsatisfied {
+                    if AppState.shared.currentContext == region.identifier {
+                        await MainActor.run {
+                            self.currentContext = nil
+                            AppState.shared.currentContext = "All"
+                        }
                     }
                 }
-            } else if state == .unsatisfied {
-                if AppState.shared.currentContext == region.identifier {
-                    await MainActor.run {
-                        self.currentContext = nil
-                        AppState.shared.currentContext = "All"
-                    }
-                }
-            }
 
-            UIApplication.shared.endBackgroundTask(taskID)
+                UIApplication.shared.endBackgroundTask(taskID)
+            #endif
         }
     }
 

@@ -1,5 +1,5 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct WelcomeView: View {
     @Environment(\.modelContext) private var modelContext
@@ -24,6 +24,7 @@ struct WelcomeView: View {
             Text("welcome_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
+                .accessibilityIdentifier("welcomeTitle")
 
             Text("welcome_subtitle")
                 .font(.App.body)
@@ -39,6 +40,7 @@ struct WelcomeView: View {
                 )
                 .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
                 .padding(.horizontal, 32)
+                .accessibilityIdentifier("onboardingNameField")
                 .onChange(of: name) { _, newValue in
                     saveName(newValue)
                 }

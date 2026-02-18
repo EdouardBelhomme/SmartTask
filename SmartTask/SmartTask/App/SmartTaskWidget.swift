@@ -10,9 +10,6 @@ import SwiftData
 import SwiftUI
 import WidgetKit
 
-@MainActor
-/// Timeline provider for the SmartTask widget.
-/// Fetches upcoming tasks from the shared App Group container.
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> SimpleEntry {
         SimpleEntry(date: Date(), tasks: [])
@@ -51,7 +48,8 @@ struct Provider: TimelineProvider {
                 sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
             )
 
-            let allTasks = try container.mainContext.fetch(descriptor)
+            let context = ModelContext(container)
+            let allTasks = try context.fetch(descriptor)
 
             let filtered =
                 contextName == "All"
@@ -163,8 +161,6 @@ struct SmartTaskWidgetEntryView: View {
 }
 
 @main
-/// The Widget extension entry point.
-/// Configures the widget kind, provider, and supported families (Small, Medium).
 struct SmartTaskWidget: Widget {
     let kind: String = "SmartTaskWidget"
 

@@ -33,6 +33,7 @@ struct WidgetTutorialView: View {
             Text("widget_tutorial_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
+                .accessibilityIdentifier("widgetTutorialTitle")
 
             Text("widget_tutorial_desc")
                 .font(.App.body)

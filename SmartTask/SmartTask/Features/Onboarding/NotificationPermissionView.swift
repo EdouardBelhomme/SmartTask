@@ -21,6 +21,7 @@ struct NotificationPermissionView: View {
             Text("notifications_title")
                 .font(.App.title)
                 .foregroundStyle(Color.darkText)
+                .accessibilityIdentifier("notificationsTitle")
 
             Text("notifications_desc")
                 .font(.App.body)
