@@ -14,6 +14,10 @@ import Testing
 @MainActor
 struct TaskServiceTests {
 
+    init() {
+        TaskService.shared.widgetReloadHandler = {}
+    }
+
     func createContainer() throws -> ModelContainer {
         let schema = Schema([TaskItem.self])
         let config = ModelConfiguration(isStoredInMemoryOnly: true)

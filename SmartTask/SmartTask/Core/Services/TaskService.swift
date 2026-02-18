@@ -72,6 +72,10 @@ final class TaskService {
         } catch {
             print("❌ Failed to save after toggling completion: \(error)")
         }
+        widgetReloadHandler()
+    }
+
+    var widgetReloadHandler: () -> Void = {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
