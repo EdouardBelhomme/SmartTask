@@ -9,8 +9,6 @@ import SwiftData
 import SwiftUI
 import WidgetKit
 
-/// Main view displaying the user's tasks.
-/// Features a context-aware header, horizontal filter chips, and a scrollable task list.
 struct TaskListView: View {
     @Environment(AppState.self) private var appState
     @Environment(AppContainer.self) private var appContainer
@@ -163,7 +161,6 @@ struct TaskListView: View {
     }
 }
 
-/// A sub-view that queries and displays tasks based on a specific category filter.
 struct FilteredTaskList: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var tasks: [TaskItem]
@@ -177,7 +174,8 @@ struct FilteredTaskList: View {
                 order: .reverse)
         } else {
             _tasks = Query(
-                filter: #Predicate<TaskItem> { $0.category == filter }, sort: \TaskItem.createdAt,
+                filter: #Predicate<TaskItem> { $0.category == filter && !$0.isCompleted },
+                sort: \TaskItem.createdAt,
                 order: .reverse)
         }
     }
@@ -188,17 +186,15 @@ struct FilteredTaskList: View {
                 if lhs.isCompleted != rhs.isCompleted {
                     return !lhs.isCompleted
                 }
-                
-                // Prioritize tasks with due dates
+
                 if let lDate = lhs.dueDate, let rDate = rhs.dueDate {
-                    return lDate < rDate // Earliest first
+                    return lDate < rDate
                 } else if lhs.dueDate != nil {
-                    return true // lhs has date, rhs doesn't
+                    return true
                 } else if rhs.dueDate != nil {
-                    return false // rhs has date, lhs doesn't
+                    return false
                 }
-                
-                // If both (or neither) have dates, fallback to creation date
+
                 return lhs.createdAt > rhs.createdAt
             }
     }
