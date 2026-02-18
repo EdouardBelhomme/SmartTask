@@ -94,7 +94,7 @@ struct TaskCard: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "calendar")
                                     .font(.system(size: 10))
-                                Text(dueDate, format: .dateTime.day().month(.abbreviated))
+                                Text(dueDate, format: .dateTime.day().month(.abbreviated).hour().minute())
                             }
                             .font(.system(size: 11, weight: .medium, design: .rounded))
                             .foregroundStyle(isOverdue(dueDate) && !task.isCompleted ? .red : .secondary)

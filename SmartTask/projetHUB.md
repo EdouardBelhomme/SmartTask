@@ -109,7 +109,7 @@ Le livrable principal est l'**Application SmartTask** elle-même, accompagnée d
 
 ## Organisation et temporalité
 
-**Estimation globale : 54 XP** (27 jours de développement)
+**Estimation globale : 68 XP** (34 jours de développement)
 
 **Phase 1 : Socle Technique & Architecture (3 jours)**
 
@@ -160,3 +160,22 @@ Le livrable principal est l'**Application SmartTask** elle-même, accompagnée d
   - Parcours d'Onboarding complet et stabilisation.
 - **Dépendances :** Intégration finale de tous les modules.
 - **Planification :** Jours 23 à 27.
+
+**Phase 6 : Stabilisation CI & Filtrage par Deadline (1 jour)**
+
+- **Parties :**
+  - Diagnostic et correction du timeout CI (refactoring `TaskService` avec Dependency Injection pour isoler `WidgetCenter` des tests).
+  - Implémentation du filtre des tâches en fonction de la deadline.
+- **Dépendances :** Phase 1 (CI) et Phase 2 (Core Features).
+- **Planification :** Jour 28.
+
+**Phase 7 : Calendrier Intégré (6 jours)**
+
+- **Parties :**
+  - Vue **Mois** : Grille calendrier avec indicateurs visuels (dots) par catégorie, navigation mois précédent/suivant.
+  - Vue **Jour** : Liste des tâches du jour sélectionné avec timeline.
+  - Vue **Semaine** : Vue 7 jours style Calendrier natif iOS.
+  - Vue **Année** : 12 mini-mois avec densité visuelle des tâches.
+  - Polish : Animations de transition entre vues, intégration dans la navigation principale.
+- **Dépendances :** Phase 2 (Core Features) et Phase 6 (Filtrage par Deadline).
+- **Planification :** Jours 29 à 34.

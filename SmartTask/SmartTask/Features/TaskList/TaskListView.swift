@@ -188,6 +188,17 @@ struct FilteredTaskList: View {
                 if lhs.isCompleted != rhs.isCompleted {
                     return !lhs.isCompleted
                 }
+                
+                // Prioritize tasks with due dates
+                if let lDate = lhs.dueDate, let rDate = rhs.dueDate {
+                    return lDate < rDate // Earliest first
+                } else if lhs.dueDate != nil {
+                    return true // lhs has date, rhs doesn't
+                } else if rhs.dueDate != nil {
+                    return false // rhs has date, lhs doesn't
+                }
+                
+                // If both (or neither) have dates, fallback to creation date
                 return lhs.createdAt > rhs.createdAt
             }
     }

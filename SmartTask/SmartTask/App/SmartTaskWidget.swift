@@ -45,7 +45,10 @@ struct Provider: TimelineProvider {
 
             let descriptor = FetchDescriptor<TaskItem>(
                 predicate: #Predicate<TaskItem> { !$0.isCompleted },
-                sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+                sortBy: [
+                    SortDescriptor(\.dueDate, order: .forward),
+                    SortDescriptor(\.createdAt, order: .reverse),
+                ]
             )
 
             let context = ModelContext(container)
@@ -58,7 +61,7 @@ struct Provider: TimelineProvider {
 
             let rootTasks = filtered.filter { $0.parentTask == nil }
 
-            return rootTasks.map { SimpleTask(id: $0.id, title: $0.title) }
+            return rootTasks.map { SimpleTask(id: $0.id, title: $0.title, dueDate: $0.dueDate) }
         } catch {
             return []
         }
@@ -68,6 +71,7 @@ struct Provider: TimelineProvider {
 struct SimpleTask: Identifiable {
     let id: UUID
     let title: String
+    let dueDate: Date?
 }
 
 struct SimpleEntry: TimelineEntry {
@@ -142,10 +146,18 @@ struct SmartTaskWidgetEntryView: View {
                             }
                             .buttonStyle(.plain)
 
-                            Text(task.title)
-                                .font(.system(.footnote, design: .rounded).weight(.semibold))
-                                .lineLimit(1)
-                                .foregroundStyle(colorScheme == .dark ? .white : Color.darkText)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(task.title)
+                                    .font(.system(.footnote, design: .rounded).weight(.semibold))
+                                    .lineLimit(1)
+                                    .foregroundStyle(colorScheme == .dark ? .white : Color.darkText)
+
+                                if let dueDate = task.dueDate {
+                                    Text(dueDate, format: .dateTime.hour().minute())
+                                        .font(.system(size: 9, weight: .medium, design: .rounded))
+                                        .foregroundStyle(themeAccent.opacity(0.8))
+                                }
+                            }
                         }
 
                         if task.id != entry.tasks.prefix(3).last?.id {
