@@ -22,75 +22,62 @@ struct ProgressHeaderView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top) {
-            let rootTasks = tasks.filter { $0.parentTask == nil }
-            let count = rootTasks.filter { !$0.isCompleted }.count
+        let rootTasks = tasks.filter { $0.parentTask == nil }
+        let count = rootTasks.filter { !$0.isCompleted }.count
+        let completed = tasks.filter { $0.isCompleted }.count
+        let total = tasks.count
+        let progress = total > 0 ? Double(completed) / Double(total) : 0.0
+
+        HStack(alignment: .center, spacing: 14) {
+            ZStack {
+                Circle()
+                    .stroke(Color.secondary.opacity(0.15), lineWidth: 5)
+
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(
+                        Color.Brand.primary,
+                        style: StrokeStyle(lineWidth: 5, lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-90))
+                    .animation(.spring(response: 0.6, dampingFraction: 0.8), value: progress)
+
+                if progress == 1.0 && total > 0 {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(Color.Brand.primary)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .frame(width: 40, height: 40)
 
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(count)")
                     .font(.system(size: 36, weight: .heavy, design: .rounded))
                     .foregroundStyle(Color.Brand.primary)
                     .contentTransition(.numericText())
+                    .lineLimit(1)
 
                 Text(
                     count == 0
                         ? LocalizedStringKey("all_done_summary")
                         : LocalizedStringKey("tasks_remaining_summary")
                 )
-                .font(.subheadline.weight(.medium))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+                .lineLimit(1)
             }
 
-            Spacer()
+            Spacer(minLength: 8)
 
-            NavigationLink(destination: CompletedTasksView()) {
-                VStack(alignment: .trailing, spacing: 4) {
-
-                    HStack(spacing: 4) {
-                        Text(LocalizedStringKey("history_button"))
-                            .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        Image(systemName: "chevron.right")
-                            .font(.system(.caption2, design: .rounded).weight(.bold))
-                    }
-                    .foregroundStyle(.secondary)
-
-                    ZStack {
-                        Circle()
-                            .stroke(Color.Brand.personal.opacity(0.1), lineWidth: 5)
-                            .background(Circle().fill(Color.clear))
-
-                        let completed = tasks.filter { $0.isCompleted }.count
-                        let total = tasks.count
-                        let progress = total > 0 ? Double(completed) / Double(total) : 0.0
-
-                        Circle()
-                            .trim(from: 0, to: progress)
-                            .stroke(
-                                Color.Brand.primary,
-                                style: StrokeStyle(lineWidth: 5, lineCap: .round)
-                            )
-                            .rotationEffect(.degrees(-90))
-                            .animation(
-                                .spring(response: 0.6, dampingFraction: 0.8), value: progress)
-
-                        if progress == 1.0 && total > 0 {
-                            Image(systemName: "star.fill")
-                                .font(.system(size: 14))
-                                .foregroundStyle(Color.Brand.primary)
-                                .transition(.scale.combined(with: .opacity))
-                        }
-                    }
-                    .frame(width: 44, height: 44)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            HistoryPillButton()
         }
-        .padding(.vertical, 16)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
         .background(Color.cardBackground)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
+        .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 4)
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
     }

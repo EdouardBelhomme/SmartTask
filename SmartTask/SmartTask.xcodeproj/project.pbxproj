@@ -98,6 +98,7 @@
 				Features/TaskList/Components/ConfettiView.swift,
 				Features/TaskList/Components/FilterChip.swift,
 				Features/TaskList/Components/ProgressHeaderView.swift,
+				Features/TaskList/Components/HistoryPillButton.swift,
 				Features/TaskList/Components/TaskCard.swift,
 				Features/TaskList/ContentView.swift,
 				Features/TaskList/TaskDetailView.swift,
