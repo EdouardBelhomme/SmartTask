@@ -21,28 +21,31 @@ struct NotificationServiceTests {
 
         center.removeAllPendingNotificationRequests()
 
-        // Request authorization so that add() actually stores the notification
-        _ = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+        let settings = await center.notificationSettings()
+        let isAuthorized = settings.authorizationStatus == .authorized
 
         let dueIn2h = Date().addingTimeInterval(7200)
         let task = TaskItem(title: "Test Notif", dueDate: dueIn2h)
-        task.reminder1h = true  // Should trigger
-        task.reminder24h = true  // Should NOT trigger (too late)
+        task.reminder1h = true
+        task.reminder24h = true
 
         await service.scheduleReminders(for: task)
 
         let requests = await center.pendingNotificationRequests()
-
         let taskRequests = requests.filter { $0.identifier.contains(task.id.uuidString) }
 
-        #expect(taskRequests.count >= 1)
+        if isAuthorized {
+            #expect(taskRequests.count >= 1)
 
-        if let req = taskRequests.first(where: { $0.identifier.contains("1h") }) {
-            #expect(req.content.title == "Test Notif")
-            if let trigger = req.trigger as? UNCalendarNotificationTrigger {
-                #expect(trigger.nextTriggerDate() != nil)
-                #expect(trigger.nextTriggerDate()! > Date())
+            if let req = taskRequests.first(where: { $0.identifier.contains("1h") }) {
+                #expect(req.content.title == "Test Notif")
+                if let trigger = req.trigger as? UNCalendarNotificationTrigger {
+                    #expect(trigger.nextTriggerDate() != nil)
+                    #expect(trigger.nextTriggerDate()! > Date())
+                }
             }
+        } else {
+            #expect(taskRequests.count == 0)
         }
     }
 

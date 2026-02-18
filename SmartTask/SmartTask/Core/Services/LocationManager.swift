@@ -39,7 +39,7 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
 
     private let monitorName: String
 
-    init(monitorName: String = "SmartTaskMonitor") {
+    init(monitorName: String = "SmartTaskMonitor", startMonitoring: Bool = true) {
         self.monitorName = monitorName
         super.init()
         self.authorizationStatus = manager.authorizationStatus
@@ -49,9 +49,11 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
 
         loadLocations()
 
-        Task {
-            self.monitor = await CLMonitor(monitorName)
-            await startMonitoringLoop()
+        if startMonitoring {
+            Task {
+                self.monitor = await CLMonitor(monitorName)
+                await startMonitoringLoop()
+            }
         }
     }
 
