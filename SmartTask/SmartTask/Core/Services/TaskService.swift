@@ -15,7 +15,17 @@ import WidgetKit
 final class TaskService {
     static let shared = TaskService()
 
-    private init() {}
+    private let widgetReloader: WidgetReloading
+
+    private init(widgetReloader: WidgetReloading = RealWidgetReloader()) {
+        self.widgetReloader = widgetReloader
+    }
+
+    static func create(with reloader: WidgetReloading) -> TaskService {
+        return TaskService(widgetReloader: reloader)
+    }
+
+    // MARK: - Core Logic
 
     /// Single entry point for toggling task completion.
     /// Handles: parent↔child sync, recurrence spawn, save.
@@ -72,11 +82,7 @@ final class TaskService {
         } catch {
             print("❌ Failed to save after toggling completion: \(error)")
         }
-        widgetReloadHandler()
-    }
-
-    var widgetReloadHandler: () -> Void = {
-        WidgetCenter.shared.reloadAllTimelines()
+        widgetReloader.reloadAllTimelines()
     }
 
     /// Marks a task as completed and spawns the next occurrence if it's a recurring task.

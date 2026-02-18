@@ -15,7 +15,6 @@ import Testing
 struct TaskServiceTests {
 
     init() {
-        TaskService.shared.widgetReloadHandler = {}
     }
 
     func createContainer() throws -> ModelContainer {
@@ -28,7 +27,7 @@ struct TaskServiceTests {
     func task_completion_simple() throws {
         let container = try createContainer()
         let context = container.mainContext
-        let service = TaskService.shared
+        let service = TaskService.create(with: MockWidgetReloader())
 
         let task = TaskItem(title: "Buy Milk")
         context.insert(task)
@@ -40,10 +39,10 @@ struct TaskServiceTests {
     }
 
     @Test
-    func task_completion_recurrence_daily() throws {
+    func task_completion_recurrence_daily() async throws {
         let container = try createContainer()
         let context = container.mainContext
-        let service = TaskService.shared
+        let service = TaskService.create(with: MockWidgetReloader())
 
         let today = Date()
         let task = TaskItem(
@@ -72,7 +71,7 @@ struct TaskServiceTests {
     func task_completion_parent_child_sync() throws {
         let container = try createContainer()
         let context = container.mainContext
-        let service = TaskService.shared
+        let service = TaskService.create(with: MockWidgetReloader())
 
         let parent = TaskItem(title: "Parent Task")
         let child1 = TaskItem(title: "Child 1")
@@ -98,7 +97,7 @@ struct TaskServiceTests {
     func task_completion_all_children_completes_parent() throws {
         let container = try createContainer()
         let context = container.mainContext
-        let service = TaskService.shared
+        let service = TaskService.create(with: MockWidgetReloader())
 
         let parent = TaskItem(title: "Project")
         let child = TaskItem(title: "Task A")
