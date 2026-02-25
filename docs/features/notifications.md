@@ -1,14 +1,14 @@
 # Notifications
 
-## Vue d'ensemble
+## Overview
 
-Le `NotificationService` gère les notifications locales de SmartTask : rappels de tâches (24h, 1h, à l'échéance) et alertes contextuelles quand l'utilisateur entre dans une zone géographique.
+The `NotificationService` manages SmartTask's local notifications: task reminders (24h, 1h, at deadline) and contextual alerts when the user enters a geographic zone.
 
-**Fichier source :** `Core/Services/NotificationService.swift` (223 lignes)
+**Source file:** `Core/Services/NotificationService.swift` (223 lines)
 
 ---
 
-## Architecture interne
+## Internal Architecture
 
 ```mermaid
 flowchart TB
@@ -23,17 +23,17 @@ flowchart TB
         Mark["markTaskAsCompleted(id:)"]
     end
 
-    subgraph Apple["🍎 Frameworks Apple"]
+    subgraph Apple["🍎 Apple Frameworks"]
         UNUNC["UNUserNotificationCenter"]
         UNTrigger["UNCalendarNotificationTrigger"]
         UNReq["UNNotificationRequest"]
     end
 
-    subgraph Sources["📡 Sources de déclenchement"]
-        AddTask["AddTaskView<br/>(à la création)"]
-        TaskCard["TaskCard<br/>(à la complétion)"]
-        LocMgr["LocationManager<br/>(entrée de zone)"]
-        UserTap["Action notification<br/>(COMPLETE_ACTION)"]
+    subgraph Sources["📡 Trigger Sources"]
+        AddTask["AddTaskView<br/>(on creation)"]
+        TaskCard["TaskCard<br/>(on completion)"]
+        LocMgr["LocationManager<br/>(zone entry)"]
+        UserTap["Notification action<br/>(COMPLETE_ACTION)"]
     end
 
     AddTask -->|"scheduleReminders"| Sched
@@ -55,32 +55,32 @@ flowchart TB
 
 ---
 
-## Cycle de vie complet des rappels
+## Full Reminder Lifecycle
 
 ```mermaid
 sequenceDiagram
-    participant U as 👤 Utilisateur
+    participant U as 👤 User
     participant ATV as AddTaskView
     participant NS as NotificationService
     participant UNC as UNUserNotificationCenter
     participant iOS as 📱 iOS System
 
-    Note over U,iOS: PROGRAMMATION
-    U->>ATV: Crée tâche (dueDate = vendredi 14h)
-    U->>ATV: Active reminder24h + reminderAtDeadline
+    Note over U,iOS: SCHEDULING
+    U->>ATV: Creates task (dueDate = Friday 2pm)
+    U->>ATV: Enables reminder24h + reminderAtDeadline
     ATV->>NS: scheduleReminders(task)
     NS->>NS: cancelReminders(task) → cleanup
-    NS->>NS: Calcul: jeudi 14h (24h avant)
-    NS->>UNC: add(request: "task_{id}_24h",<br/>trigger: jeudi 14h)
-    NS->>NS: Calcul: vendredi 14h (à l'échéance)
-    NS->>UNC: add(request: "task_{id}_now",<br/>trigger: vendredi 14h)
+    NS->>NS: Calculate: Thursday 2pm (24h before)
+    NS->>UNC: add(request: "task_{id}_24h",<br/>trigger: Thursday 2pm)
+    NS->>NS: Calculate: Friday 2pm (at deadline)
+    NS->>UNC: add(request: "task_{id}_now",<br/>trigger: Friday 2pm)
 
-    Note over U,iOS: DÉLIVRANCE
-    iOS-->>U: 🔔 Jeudi 14h — "Réunion client dans 24h"
-    iOS-->>U: 🔔 Vendredi 14h — "Réunion client — C'est maintenant !"
+    Note over U,iOS: DELIVERY
+    iOS-->>U: 🔔 Thursday 2pm — "Client meeting in 24h"
+    iOS-->>U: 🔔 Friday 2pm — "Client meeting — It's now!"
 
-    Note over U,iOS: ACTION INTERACTIVE
-    U->>iOS: Tap "Terminer" sur la notification
+    Note over U,iOS: INTERACTIVE ACTION
+    U->>iOS: Taps "Complete" on notification
     iOS->>UNC: didReceive(COMPLETE_ACTION)
     UNC->>NS: userNotificationCenter(didReceive:)
     NS->>NS: Extract TASK_ID from userInfo
@@ -92,69 +92,69 @@ sequenceDiagram
 
 ---
 
-## Types de notifications
+## Notification Types
 
-### 1. Rappels de tâche
+### 1. Task Reminders
 
-| Rappel          | Offset    | Identifiant       | Trigger                         |
+| Reminder        | Offset    | Identifier        | Trigger                         |
 | --------------- | --------- | ----------------- | ------------------------------- |
-| 24 heures avant | `-86400s` | `task_{UUID}_24h` | `UNCalendarNotificationTrigger` |
-| 1 heure avant   | `-3600s`  | `task_{UUID}_1h`  | `UNCalendarNotificationTrigger` |
-| À l'échéance    | `0s`      | `task_{UUID}_now` | `UNCalendarNotificationTrigger` |
+| 24 hours before | `-86400s` | `task_{UUID}_24h` | `UNCalendarNotificationTrigger` |
+| 1 hour before   | `-3600s`  | `task_{UUID}_1h`  | `UNCalendarNotificationTrigger` |
+| At deadline     | `0s`      | `task_{UUID}_now` | `UNCalendarNotificationTrigger` |
 
-### 2. Alerte de changement de contexte
+### 2. Context Switch Alert
 
 ```mermaid
 flowchart LR
     A["LocationManager<br/>didEnterRegion"] --> B["sendContextSwitchNotification"]
-    B --> C["🔔 Bienvenue au bureau !<br/>Vos tâches Work sont prêtes"]
+    B --> C["🔔 Welcome to the office!<br/>Your Work tasks are ready"]
     A --> D["sendContextTaskNotification"]
-    D --> E["Fetch première tâche<br/>Work non-complétée"]
-    E --> F["🔔 Tâche prioritaire :<br/>Réunion client<br/>[Terminer]"]
+    D --> E["Fetch first non-completed<br/>Work task"]
+    E --> F["🔔 Priority task:<br/>Client meeting<br/>[Complete]"]
 
     style C fill:#81B29A,color:#fff
     style F fill:#E07A5F,color:#fff
 ```
 
-- **Identifiant :** `context_switch_{contextName}`
-- **Trigger :** `nil` (immédiat)
+- **Identifier:** `context_switch_{contextName}`
+- **Trigger:** `nil` (immediate)
 
-### 3. Suggestion de tâche contextuelle
+### 3. Contextual Task Suggestion
 
-- Fetche la première tâche non-complétée de la catégorie du contexte
-- Inclut le bouton `COMPLETE_ACTION` pour completion rapide
-- **Identifiant :** `context_task_{contextName}_{taskId}`
+- Fetches the first non-completed task in the context's category
+- Includes `COMPLETE_ACTION` button for quick completion
+- **Identifier:** `context_task_{contextName}_{taskId}`
 
 ---
 
-## Système d'actions interactives
+## Interactive Actions System
 
 ```mermaid
 flowchart TD
-    A["registerActions() — au démarrage"] --> B["UNNotificationAction<br/>(COMPLETE_ACTION)"]
+    A["registerActions() — at launch"] --> B["UNNotificationAction<br/>(COMPLETE_ACTION)"]
     B --> C["UNNotificationCategory<br/>(TASK_REMINDER)"]
     C --> D["setNotificationCategories()"]
 
-    E["Notification reçue"] --> F{Action = COMPLETE_ACTION ?}
-    F -->|Oui| G["Extract TASK_ID<br/>depuis userInfo"]
+    E["Notification received"] --> F{Action = COMPLETE_ACTION?}
+    F -->|Yes| G["Extract TASK_ID<br/>from userInfo"]
     G --> H["markTaskAsCompleted(id)"]
     H --> I["context.save()"]
     I --> J["reloadAllTimelines()"]
-    F -->|Non| K["Ouvrir l'app normalement"]
+    F -->|No| K["Open app normally"]
 ```
 
 ---
 
 ## Permissions
 
-| Capability | Usage                  |
-| ---------- | ---------------------- |
-| `.alert`   | Affichage de bannières |
-| `.sound`   | Son de notification    |
-| `.badge`   | Badge sur l'icône app  |
+| Capability | Usage              |
+| ---------- | ------------------ |
+| `.alert`   | Banner display     |
+| `.sound`   | Notification sound |
+| `.badge`   | App icon badge     |
 
 ---
 
-## Présentation en foreground
+## Foreground Presentation
 
-Quand l'app est ouverte, les notifications sont affichées en bannière avec son (`.banner`, `.sound`) via le delegate `willPresent`.
+When the app is open, notifications are displayed as banners with sound (`.banner`, `.sound`) via the `willPresent` delegate.

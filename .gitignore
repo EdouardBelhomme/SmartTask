@@ -34,11 +34,6 @@ Package.resolved
 Pods/
 !Podfile
 !Podfile.lock
-# Documentation Artifacts (AI Generated)
-REPORT.md
-AGENTS.md
-TROUBLESHOOTING.md
-SmartTask/docs/PRD.md
 
 # --- Editors ---
 .vscode/
@@ -50,16 +45,6 @@ SmartTask/docs/PRD.md
 *.log
 SmartTask/test_output.log
 SmartTask/build*.log
-
-# --- AI Agents / Local Tools (User Specific) ---
-.gemini/
-.bmad-core/
-.claude/
-.agent/
-_bmad/
-_bmad-output/
-SmartTask/_bmad/
-SmartTask/_bmad-output/
 
 # --- Other Local ---
 fastlane/report.xml

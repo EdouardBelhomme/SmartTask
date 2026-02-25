@@ -1,33 +1,33 @@
-# Modèle de données
+# Data Model
 
-## Vue d'ensemble
+## Overview
 
-SmartTask utilise **SwiftData** comme couche de persistance. La base SQLite est stockée dans l'App Group (`group.com.belhomme.SmartTask`) pour être accessible par l'app et le widget.
+SmartTask uses **SwiftData** as its persistence layer. The SQLite database is stored in the App Group (`group.com.belhomme.SmartTask`) to be accessible by both the app and the widget.
 
 ---
 
-## Diagramme entité-relation
+## Entity Relationship Diagram
 
 ```mermaid
 erDiagram
     TaskItem {
-        UUID id PK "Unique, auto-généré"
-        String title "Titre de la tâche"
-        String details "Description optionnelle"
-        Date dueDate "Date d'échéance (nullable)"
-        Bool isCompleted "État de complétion"
-        Int priority "0=Normal, 1=Haute, 2=Urgente"
-        Date createdAt "Date de création"
+        UUID id PK "Unique, auto-generated"
+        String title "Task title"
+        String details "Optional description"
+        Date dueDate "Due date (nullable)"
+        Bool isCompleted "Completion state"
+        Int priority "0=Normal, 1=High, 2=Urgent"
+        Date createdAt "Creation timestamp"
         String category "Personal, Work, Shopping, Health"
-        Bool reminder24h "Rappel 24h avant"
-        Bool reminder1h "Rappel 1h avant"
-        Bool reminderAtDeadline "Rappel à l'échéance"
+        Bool reminder24h "Reminder 24h before"
+        Bool reminder1h "Reminder 1h before"
+        Bool reminderAtDeadline "Reminder at deadline"
         String recurrenceInterval "daily, weekly, monthly, yearly (nullable)"
-        Date recurrenceEnd "Fin de récurrence (nullable)"
+        Date recurrenceEnd "Recurrence end date (nullable)"
     }
 
     UserProfile {
-        String name "Nom de l'utilisateur"
+        String name "User display name"
     }
 
     TaskItem ||--o{ TaskItem : "subTasks (cascade delete)"
@@ -38,40 +38,40 @@ erDiagram
 
 ## `TaskItem`
 
-Entité principale représentant une tâche utilisateur.
+The central entity representing a user task.
 
-### Propriétés
+### Properties
 
-| Propriété            | Type      | Défaut       | Description                                    |
+| Property             | Type      | Default      | Description                                    |
 | -------------------- | --------- | ------------ | ---------------------------------------------- |
-| `id`                 | `UUID`    | Auto         | Identifiant unique (`@Attribute(.unique)`)     |
-| `title`              | `String`  | `""`         | Titre affiché dans la liste                    |
-| `details`            | `String`  | `""`         | Notes additionnelles                           |
-| `dueDate`            | `Date?`   | `nil`        | Date d'échéance                                |
-| `isCompleted`        | `Bool`    | `false`      | Tâche terminée                                 |
-| `priority`           | `Int`     | `0`          | Niveau de priorité                             |
-| `createdAt`          | `Date`    | `Date()`     | Horodatage de création                         |
-| `category`           | `String`  | `"Personal"` | Catégorie contextuelle                         |
-| `reminder24h`        | `Bool`    | `false`      | Notification 24h avant                         |
-| `reminder1h`         | `Bool`    | `false`      | Notification 1h avant                          |
-| `reminderAtDeadline` | `Bool`    | `false`      | Notification à l'échéance                      |
+| `id`                 | `UUID`    | Auto         | Unique identifier (`@Attribute(.unique)`)      |
+| `title`              | `String`  | `""`         | Title displayed in the list                    |
+| `details`            | `String`  | `""`         | Additional notes                               |
+| `dueDate`            | `Date?`   | `nil`        | Due date                                       |
+| `isCompleted`        | `Bool`    | `false`      | Task completed                                 |
+| `priority`           | `Int`     | `0`          | Priority level                                 |
+| `createdAt`          | `Date`    | `Date()`     | Creation timestamp                             |
+| `category`           | `String`  | `"Personal"` | Contextual category                            |
+| `reminder24h`        | `Bool`    | `false`      | Notification 24h before                        |
+| `reminder1h`         | `Bool`    | `false`      | Notification 1h before                         |
+| `reminderAtDeadline` | `Bool`    | `false`      | Notification at deadline                       |
 | `recurrenceInterval` | `String?` | `nil`        | `"daily"`, `"weekly"`, `"monthly"`, `"yearly"` |
-| `recurrenceEnd`      | `Date?`   | `nil`        | Date de fin de récurrence                      |
+| `recurrenceEnd`      | `Date?`   | `nil`        | Recurrence end date                            |
 
-### Relations
+### Relationships
 
-| Relation     | Type         | Règle                 | Description         |
-| ------------ | ------------ | --------------------- | ------------------- |
-| `subTasks`   | `[TaskItem]` | Cascade delete        | Sous-tâches enfants |
-| `parentTask` | `TaskItem?`  | Inverse de `subTasks` | Tâche parente       |
+| Relationship | Type         | Rule                  | Description    |
+| ------------ | ------------ | --------------------- | -------------- |
+| `subTasks`   | `[TaskItem]` | Cascade delete        | Child subtasks |
+| `parentTask` | `TaskItem?`  | Inverse of `subTasks` | Parent task    |
 
 ---
 
-## Cycle de vie complet d'une tâche
+## Full Task Lifecycle
 
 ```mermaid
 sequenceDiagram
-    participant U as 👤 Utilisateur
+    participant U as 👤 User
     participant ATV as AddTaskView
     participant NLP as NLPParser
     participant SD as SwiftData
@@ -79,55 +79,55 @@ sequenceDiagram
     participant NS as NotificationService
     participant WK as WidgetKit
 
-    Note over U,WK: 1. CRÉATION
-    U->>ATV: Saisit texte naturel
+    Note over U,WK: 1. CREATION
+    U->>ATV: Types natural language text
     ATV->>NLP: parse(text)
     NLP-->>ATV: ParsedTask (title, date, category, recurrence)
-    U->>ATV: Valide la création
+    U->>ATV: Confirms creation
     ATV->>SD: context.insert(TaskItem)
     ATV->>NS: scheduleReminders(task)
     ATV->>WK: reloadAllTimelines()
 
-    Note over U,WK: 2. RAPPELS
-    NS-->>U: 🔔 Notification 24h avant
-    NS-->>U: 🔔 Notification 1h avant
-    NS-->>U: 🔔 Notification à l'échéance
+    Note over U,WK: 2. REMINDERS
+    NS-->>U: 🔔 Notification 24h before
+    NS-->>U: 🔔 Notification 1h before
+    NS-->>U: 🔔 Notification at deadline
 
-    Note over U,WK: 3. COMPLÉTION
-    U->>TS: Tap checkbox
+    Note over U,WK: 3. COMPLETION
+    U->>TS: Taps checkbox
     TS->>SD: task.isCompleted = true
-    TS->>SD: Propage aux sous-tâches
+    TS->>SD: Propagates to subtasks
     TS->>NS: cancelReminders(task)
 
-    alt Tâche récurrente
+    alt Recurring task
         TS->>TS: calculateNextDate()
-        TS->>SD: insert(nouvelle occurrence)
+        TS->>SD: insert(next occurrence)
     end
 
     TS->>WK: reloadAllTimelines()
 
-    Note over U,WK: 4. SUPPRESSION
+    Note over U,WK: 4. DELETION
     U->>SD: context.delete(task)
-    SD->>SD: Cascade → supprime sous-tâches
+    SD->>SD: Cascade → deletes subtasks
 ```
 
 ---
 
-## Comportement parent-enfant détaillé
+## Parent-Child Behavior
 
 ```mermaid
 flowchart TD
-    A["Compléter une sous-tâche"] --> B{Toutes les sous-tâches complétées ?}
-    B -->|Oui| C["Parent auto-complété"]
-    C --> D{Parent a une récurrence ?}
-    D -->|Oui| E["Créer prochaine occurrence"]
-    D -->|Non| F["Fin"]
-    B -->|Non| F
+    A["Complete a subtask"] --> B{All subtasks completed?}
+    B -->|Yes| C["Parent auto-completed"]
+    C --> D{Parent has recurrence?}
+    D -->|Yes| E["Spawn next occurrence"]
+    D -->|No| F["Done"]
+    B -->|No| F
 
-    G["Décompléter une sous-tâche"] --> H["Parent démarqué automatiquement"]
+    G["Uncomplete a subtask"] --> H["Parent automatically uncompleted"]
 
-    I["Compléter un parent"] --> J["Toutes sous-tâches complétées"]
-    K["Décompléter un parent"] --> L["Toutes sous-tâches décomplétées"]
+    I["Complete a parent"] --> J["All subtasks completed"]
+    K["Uncomplete a parent"] --> L["All subtasks uncompleted"]
 
     style C fill:#81B29A,color:#fff
     style E fill:#E07A5F,color:#fff
@@ -138,71 +138,71 @@ flowchart TD
 
 ## `UserProfile`
 
-Entité simple pour les données utilisateur.
+Simple entity for user data.
 
-| Propriété | Type     | Défaut | Description                |
-| --------- | -------- | ------ | -------------------------- |
-| `name`    | `String` | `""`   | Nom affiché dans le header |
+| Property | Type     | Default | Description                  |
+| -------- | -------- | ------- | ---------------------------- |
+| `name`   | `String` | `""`    | Name displayed in the header |
 
 ---
 
-## `TaskService` — Logique métier
+## `TaskService` — Business Logic
 
 ```mermaid
 flowchart TD
     subgraph toggleCompletion["toggleCompletion(task, context)"]
-        A["Bascule isCompleted"] --> B{Complété ?}
-        B -->|Oui| C["Désactive rappels"]
-        C --> D["Complète sous-tâches"]
-        D --> E{Parent existe ?}
-        E -->|Oui| F{Toutes sous-tâches OK ?}
-        F -->|Oui| G["Complète parent"]
-        G --> H{Parent récurrent ?}
-        H -->|Oui| I["spawn next"]
-        E -->|Non| J{Tâche récurrente ?}
-        J -->|Oui| I
-        B -->|Non| K["Décomplète sous-tâches"]
-        K --> L{Parent complété ?}
-        L -->|Oui| M["Décomplète parent"]
+        A["Toggle isCompleted"] --> B{Completed?}
+        B -->|Yes| C["Disable reminders"]
+        C --> D["Complete subtasks"]
+        D --> E{Parent exists?}
+        E -->|Yes| F{All subtasks done?}
+        F -->|Yes| G["Complete parent"]
+        G --> H{Parent recurring?}
+        H -->|Yes| I["spawn next"]
+        E -->|No| J{Task recurring?}
+        J -->|Yes| I
+        B -->|No| K["Uncomplete subtasks"]
+        K --> L{Parent completed?}
+        L -->|Yes| M["Uncomplete parent"]
     end
 
     I --> N["context.save()"]
-    F -->|Non| N
-    J -->|Non| N
-    H -->|Non| N
-    L -->|Non| N
+    F -->|No| N
+    J -->|No| N
+    H -->|No| N
+    L -->|No| N
     M --> N
     N --> O["reloadAllTimelines()"]
 ```
 
-### Récurrence — `spawnNextRecurringTask`
+### Recurrence — `spawnNextRecurringTask`
 
-Quand une tâche récurrente est complétée, `TaskService` crée automatiquement une nouvelle tâche identique à la date suivante :
+When a recurring task is completed, `TaskService` automatically creates a new identical task at the next due date:
 
-| Intervalle | Calcul              |
-| ---------- | ------------------- |
-| `daily`    | `dueDate + 1 jour`  |
-| `weekly`   | `dueDate + 7 jours` |
-| `monthly`  | `dueDate + 1 mois`  |
-| `yearly`   | `dueDate + 1 an`    |
+| Interval  | Calculation         |
+| --------- | ------------------- |
+| `daily`   | `dueDate + 1 day`   |
+| `weekly`  | `dueDate + 7 days`  |
+| `monthly` | `dueDate + 1 month` |
+| `yearly`  | `dueDate + 1 year`  |
 
-La récurrence s'arrête automatiquement si `recurrenceEnd` est dépassée.
+Recurrence automatically stops if `recurrenceEnd` is exceeded.
 
 ---
 
-## Initialisation du ModelContainer
+## ModelContainer Initialization
 
 ```mermaid
 flowchart TD
     A["SmartTaskApp.init"] --> B["Schema([TaskItem, UserProfile])"]
     B --> C["containerURL(App Group)"]
-    C --> D{Dossier existe ?}
-    D -->|Non| E["createDirectory()"]
-    D -->|Oui| F["storeURL = group/SmartTask.sqlite"]
+    C --> D{Directory exists?}
+    D -->|No| E["createDirectory()"]
+    D -->|Yes| F["storeURL = group/SmartTask.sqlite"]
     E --> F
     F --> G["ModelConfiguration(url: storeURL)"]
     G --> H["ModelContainer(for: schema)"]
-    H --> I["Injecté via .modelContainer()"]
+    H --> I["Injected via .modelContainer()"]
 
     style A fill:#E07A5F,color:#fff
     style H fill:#3D405B,color:#fff

@@ -1,14 +1,14 @@
-# Geofencing — Radar Contextuel
+# Geofencing — Contextual Radar
 
-## Vue d'ensemble
+## Overview
 
-Le **Radar Contextuel** utilise `CoreLocation` pour détecter automatiquement quand l'utilisateur entre ou sort d'une zone géographique. La liste de tâches est alors filtrée selon le contexte spatial (Work, Home, etc.).
+The **Contextual Radar** uses `CoreLocation` to automatically detect when the user enters or exits a geographic zone. The task list is then filtered based on the spatial context (Work, Home, etc.).
 
-**Fichier source :** `Core/Services/LocationManager.swift` (231 lignes)
+**Source file:** `Core/Services/LocationManager.swift` (231 lines)
 
 ---
 
-## Architecture interne
+## Internal Architecture
 
 ```mermaid
 flowchart TB
@@ -29,11 +29,11 @@ flowchart TB
         CLRegion["CLCircularRegion<br/>(legacy delegate)"]
     end
 
-    subgraph Storage["💾 Stockage"]
+    subgraph Storage["💾 Storage"]
         UD["UserDefaults<br/>saved_locations (JSON)"]
     end
 
-    subgraph Outputs["📡 Effets"]
+    subgraph Outputs["📡 Effects"]
         AppState["AppState.currentContext"]
         NotifSwitch["NotificationService<br/>sendContextSwitchNotification"]
         NotifTask["NotificationService<br/>sendContextTaskNotification"]
@@ -57,25 +57,25 @@ flowchart TB
 
 ---
 
-## Double monitoring — Pourquoi deux systèmes ?
+## Dual Monitoring — Why Two Systems?
 
 ```mermaid
 flowchart LR
     subgraph Modern["CLMonitor (iOS 17+)"]
         direction TB
         M1["CLMonitor.CircularGeographicCondition"]
-        M2["Async : for try await event in monitor.events"]
-        M3["✅ API moderne, fiable"]
+        M2["Async: for try await event in monitor.events"]
+        M3["✅ Modern API, reliable"]
     end
 
     subgraph Legacy["CLCircularRegion (Legacy)"]
         direction TB
         L1["CLCircularRegion + startMonitoring(for:)"]
-        L2["Delegate : didEnterRegion / didExitRegion"]
+        L2["Delegate: didEnterRegion / didExitRegion"]
         L3["✅ Background tasks + UIApplication"]
     end
 
-    subgraph Result["Résultat"]
+    subgraph Result["Result"]
         R1["handleRegionEvent(region, state)"]
     end
 
@@ -87,33 +87,33 @@ flowchart LR
     style Result fill:#81B29A,color:#fff
 ```
 
-Les deux systèmes coexistent pour maximiser la fiabilité. Le delegate legacy permet l'exécution de background tasks via `UIApplication.beginBackgroundTask`.
+Both systems coexist to maximize reliability. The legacy delegate enables background task execution via `UIApplication.beginBackgroundTask`.
 
 ---
 
-## Flux complet — Sauvegarde d'un lieu
+## Full Flow — Saving a Location
 
 ```mermaid
 sequenceDiagram
-    participant U as 👤 Utilisateur
+    participant U as 👤 User
     participant SV as LocationSettingsView
     participant LM as LocationManager
     participant UD as UserDefaults
     participant CLM as CLMonitor
     participant CLR as CLLocationManager
 
-    U->>SV: Tap "Sauvegarder" (Work, 48.8, 2.3, 200m)
+    U->>SV: Taps "Save" (Work, 48.8, 2.3, 200m)
     SV->>LM: saveLocation(name: "Work", lat, lng, radius)
 
     rect rgb(240, 248, 255)
-        Note over LM,UD: Persistance
+        Note over LM,UD: Persistence
         LM->>LM: savedLocations.removeAll(name: "Work")
         LM->>LM: savedLocations.append(newLocation)
         LM->>UD: JSONEncoder → saved_locations
     end
 
     rect rgb(255, 245, 238)
-        Note over LM,CLR: Mise à jour des Geofences
+        Note over LM,CLR: Geofence Update
         LM->>CLM: remove(all existing identifiers)
         LM->>CLR: stopMonitoring(all existing regions)
         LM->>CLM: add(CircularGeographicCondition, "Work")
@@ -121,20 +121,20 @@ sequenceDiagram
     end
 
     rect rgb(240, 255, 240)
-        Note over LM,LM: Vérification immédiate
+        Note over LM,LM: Immediate Check
         LM->>LM: checkCurrentLocation()
-        LM->>CLR: manager.location → position actuelle
-        LM->>LM: distance(user, Work) <= 200m ?
-        alt Utilisateur déjà dans la zone
+        LM->>CLR: manager.location → current position
+        LM->>LM: distance(user, Work) <= 200m?
+        alt User already inside zone
             LM->>LM: handleRegionEvent(state: .satisfied)
-            LM->>LM: Changement de contexte immédiat
+            LM->>LM: Immediate context switch
         end
     end
 ```
 
 ---
 
-## Flux complet — Changement de contexte
+## Full Flow — Context Switch
 
 ```mermaid
 sequenceDiagram
@@ -147,65 +147,65 @@ sequenceDiagram
     participant SD as SwiftData
     participant TLV as TaskListView
 
-    iOS->>CLR: Utilisateur entre dans zone "Work"
+    iOS->>CLR: User enters zone "Work"
     CLR->>LM: didEnterRegion(CLRegion "Work")
     LM->>LM: handleRegionEvent(state: .satisfied)
 
     rect rgb(240, 248, 255)
-        Note over LM,BG: Protection background
+        Note over LM,BG: Background protection
         LM->>BG: UIApplication.beginBackgroundTask
     end
 
     rect rgb(255, 245, 238)
-        Note over LM,NS: Mise à jour du contexte
+        Note over LM,NS: Context update
         LM->>AS: currentContext = "Work"
         AS->>AS: UserDefaults(App Group) → "Work"
         LM->>NS: sendContextSwitchNotification("Work")
-        NS-->>iOS: 🔔 "Bienvenue au bureau !"
+        NS-->>iOS: 🔔 "Welcome to the office!"
     end
 
     rect rgb(240, 255, 240)
-        Note over NS,SD: Suggestion de tâche
+        Note over NS,SD: Task suggestion
         LM->>NS: sendContextTaskNotification("Work")
         NS->>SD: fetch(TaskItem, category: Work, !isCompleted)
-        SD-->>NS: Première tâche Work trouvée
-        NS-->>iOS: 🔔 "Réunion client — à faire !"
+        SD-->>NS: First Work task found
+        NS-->>iOS: 🔔 "Client meeting — to do!"
     end
 
     LM->>BG: endBackgroundTask
-    AS-->>TLV: @Observable déclenche re-render
-    TLV-->>TLV: Liste filtrée → tâches Work uniquement
+    AS-->>TLV: @Observable triggers re-render
+    TLV-->>TLV: Filtered list → Work tasks only
 ```
 
 ---
 
-## Lieux sauvegardés
+## Saved Locations
 
-### Structure `SavedLocation`
+### `SavedLocation` Structure
 
-| Propriété   | Type     | Description                            |
-| ----------- | -------- | -------------------------------------- |
-| `id`        | `UUID`   | Identifiant unique                     |
-| `name`      | `String` | Nom du lieu (`"Work"`, `"Home"`, etc.) |
-| `latitude`  | `Double` | Coordonnée GPS                         |
-| `longitude` | `Double` | Coordonnée GPS                         |
-| `radius`    | `Double` | Rayon de la zone (en mètres)           |
+| Property    | Type     | Description                              |
+| ----------- | -------- | ---------------------------------------- |
+| `id`        | `UUID`   | Unique identifier                        |
+| `name`      | `String` | Location name (`"Work"`, `"Home"`, etc.) |
+| `latitude`  | `Double` | GPS coordinate                           |
+| `longitude` | `Double` | GPS coordinate                           |
+| `radius`    | `Double` | Zone radius (in meters)                  |
 
-**Stockage :** `UserDefaults` standard, encodé en JSON sous la clé `"saved_locations"`.
+**Storage:** Standard `UserDefaults`, JSON-encoded under key `"saved_locations"`.
 
 ---
 
 ## Permissions
 
-| Niveau                 | Fonctionnalité                        |
-| ---------------------- | ------------------------------------- |
-| `.authorizedWhenInUse` | Geofencing en foreground uniquement   |
-| `.authorizedAlways`    | Geofencing en background (recommandé) |
-| `.notDetermined`       | Aucun monitoring actif                |
+| Level                  | Capability                          |
+| ---------------------- | ----------------------------------- |
+| `.authorizedWhenInUse` | Foreground geofencing only          |
+| `.authorizedAlways`    | Background geofencing (recommended) |
+| `.notDetermined`       | No active monitoring                |
 
-### Configuration du manager
+### Manager Configuration
 
-| Propriété                            | Valeur  | Raison                          |
-| ------------------------------------ | ------- | ------------------------------- |
-| `allowsBackgroundLocationUpdates`    | `true`  | Monitoring en background        |
-| `pausesLocationUpdatesAutomatically` | `false` | Evite les interruptions système |
+| Property                             | Value   | Reason                        |
+| ------------------------------------ | ------- | ----------------------------- |
+| `allowsBackgroundLocationUpdates`    | `true`  | Background monitoring         |
+| `pausesLocationUpdatesAutomatically` | `false` | Prevents system interruptions |

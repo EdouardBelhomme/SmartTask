@@ -1,28 +1,28 @@
 # Widgets & App Intents
 
-## Vue d'ensemble
+## Overview
 
-SmartTask propose un **widget Home Screen** via WidgetKit qui affiche les 3 prochaines tâches non-complétées avec une action interactive de complétion.
+SmartTask provides a **Home Screen widget** via WidgetKit that displays the next 3 non-completed tasks with an interactive completion action.
 
-**Fichier source :** `App/SmartTaskWidget.swift` (193 lignes)
+**Source file:** `App/SmartTaskWidget.swift` (193 lines)
 
 ---
 
-## Architecture du Widget
+## Widget Architecture
 
 ```mermaid
 flowchart TD
     A["SmartTaskWidget"] --> B["Provider (TimelineProvider)"]
     B --> C["fetchTasks()"]
     C --> D["ModelContainer via App Group"]
-    D --> E["Fetch TaskItem non-complétées"]
-    E --> F["Filtre par contexte actif"]
-    F --> G["Convertit en SimpleTask"]
+    D --> E["Fetch non-completed TaskItems"]
+    E --> F["Filter by active context"]
+    F --> G["Convert to SimpleTask"]
     G --> H["SimpleEntry (Timeline)"]
     H --> I["SmartTaskWidgetEntryView"]
 
-    I --> J["Bouton CompleteTaskIntent"]
-    J --> K["Complète la tâche"]
+    I --> J["CompleteTaskIntent button"]
+    J --> K["Completes the task"]
     K --> L["reloadAllTimelines()"]
 
     style A fill:#E07A5F,color:#fff
@@ -33,31 +33,31 @@ flowchart TD
 
 ## Timeline Provider
 
-| Méthode            | Rôle                                      |
-| ------------------ | ----------------------------------------- |
-| `placeholder(in:)` | Entrée vide pour le preview               |
-| `getSnapshot(in:)` | Entrée vide pour la galerie de widgets    |
-| `getTimeline(in:)` | Fetch les tâches réelles, policy `.atEnd` |
+| Method             | Purpose                             |
+| ------------------ | ----------------------------------- |
+| `placeholder(in:)` | Empty entry for preview             |
+| `getSnapshot(in:)` | Empty entry for widget gallery      |
+| `getTimeline(in:)` | Fetches real tasks, policy `.atEnd` |
 
 ### `fetchTasks()`
 
-1. Ouvre le `ModelContainer` via l'App Group (`group.com.belhomme.SmartTask`)
-2. Fetch toutes les `TaskItem` non-complétées, triées par `dueDate` puis `createdAt`
-3. Filtre par le contexte actif lu depuis `UserDefaults`
-4. Exclut les sous-tâches (`parentTask == nil`)
-5. Convertit en `SimpleTask` (struct légère avec `id`, `title`, `dueDate`)
+1. Opens `ModelContainer` via App Group (`group.com.belhomme.SmartTask`)
+2. Fetches all non-completed `TaskItem`s, sorted by `dueDate` then `createdAt`
+3. Filters by active context read from `UserDefaults`
+4. Excludes subtasks (`parentTask == nil`)
+5. Converts to `SimpleTask` (lightweight struct with `id`, `title`, `dueDate`)
 
 ---
 
-## Vue du Widget
+## Widget View
 
-| Élément        | Description                                                    |
-| -------------- | -------------------------------------------------------------- |
-| **Header**     | Logo sparkle + "SmartTask" coloré selon le thème actif         |
-| **Liste**      | Max 3 tâches avec titre, heure, et bouton de complétion        |
-| **État vide**  | Message localisé "widget_empty_state"                          |
-| **Background** | Gradient adaptif (thème + dark mode) via `containerBackground` |
-| **Familles**   | `.systemSmall`, `.systemMedium`                                |
+| Element         | Description                                                     |
+| --------------- | --------------------------------------------------------------- |
+| **Header**      | Sparkle icon + "SmartTask" colored by active theme              |
+| **List**        | Max 3 tasks with title, time, and completion button             |
+| **Empty state** | Localized "widget_empty_state" message                          |
+| **Background**  | Adaptive gradient (theme + dark mode) via `containerBackground` |
+| **Families**    | `.systemSmall`, `.systemMedium`                                 |
 
 ---
 
@@ -65,47 +65,47 @@ flowchart TD
 
 ### `CompleteTaskIntent`
 
-Action interactive depuis le widget qui complète une tâche.
+Interactive action from the widget that completes a task.
 
-| Propriété | Type            | Description                         |
-| --------- | --------------- | ----------------------------------- |
-| `taskId`  | `String` (UUID) | Identifiant de la tâche à compléter |
+| Property | Type            | Description                        |
+| -------- | --------------- | ---------------------------------- |
+| `taskId` | `String` (UUID) | Identifier of the task to complete |
 
-**Flow :**
+**Flow:**
 
-1. Ouvre le `ModelContainer` via App Group
-2. Cherche la tâche par UUID
-3. Marque comme complétée + complète toutes les sous-tâches
-4. Sauvegarde le contexte et recharge les timelines
+1. Opens `ModelContainer` via App Group
+2. Finds the task by UUID
+3. Marks as completed + completes all subtasks
+4. Saves context and reloads timelines
 
 ### `AddTaskIntent`
 
-Raccourci Siri pour créer une tâche.
+Siri shortcut to create a task.
 
-| Propriété  | Type      | Description                                  |
-| ---------- | --------- | -------------------------------------------- |
-| `title`    | `String?` | Titre de la tâche (défaut: "Nouvelle tâche") |
-| `category` | `String?` | Catégorie (défaut: "Personal")               |
+| Property   | Type      | Description                      |
+| ---------- | --------- | -------------------------------- |
+| `title`    | `String?` | Task title (default: "New task") |
+| `category` | `String?` | Category (default: "Personal")   |
 
-**Comportement :** Ouvre l'app (`openAppWhenRun = true`), insère la tâche dans le `ModelContext`.
+**Behavior:** Opens the app (`openAppWhenRun = true`), inserts the task into the `ModelContext`.
 
 ### `SmartTaskShortcuts`
 
-Catalogue de raccourcis exposé au système pour Siri et Spotlight.
+Shortcuts catalog exposed to the system for Siri and Spotlight.
 
 ---
 
-## Partage de données App ↔ Widget
+## App ↔ Widget Data Sharing
 
 ```mermaid
 flowchart LR
-    A["App principale"] -->|Écriture| B["App Group SQLite"]
-    C["Widget"] -->|Lecture| B
-    A -->|Écriture| D["UserDefaults App Group"]
-    C -->|Lecture| D
+    A["Main App"] -->|"Write"| B["App Group SQLite"]
+    C["Widget"] -->|"Read"| B
+    A -->|"Write"| D["UserDefaults App Group"]
+    C -->|"Read"| D
 
-    D -->|Contexte actif| E["currentContext"]
-    D -->|Thème| F["selectedTheme"]
+    D -->|"Active context"| E["currentContext"]
+    D -->|"Theme"| F["selectedTheme"]
 
     style B fill:#3D405B,color:#fff
     style D fill:#81B29A,color:#fff

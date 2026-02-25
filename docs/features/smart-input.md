@@ -1,103 +1,103 @@
-# Smart Input — Moteur NLP
+# Smart Input — NLP Engine
 
-## Vue d'ensemble
+## Overview
 
-Le **Smart Input** est le moteur d'analyse du langage naturel (NLP) de SmartTask. Il permet de créer des tâches à partir de phrases en langage courant, en détectant automatiquement la **date**, la **catégorie**, la **récurrence** et les **sous-tâches**.
+The **Smart Input** is SmartTask's natural language processing (NLP) engine. It enables task creation from natural language phrases, automatically detecting **date**, **category**, **recurrence**, and **subtasks**.
 
-**Fichier source :** `Core/Services/NLPParser.swift` (478 lignes)
+**Source file:** `Core/Services/NLPParser.swift` (478 lines)
 
 ---
 
-## Pipeline de traitement complet
+## Full Processing Pipeline
 
 ```mermaid
 sequenceDiagram
-    participant U as 👤 Utilisateur
+    participant U as 👤 User
     participant TV as AddTaskView
     participant P as NLPParser
     participant DD as NSDataDetector<br/>(Apple)
     participant NLT as NLTagger<br/>(Apple)
     participant NLE as NLEmbedding<br/>(Apple)
 
-    U->>TV: Saisit "Réunion client lundi 9h"
+    U->>TV: Types "Client meeting Monday 9am"
     TV->>P: parse(text)
 
     rect rgb(240, 248, 255)
-        Note over P,DD: Couche 1 — Extraction temporelle
+        Note over P,DD: Layer 1 — Temporal Extraction
         P->>DD: NSDataDetector(types: .date)
-        DD->>DD: Match "lundi 9h"
-        DD-->>P: Date(lundi, 09:00)
-        P->>P: Retire "lundi 9h" du titre
+        DD->>DD: Match "Monday 9am"
+        DD-->>P: Date(Monday, 09:00)
+        P->>P: Removes "Monday 9am" from title
     end
 
     rect rgb(255, 245, 238)
-        Note over P,NLT: Couche 2a — Keyword matching
-        P->>P: categoryAnchors["Work"]["fr"]
-        P->>P: Regex \\bclient\\b → match !
-        P-->>P: Catégorie = "Work" ✅
+        Note over P,NLT: Layer 2a — Keyword Matching
+        P->>P: categoryAnchors["Work"]["en"]
+        P->>P: Regex \\bclient\\b → match!
+        P-->>P: Category = "Work" ✅
     end
 
     rect rgb(245, 245, 255)
-        Note over P,NLE: Couche 2b — Embeddings (si pas de keyword)
+        Note over P,NLE: Layer 2b — Embeddings (if no keyword match)
         P->>NLT: enumerateTags(.lexicalClass)
-        NLT-->>P: Noms: ["réunion"], Verbes: []
-        P->>NLE: NLEmbedding.wordEmbedding(for: .french)
-        P->>NLE: distance("réunion", "travail")
-        NLE-->>P: 0.45 (< 0.7 → confirme Work)
+        NLT-->>P: Nouns: ["meeting"], Verbs: []
+        P->>NLE: NLEmbedding.wordEmbedding(for: .english)
+        P->>NLE: distance("meeting", "work")
+        NLE-->>P: 0.45 (< 0.7 → confirms Work)
     end
 
     rect rgb(240, 255, 240)
-        Note over P,NLT: Couche 3 — Récurrence
-        P->>P: Patterns FR: "tous les jours", "chaque mardi"...
-        P->>P: Patterns EN: "every day", "weekly"...
-        P-->>P: Aucune récurrence détectée
+        Note over P,NLT: Layer 3 — Recurrence
+        P->>P: EN patterns: "every day", "weekly"...
+        P->>P: FR patterns: "tous les jours", "chaque mardi"...
+        P-->>P: No recurrence detected
     end
 
     rect rgb(255, 250, 240)
-        Note over P,NLT: Couche 4 — Split Titre / Détails
+        Note over P,NLT: Layer 4 — Title / Details Split
         P->>NLT: enumerateTags(unit: .word)
-        NLT-->>P: Mot 1-5 → titre, preposition forte → split
-        P->>P: normalizeText() → "Réunion client"
+        NLT-->>P: Words 1-5 → title, strong preposition → split
+        P->>P: normalizeText() → "Client meeting"
     end
 
-    P-->>TV: ParsedTask(title: "Réunion client",<br/>date: lundi 9h, category: "Work")
-    TV-->>U: Pickers mis à jour automatiquement
+    P-->>TV: ParsedTask(title: "Client meeting",<br/>date: Monday 9am, category: "Work")
+    TV-->>U: Pickers auto-updated
 ```
 
 ---
 
-## Architecture interne du NLPParser
+## Internal Architecture
 
 ```mermaid
 flowchart TB
-    subgraph Input["📝 Entrée"]
-        Text["Texte brut de l'utilisateur"]
+    subgraph Input["📝 Input"]
+        Text["Raw user text"]
     end
 
-    subgraph Layer1["Couche 1 : Extraction de date"]
+    subgraph Layer1["Layer 1: Date Extraction"]
         DD["NSDataDetector (.date)"]
-        DateResult["Date extraite"]
-        CleanTitle["Titre nettoyé (sans date)"]
+        DateResult["Extracted date"]
+        CleanTitle["Cleaned title (without date)"]
     end
 
-    subgraph Layer2["Couche 2 : Détection de catégorie"]
-        KW["Keyword Matching<br/>(Dictionnaire multilangue)"]
+    subgraph Layer2["Layer 2: Category Detection"]
+        KW["Keyword Matching<br/>(Multilingual dictionary)"]
         WE["Word Embeddings<br/>(NLEmbedding + NLTagger)"]
-        CatResult["Catégorie détectée"]
+        CatResult["Detected category"]
     end
 
-    subgraph Layer3["Couche 3 : Détection de récurrence"]
+    subgraph Layer3["Layer 3: Recurrence Detection"]
         RP["RegEx Patterns<br/>(FR + EN + ES + DE)"]
-        Strip["Nettoyage marqueurs<br/>(stripRecurrenceMarkers)"]
-        RecResult["Intervalle détecté"]
+        Strip["Marker cleanup<br/>(stripRecurrenceMarkers)"]
+        RecResult["Detected interval"]
     end
 
-    subgraph Layer4["Couche 4 : Structuration"]
+    subgraph Layer4["Layer 4: Structuring"]
         Split["splitTitleAndDetails<br/>(NLTagger .lexicalClass)"]
         Norm["normalizeText<br/>(trim, capitalize, deduplicate)"]
     end
 
-    subgraph Output["📦 Sortie"]
+    subgraph Output["📦 Output"]
         PT["ParsedTask<br/>title + details + date<br/>+ category + recurrence"]
     end
 
@@ -105,8 +105,8 @@ flowchart TB
     DD --> DateResult
     DD --> CleanTitle
     CleanTitle --> KW
-    KW -->|"Match ?"| CatResult
-    KW -->|"Pas de match"| WE
+    KW -->|"Match?"| CatResult
+    KW -->|"No match"| WE
     WE -->|"distance < 0.7"| CatResult
     Text --> RP
     RP --> RecResult
@@ -126,51 +126,51 @@ flowchart TB
 
 ---
 
-## Détail des couches
+## Layer Details
 
-### Couche 1 — Extraction temporelle (`NSDataDetector`)
+### Layer 1 — Temporal Extraction (`NSDataDetector`)
 
-Utilise `NSDataDetector` avec le type `.date` pour extraire automatiquement les expressions temporelles :
+Uses `NSDataDetector` with `.date` type to automatically extract time expressions:
 
-| Langue   | Exemples reconnus                              |
+| Language | Recognized Examples                            |
 | -------- | ---------------------------------------------- |
-| Français | "vendredi à 14h", "demain matin", "le 15 mars" |
-| Anglais  | "next Monday at 9am", "tomorrow", "March 15th" |
+| French   | "vendredi à 14h", "demain matin", "le 15 mars" |
+| English  | "next Monday at 9am", "tomorrow", "March 15th" |
 
-La date extraite est automatiquement retirée du titre de la tâche pour garder un titre propre.
+The extracted date is automatically removed from the task title to keep it clean.
 
 ---
 
-### Couche 2 — Détection de catégorie (2 étapes)
+### Layer 2 — Category Detection (2 steps)
 
-#### Étape 1 : Keyword Matching (prioritaire)
+#### Step 1: Keyword Matching (priority)
 
-Dictionnaire multilangue (`categoryAnchors`) avec recherche par `\b` (word boundary) :
+Multilingual dictionary (`categoryAnchors`) with `\b` (word boundary) search:
 
-| Catégorie    | FR                                                           | EN                                                       |
+| Category     | FR                                                           | EN                                                       |
 | ------------ | ------------------------------------------------------------ | -------------------------------------------------------- |
 | **Work**     | travail, bureau, réunion, projet, client, mail, présentation | work, meeting, office, project, deadline, report, client |
 | **Personal** | maison, ami, famille, ménage, cuisine, poubelle, linge       | home, friend, family, clean, cook, laundry               |
 | **Shopping** | acheter, courses, supermarché, pain, lait, liste             | buy, grocery, store, bread, milk, list                   |
 | **Health**   | médecin, santé, sport, pharmacie, dentiste, gym              | doctor, health, gym, workout, dentist, pharmacy          |
 
-**Langues supportées :** FR, EN, ES, DE
+**Supported languages:** FR, EN, ES, DE
 
-#### Étape 2 : Word Embeddings (fallback sémantique)
+#### Step 2: Word Embeddings (semantic fallback)
 
-Si aucun keyword ne matche :
+If no keyword matches:
 
 ```mermaid
 flowchart LR
-    A["Texte"] --> B["NLTagger<br/>(.lexicalClass)"]
-    B --> C["Extraire noms + verbes"]
+    A["Text"] --> B["NLTagger<br/>(.lexicalClass)"]
+    B --> C["Extract nouns + verbs"]
     C --> D["NLEmbedding<br/>.wordEmbedding(for: lang)"]
-    D --> E["Calcul distance<br/>mot ↔ chaque ancre"]
-    E --> F{distance < 0.7 ?}
-    F -->|Oui| G["✅ Catégorie confirmée"]
-    F -->|Non| H{distance < 0.8 ?}
-    H -->|Oui| I["⚠️ Catégorie candidate"]
-    H -->|Non| J["❌ Pas de catégorie"]
+    D --> E["Calculate distance<br/>word ↔ each anchor"]
+    E --> F{distance < 0.7?}
+    F -->|Yes| G["✅ Category confirmed"]
+    F -->|No| H{distance < 0.8?}
+    H -->|Yes| I["⚠️ Category candidate"]
+    H -->|No| J["❌ No category"]
 
     style G fill:#81B29A,color:#fff
     style I fill:#F2CC8F,color:#000
@@ -179,100 +179,100 @@ flowchart LR
 
 ---
 
-### Couche 3 — Détection de récurrence
+### Layer 3 — Recurrence Detection
 
-Patterns RegEx multilangues :
+Multilingual RegEx patterns:
 
-| Intervalle | FR                                           | EN                                      |
-| ---------- | -------------------------------------------- | --------------------------------------- |
-| `daily`    | "tous les jours", "chaque jour", "quotidien" | "every day", "daily", "each day"        |
-| `weekly`   | "chaque semaine", "tous les mardis"          | "every week", "weekly", "every Tuesday" |
-| `monthly`  | "tous les mois", "chaque mois", "mensuel"    | "every month", "monthly"                |
-| `yearly`   | "tous les ans", "chaque année", "annuel"     | "every year", "yearly", "annually"      |
+| Interval  | FR                                           | EN                                      |
+| --------- | -------------------------------------------- | --------------------------------------- |
+| `daily`   | "tous les jours", "chaque jour", "quotidien" | "every day", "daily", "each day"        |
+| `weekly`  | "chaque semaine", "tous les mardis"          | "every week", "weekly", "every Tuesday" |
+| `monthly` | "tous les mois", "chaque mois", "mensuel"    | "every month", "monthly"                |
+| `yearly`  | "tous les ans", "chaque année", "annuel"     | "every year", "yearly", "annually"      |
 
-Les marqueurs de récurrence sont **automatiquement retirés** du titre après détection.
-
----
-
-### Couche 4 — Séparation titre / détails
-
-Le parser scinde intelligemment le texte en titre et détails via `NLTagger` :
-
-1. Les 5 premiers mots forment toujours le titre
-2. Au-delà, une **préposition forte** (`pour`, `avec`, `afin`, `with`, `for`, `to`) déclenche la séparation
-3. Les articles et déterminants (`de`, `le`, `the`, `my`) ne déclenchent pas de séparation
+Recurrence markers are **automatically removed** from the title after detection.
 
 ---
 
-## Détection de sous-tâches
+### Layer 4 — Title / Details Split
+
+The parser intelligently splits text into title and details via `NLTagger`:
+
+1. The first 5 words always form the title
+2. Beyond that, a **strong preposition** (`pour`, `avec`, `afin`, `with`, `for`, `to`) triggers the split
+3. Articles and determiners (`de`, `le`, `the`, `my`) do not trigger a split
+
+---
+
+## Subtask Detection
 
 ```mermaid
 flowchart TD
-    A["Texte saisi"] --> B{Contient des bullets ?<br/>- • [ ] *}
-    B -->|Oui| C["Extraire titre<br/>(première ligne sans bullet)"]
-    C --> D["Extraire items bulletés"]
-    D --> E{>= 2 items ?}
-    E -->|Oui| F["✅ Titre parent + sous-tâches"]
-    E -->|Non| G["❌ Pas de sous-tâches"]
+    A["Input text"] --> B{Contains bullets?<br/>- • [ ] *}
+    B -->|Yes| C["Extract title<br/>(first line without bullet)"]
+    C --> D["Extract bulleted items"]
+    D --> E{>= 2 items?}
+    E -->|Yes| F["✅ Parent title + subtasks"]
+    E -->|No| G["❌ No subtasks"]
 
-    B -->|Non| H{Contient : suivi de , ou ; ?}
-    H -->|Oui| I["Split sur : → titre + reste"]
-    I --> J["Split reste sur , ou ;"]
-    J --> K{>= 2 items ?}
-    K -->|Oui| F
-    K -->|Non| G
-    H -->|Non| G
+    B -->|No| H{Contains : followed by , or ;?}
+    H -->|Yes| I["Split on : → title + rest"]
+    I --> J["Split rest on , or ;"]
+    J --> K{>= 2 items?}
+    K -->|Yes| F
+    K -->|No| G
+    H -->|No| G
 ```
 
-### Format bullet list
+### Bullet list format
 
 ```
-Courses du matin :
-- Pain
-- Lait
-- Beurre
+Morning groceries:
+- Bread
+- Milk
+- Butter
 ```
 
-→ Titre parent : "Courses du matin", 3 sous-tâches
+→ Parent title: "Morning groceries", 3 subtasks
 
-### Format inline
+### Inline format
 
 ```
-Courses : pain, lait, beurre
+Groceries: bread, milk, butter
 ```
 
-→ Même résultat. Minimum **2 items** requis.
+→ Same result. Minimum **2 items** required.
 
 ---
 
-## Multi-tâches (`parseComplexIntent`)
+## Multi-task Parsing (`parseComplexIntent`)
 
 ```mermaid
 flowchart LR
-    A["Phrase complète"] --> B["NLTagger<br/>détecte conjonctions"]
-    B --> C{Conjonction trouvée ?<br/>et / and / ensuite / then}
-    C -->|Oui| D{>= 5 chars<br/>de chaque côté ?}
-    D -->|Oui| E["Split en segments"]
-    D -->|Non| F["Garder comme un seul"]
-    C -->|Non| F
-    E --> G["parse() chaque segment"]
+    A["Full sentence"] --> B["NLTagger<br/>detects conjunctions"]
+    B --> C{Conjunction found?<br/>et / and / ensuite / then}
+    C -->|Yes| D{>= 5 chars<br/>on each side?}
+    D -->|Yes| E["Split into segments"]
+    D -->|No| F["Keep as single task"]
+    C -->|No| F
+    E --> G["parse() each segment"]
     F --> G
-    G --> H["Propager récurrence<br/>globale si détectée"]
+    G --> H["Propagate global<br/>recurrence if detected"]
     H --> I["[ParsedTask]"]
 ```
 
-**Exemple :** `"Envoyer le rapport et appeler le client lundi"`
-→ 2 `ParsedTask`, les deux avec la date du lundi
+**Example:** `"Send the report and call the client Monday"`
+→ 2 `ParsedTask`, both with Monday's date
 
 ---
 
-## Structure de sortie
+## Output Structure
 
 ```swift
 struct ParsedTask {
-    var title: String       // Titre nettoyé (sans date ni récurrence)
-    var details: String?    // Détails extraits (après préposition)
-    var date: Date?         // Date/heure détectée
+    var title: String       // Cleaned title (without date or recurrence)
+    var details: String?    // Extracted details (after preposition)
+    var date: Date?         // Detected date/time
     var category: String?   // "Work", "Personal", "Shopping", "Health"
     var recurrence: String? // "daily", "weekly", "monthly", "yearly"
 }

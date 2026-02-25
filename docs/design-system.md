@@ -1,16 +1,16 @@
 # Design System
 
-## Vue d'ensemble
+## Overview
 
-Le design system de SmartTask repose sur un système de **thèmes dynamiques**, des **couleurs sémantiques**, la **typographie arrondie**, et l'effet **Liquid Glass** d'iOS 26.
+SmartTask's design system is built on **dynamic themes**, **semantic colors**, **rounded typography**, and the **Liquid Glass** effect from iOS 26.
 
-**Fichiers sources :** `DesignSystem/AppTheme.swift`, `DesignSystem/DesignSystem.swift`
+**Source files:** `DesignSystem/AppTheme.swift`, `DesignSystem/DesignSystem.swift`
 
 ---
 
-## Thèmes
+## Themes
 
-4 thèmes disponibles, chacun définissant une palette complète :
+4 available themes, each defining a complete color palette:
 
 ```mermaid
 graph LR
@@ -48,41 +48,41 @@ graph LR
     style F1 fill:#2D6A4F,color:#fff
 ```
 
-### Couleurs par catégorie
+### Category Colors
 
-| Catégorie    | Mapping                                     |
-| ------------ | ------------------------------------------- |
-| **Work**     | `AppTheme.work` — couleur sombre/neutre     |
-| **Personal** | `AppTheme.personal` → alias de `primary`    |
-| **Shopping** | `AppTheme.shopping` — couleur claire/accent |
-| **Health**   | `AppTheme.health` → alias de `secondary`    |
+| Category     | Mapping                                   |
+| ------------ | ----------------------------------------- |
+| **Work**     | `AppTheme.work` — dark/neutral color      |
+| **Personal** | `AppTheme.personal` → alias for `primary` |
+| **Shopping** | `AppTheme.shopping` — light/accent color  |
+| **Health**   | `AppTheme.health` → alias for `secondary` |
 
-### Accès aux couleurs
+### Accessing Colors
 
 ```swift
-Color.Brand.primary    // Couleur principale du thème actif
-Color.Brand.secondary  // Couleur secondaire
-Color.Brand.work       // Catégorie Work
-Color.Brand.shopping   // Catégorie Shopping
+Color.Brand.primary    // Active theme primary color
+Color.Brand.secondary  // Secondary color
+Color.Brand.work       // Work category
+Color.Brand.shopping   // Shopping category
 Color.Gradients.primary // LinearGradient topLeading→bottomTrailing
 ```
 
 ---
 
-## Backgrounds adaptatifs
+## Adaptive Backgrounds
 
-| Propriété         | Light Mode                         | Dark Mode           |
-| ----------------- | ---------------------------------- | ------------------- |
-| `lightBackground` | Teinte pastel du thème             | —                   |
-| `darkBackground`  | —                                  | Noir ou noir teinté |
-| `offWhite`        | `systemGroupedBackground`          | `systemGray6`       |
-| `cardBackground`  | `secondarySystemGroupedBackground` | `systemGray5`       |
+| Property          | Light Mode                         | Dark Mode             |
+| ----------------- | ---------------------------------- | --------------------- |
+| `lightBackground` | Pastel tint from theme             | —                     |
+| `darkBackground`  | —                                  | Black or tinted black |
+| `offWhite`        | `systemGroupedBackground`          | `systemGray6`         |
+| `cardBackground`  | `secondarySystemGroupedBackground` | `systemGray5`         |
 
 ---
 
-## Typographie
+## Typography
 
-Police système `.rounded` pour toute l'app :
+System `.rounded` font used throughout the app:
 
 | Token             | Style                      |
 | ----------------- | -------------------------- |
@@ -95,7 +95,7 @@ Police système `.rounded` pour toute l'app :
 
 ## Liquid Glass (iOS 26)
 
-Effet natif translucide appliqué via des ViewModifiers :
+Native translucent effect applied via ViewModifiers:
 
 ### `LiquidGlass`
 
@@ -103,7 +103,7 @@ Effet natif translucide appliqué via des ViewModifiers :
 .liquidGlass(cornerRadius: 24, tint: .clear)
 ```
 
-Applique `.glassEffect(.regular)` avec clip en `RoundedRectangle`.
+Applies `.glassEffect(.regular)` with `RoundedRectangle` clip.
 
 ### `AdaptiveCardBackground`
 
@@ -111,53 +111,53 @@ Applique `.glassEffect(.regular)` avec clip en `RoundedRectangle`.
 .cardStyle()
 ```
 
-Applique `.glassEffect(.regular.interactive(true))` avec `cornerRadius: 24`.
+Applies `.glassEffect(.regular.interactive(true))` with `cornerRadius: 24`.
 
 ### `.adaptiveBackground()`
 
-Applique le background du thème actif selon le color scheme.
+Applies the active theme background based on the color scheme.
 
 ---
 
-## Composants UI
+## UI Components
 
 ### `TaskCard`
 
-Carte principale pour afficher une tâche dans les listes.
+Main card for displaying a task in lists.
 
-| Élément             | Description                            |
-| ------------------- | -------------------------------------- |
-| Checkbox circulaire | Colorée selon la catégorie             |
-| Titre               | `.headline` rounded, barré si complété |
-| Due date            | Formatée, rouge si overdue             |
-| Swap-to-delete      | Geste de suppression                   |
+| Element           | Description                                     |
+| ----------------- | ----------------------------------------------- |
+| Circular checkbox | Colored by category                             |
+| Title             | `.headline` rounded, strikethrough if completed |
+| Due date          | Formatted, red if overdue                       |
+| Swipe-to-delete   | Deletion gesture                                |
 
 ### `FilterChip`
 
-Chip de filtre par catégorie dans le header de `TaskListView`.
+Category filter chip in the `TaskListView` header.
 
-| État            | Style                                         |
-| --------------- | --------------------------------------------- |
-| Sélectionné     | Background `category.color`, texte blanc      |
-| Non-sélectionné | Background `cardBackground`, texte secondaire |
+| State      | Style                                       |
+| ---------- | ------------------------------------------- |
+| Selected   | Background `category.color`, white text     |
+| Unselected | Background `cardBackground`, secondary text |
 
 ### `ProgressHeaderView`
 
-Header avec salutation, compteur de tâches et anneau de progression.
+Header with greeting, task counter, and progress ring.
 
 ### `HistoryPillButton`
 
-Capsule discrète pour naviguer vers `CompletedTasksView`.
+Discreet capsule to navigate to `CompletedTasksView`.
 
 ### `ConfettiView`
 
-Animation de confettis déclenchée quand toutes les tâches sont complétées.
+Confetti animation triggered when all tasks are completed.
 
 ### `FloatingDock`
 
-Barre de navigation flottante en bas de l'écran avec Liquid Glass.
+Floating navigation bar at the bottom of the screen with Liquid Glass.
 
-| Bouton   | Icône               | Action        |
+| Button   | Icon                | Action        |
 | -------- | ------------------- | ------------- |
 | Tasks    | `checklist.checked` | Tab TaskList  |
 | +        | `plus`              | Sheet AddTask |
@@ -167,9 +167,9 @@ Barre de navigation flottante en bas de l'écran avec Liquid Glass.
 
 ## `PrimaryButtonStyle`
 
-Style de bouton principal utilisé dans l'onboarding et les formulaires :
+Primary button style used in onboarding and forms:
 
 - Background `Color.Brand.primary`
-- Coins arrondis `20pt`
-- Animation spring au tap
-- Ombre colorée
+- Rounded corners `20pt`
+- Spring animation on tap
+- Colored shadow

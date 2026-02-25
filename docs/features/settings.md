@@ -1,50 +1,50 @@
-# Paramètres
+# Settings
 
-## Vue d'ensemble
+## Overview
 
-L'écran des paramètres (`SettingsView`) permet de configurer le thème visuel, gérer les lieux sauvegardés, et modifier le profil utilisateur.
+The settings screen (`SettingsView`) allows configuring the visual theme, managing saved locations, and editing the user profile.
 
-**Fichiers sources :** `Features/Settings/SettingsView.swift`, `Features/Settings/LocationSettingsView.swift`
+**Source files:** `Features/Settings/SettingsView.swift`, `Features/Settings/LocationSettingsView.swift`
 
 ---
 
 ## Sections
 
-### Profil utilisateur
+### User Profile
 
-- Modification du nom (stocké dans `UserProfile` via SwiftData)
-- Le nom est affiché dans le header de la `TaskListView`
+- Edit name (stored in `UserProfile` via SwiftData)
+- Name is displayed in the `TaskListView` header
 
-### Sélection du thème
+### Theme Selection
 
-L'utilisateur choisit parmi 4 thèmes. Le changement est immédiat et global.
+The user chooses among 4 themes. The change is immediate and global.
 
-| Thème         | Primary   | Secondary |
+| Theme         | Primary   | Secondary |
 | ------------- | --------- | --------- |
 | 🧱 Terracotta | `#E07A5F` | `#81B29A` |
 | 🌊 Ocean      | `#2A6CB5` | `#5BA4CF` |
 | 🌅 Sunset     | `#E76F51` | `#E9C46A` |
 | 🌲 Forest     | `#2D6A4F` | `#52B788` |
 
-Le thème est persisté dans `UserDefaults` (App Group) sous la clé `"selectedTheme"` et lu par `AppTheme.current`.
+The theme is persisted in `UserDefaults` (App Group) under the key `"selectedTheme"` and read by `AppTheme.current`.
 
-### Gestion des lieux
+### Location Management
 
-`LocationSettingsView` permet de :
+`LocationSettingsView` allows:
 
-- Visualiser les lieux sauvegardés
-- Modifier un lieu existant (ouvre une carte)
-- Supprimer un lieu
-- Ajouter un nouveau lieu
+- Viewing saved locations
+- Editing an existing location (opens a map)
+- Deleting a location
+- Adding a new location
 
-Chaque modification met à jour les geofences via `LocationManager.updateGeofences()`.
+Each modification updates geofences via `LocationManager.updateGeofences()`.
 
 ---
 
-## Stockage
+## Storage
 
-| Donnée          | Mécanisme                 | Clé               |
-| --------------- | ------------------------- | ----------------- |
-| Nom utilisateur | SwiftData (`UserProfile`) | —                 |
-| Thème           | `@AppStorage` (App Group) | `selectedTheme`   |
-| Lieux           | `UserDefaults` (JSON)     | `saved_locations` |
+| Data      | Mechanism                 | Key               |
+| --------- | ------------------------- | ----------------- |
+| User name | SwiftData (`UserProfile`) | —                 |
+| Theme     | `@AppStorage` (App Group) | `selectedTheme`   |
+| Locations | `UserDefaults` (JSON)     | `saved_locations` |

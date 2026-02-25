@@ -1,8 +1,8 @@
 # Onboarding
 
-## Vue d'ensemble
+## Overview
 
-L'onboarding guide le nouvel utilisateur à travers la configuration initiale en **5 étapes**. Il est affiché une seule fois (flag `hasCompletedOnboarding` dans `UserDefaults`).
+The onboarding guides new users through the initial setup in **5 steps**. It is displayed only once (flag `hasCompletedOnboarding` in `UserDefaults`).
 
 ---
 
@@ -11,13 +11,13 @@ L'onboarding guide le nouvel utilisateur à travers la configuration initiale en
 ```mermaid
 flowchart TD
     A["OnboardingView"] --> B["WelcomeView"]
-    B -->|Continuer| C["NotificationPermissionView"]
-    C -->|Autoriser / Skip| D["LocationSetupView"]
-    D -->|Activer| E["LocationDefinitionView"]
-    E -->|Sauvegarder| F["WidgetTutorialView"]
+    B -->|Continue| C["NotificationPermissionView"]
+    C -->|Allow / Skip| D["LocationSetupView"]
+    D -->|Enable| E["LocationDefinitionView"]
+    E -->|Save| F["WidgetTutorialView"]
     D -->|Skip| F
-    F -->|Terminer| G["hasCompletedOnboarding = true"]
-    G --> H["ContentView (app principale)"]
+    F -->|Finish| G["hasCompletedOnboarding = true"]
+    G --> H["ContentView (main app)"]
 
     style A fill:#E07A5F,color:#fff
     style H fill:#81B29A,color:#fff
@@ -25,39 +25,39 @@ flowchart TD
 
 ---
 
-## Écrans
+## Screens
 
 ### 1. `WelcomeView`
 
-Écran d'accueil avec logo, nom de l'app et présentation des fonctionnalités principales.
+Welcome screen with logo, app name, and presentation of the core features.
 
 ### 2. `NotificationPermissionView`
 
-Demande l'autorisation pour les notifications locales via `NotificationService.requestPermission()`. L'utilisateur peut passer cette étape.
+Requests local notification authorization via `NotificationService.requestPermission()`. The user can skip this step.
 
 ### 3. `LocationSetupView`
 
-Demande l'autorisation de localisation (`Always`) via `LocationManager.requestPermission()`. Explique pourquoi le monitoring en arrière-plan est nécessaire.
+Requests location authorization (`Always`) via `LocationManager.requestPermission()`. Explains why background monitoring is needed.
 
 ### 4. `LocationDefinitionView`
 
-Permet de définir les lieux "Home" et "Work" sur une carte interactive :
+Allows defining "Home" and "Work" locations on an interactive map:
 
-- Utilise `LocationPickerSheet` avec une `Map` MapKit
-- L'utilisateur place un pin et définit le rayon de la zone
-- Sauvegarde via `LocationManager.saveLocation()`
+- Uses `LocationPickerSheet` with a MapKit `Map`
+- User places a pin and defines the zone radius
+- Saves via `LocationManager.saveLocation()`
 
 ### 5. `WidgetTutorialView`
 
-Guide visuel pour ajouter le widget SmartTask sur l'écran d'accueil.
+Visual guide for adding the SmartTask widget to the Home Screen.
 
 ---
 
-## Flags de test
+## Test Flags
 
-| Argument             | Effet                                    |
-| -------------------- | ---------------------------------------- |
-| `--reset-onboarding` | Remet `hasCompletedOnboarding` à `false` |
-| `--skip-onboarding`  | Met `hasCompletedOnboarding` à `true`    |
+| Argument             | Effect                                     |
+| -------------------- | ------------------------------------------ |
+| `--reset-onboarding` | Resets `hasCompletedOnboarding` to `false` |
+| `--skip-onboarding`  | Sets `hasCompletedOnboarding` to `true`    |
 
-Utilisés dans les tests UI pour contrôler le point d'entrée.
+Used in UI tests to control the entry point.

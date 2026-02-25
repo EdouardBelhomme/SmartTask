@@ -1,18 +1,18 @@
 # Architecture
 
-## Vue d'ensemble
+## Overview
 
-SmartTask est une application iOS contextuelle de productivité construite avec **SwiftUI** et **SwiftData**. L'architecture suit le pattern **MVVM** avec injection de dépendances via un conteneur centralisé.
+SmartTask is a context-aware iOS productivity app built with **SwiftUI** and **SwiftData**. The architecture follows the **MVVM** pattern with dependency injection via a centralized container.
 
-### Principes fondamentaux
+### Core Principles
 
-- **Privacy First** — 100% local, zéro serveur, données SwiftData sur l'appareil
-- **Zéro dépendance externe** — Uniquement les frameworks Apple natifs
-- **App Group partagé** — `group.com.belhomme.SmartTask` pour synchroniser App ↔ Widget
+- **Privacy First** — 100% local, zero servers, SwiftData on-device storage
+- **Zero External Dependencies** — Only native Apple frameworks
+- **Shared App Group** — `group.com.belhomme.SmartTask` to sync App ↔ Widget
 
 ---
 
-## Architecture en couches
+## Layered Architecture
 
 ```mermaid
 graph TB
@@ -36,10 +36,10 @@ graph TB
 
     subgraph Domain["🧠 Domain / Services Layer"]
         direction LR
-        TaskService["TaskService<br/>(CRUD, Récurrence)"]
+        TaskService["TaskService<br/>(CRUD, Recurrence)"]
         NLPParser["NLPParser<br/>(3-layer Engine)"]
         LocationManager["LocationManager<br/>(Geofencing)"]
-        NotificationService["NotificationService<br/>(Rappels, Alertes)"]
+        NotificationService["NotificationService<br/>(Reminders, Alerts)"]
     end
 
     subgraph Infrastructure["💾 Infrastructure Layer"]
@@ -53,15 +53,15 @@ graph TB
 
     subgraph DesignLayer["🎨 Design System"]
         direction LR
-        AppTheme["AppTheme<br/>(4 thèmes)"]
+        AppTheme["AppTheme<br/>(4 themes)"]
         DesignSystem["DesignSystem<br/>(Liquid Glass, Fonts)"]
     end
 
     Presentation -->|"@Environment"| Application
-    Presentation -->|"utilise"| DesignLayer
-    Application -->|"injecte"| Domain
-    Domain -->|"persiste via"| Infrastructure
-    Presentation -->|"appelle"| Domain
+    Presentation -->|"uses"| DesignLayer
+    Application -->|"injects"| Domain
+    Domain -->|"persists via"| Infrastructure
+    Presentation -->|"calls"| Domain
 
     style Presentation fill:#81B29A,color:#fff
     style Application fill:#E07A5F,color:#fff
@@ -72,13 +72,13 @@ graph TB
 
 ---
 
-## Cycle de vie complet — Création d'une tâche
+## Full Lifecycle — Task Creation
 
-Ce diagramme de séquence montre le parcours complet quand un utilisateur crée une tâche via le Smart Input :
+This sequence diagram shows the complete flow when a user creates a task via Smart Input:
 
 ```mermaid
 sequenceDiagram
-    participant U as 👤 Utilisateur
+    participant U as 👤 User
     participant ATV as AddTaskView
     participant NLP as NLPParser
     participant NL as NaturalLanguage<br/>(Apple Framework)
@@ -87,75 +87,75 @@ sequenceDiagram
     participant NS as NotificationService
     participant WK as WidgetKit
 
-    U->>ATV: Saisit "Réunion client lundi 9h"
+    U->>ATV: Types "Client meeting Monday 9am"
     ATV->>NLP: parse(text)
 
     rect rgb(240, 248, 255)
-        Note over NLP,NL: Pipeline NLP 3 couches
-        NLP->>NLP: NSDataDetector → Date("lundi 9h")
+        Note over NLP,NL: 3-Layer NLP Pipeline
+        NLP->>NLP: NSDataDetector → Date("Monday 9am")
         NLP->>NLP: Keyword match → "client" → Work
-        NLP->>NL: NLEmbedding.distance("réunion", anchors)
-        NL-->>NLP: distance < 0.7 → confirme Work
+        NLP->>NL: NLEmbedding.distance("meeting", anchors)
+        NL-->>NLP: distance < 0.7 → confirms Work
         NLP->>NLP: splitTitleAndDetails()
     end
 
     NLP-->>ATV: ParsedTask(title, date, category: Work)
-    ATV-->>U: UI met à jour les pickers (catégorie, date)
+    ATV-->>U: UI updates pickers (category, date)
 
-    U->>ATV: Tap "Créer"
+    U->>ATV: Taps "Create"
     ATV->>SD: context.insert(TaskItem)
-    SD-->>SD: Sauvegarde SQLite (App Group)
+    SD-->>SD: Saves to SQLite (App Group)
 
     ATV->>NS: scheduleReminders(task)
-    NS->>NS: UNCalendarNotificationTrigger(lundi 8h, 9h)
+    NS->>NS: UNCalendarNotificationTrigger(Mon 8am, 9am)
 
     ATV->>WK: reloadAllTimelines()
-    WK-->>WK: Widget mis à jour
+    WK-->>WK: Widget updated
 ```
 
 ---
 
-## Cycle de vie complet — Complétion d'une tâche
+## Full Lifecycle — Task Completion
 
 ```mermaid
 sequenceDiagram
-    participant U as 👤 Utilisateur
+    participant U as 👤 User
     participant TC as TaskCard
     participant TS as TaskService
     participant SD as SwiftData
     participant NS as NotificationService
     participant WK as WidgetKit
 
-    U->>TC: Tap checkbox ✅
+    U->>TC: Taps checkbox ✅
     TC->>TS: toggleCompletion(task, modelContext)
 
     rect rgb(255, 245, 238)
-        Note over TS,SD: Logique de complétion
+        Note over TS,SD: Completion Logic
         TS->>SD: task.isCompleted = true
-        TS->>SD: Désactive tous les rappels
-        TS->>SD: Complète toutes les sous-tâches
+        TS->>SD: Disables all reminders
+        TS->>SD: Completes all subtasks
 
-        alt Parent a des sous-tâches terminées
-            TS->>SD: Vérifie parent.subTasks.allSatisfy(\.isCompleted)
+        alt Parent has all subtasks completed
+            TS->>SD: Checks parent.subTasks.allSatisfy(\.isCompleted)
             TS->>SD: parent.isCompleted = true
         end
 
-        alt Tâche récurrente
+        alt Recurring task
             TS->>TS: calculateNextDate(dueDate + interval)
-            TS->>SD: context.insert(newTask) → prochaine occurrence
+            TS->>SD: context.insert(newTask) → next occurrence
         end
     end
 
     TS->>SD: context.save()
     TS->>NS: cancelReminders(task)
     TS->>WK: reloadAllTimelines()
-    WK-->>WK: Widget rafraîchi
-    TC-->>U: Animation confetti 🎉
+    WK-->>WK: Widget refreshed
+    TC-->>U: Confetti animation 🎉
 ```
 
 ---
 
-## Cycle de vie complet — Changement de contexte géographique
+## Full Lifecycle — Geographic Context Switch
 
 ```mermaid
 sequenceDiagram
@@ -167,91 +167,91 @@ sequenceDiagram
     participant SD as SwiftData
     participant TLV as TaskListView
 
-    iOS->>CL: Détecte entrée dans CLCircularRegion("Work")
+    iOS->>CL: Detects entry into CLCircularRegion("Work")
     CL->>LM: didEnterRegion(region)
     LM->>LM: handleRegionEvent(state: .satisfied)
 
     rect rgb(240, 255, 240)
-        Note over LM,NS: Changement de contexte
+        Note over LM,NS: Context Switch
         LM->>AS: currentContext = "Work"
-        AS->>AS: UserDefaults(App Group) → persiste "Work"
+        AS->>AS: UserDefaults(App Group) → persists "Work"
         LM->>NS: sendContextSwitchNotification("Work")
-        NS-->>iOS: 🔔 "Bienvenue au bureau !"
+        NS-->>iOS: 🔔 "Welcome to the office!"
     end
 
     rect rgb(245, 245, 255)
-        Note over NS,SD: Suggestion de tâche
+        Note over NS,SD: Task Suggestion
         LM->>NS: sendContextTaskNotification("Work")
         NS->>SD: fetch(TaskItem, category == "Work", !isCompleted)
-        SD-->>NS: Première tâche Work
-        NS-->>iOS: 🔔 "Tâche prioritaire : Réunion client"
+        SD-->>NS: First Work task found
+        NS-->>iOS: 🔔 "Priority task: Client meeting"
     end
 
     AS-->>TLV: @Observable → re-render
-    TLV->>TLV: Filtre la liste → tâches Work uniquement
-    TLV-->>iOS: 👤 Utilisateur voit ses tâches Work
+    TLV->>TLV: Filters list → Work tasks only
+    TLV-->>iOS: 👤 User sees Work tasks
 ```
 
 ---
 
-## Flux de données App ↔ Widget
+## App ↔ Widget Data Flow
 
 ```mermaid
 sequenceDiagram
-    participant App as 📱 App Principale
+    participant App as 📱 Main App
     participant AG as 🗂️ App Group<br/>(Shared Container)
     participant WP as 📦 Widget Provider
     participant WV as 🖼️ Widget View
     participant CI as ✅ CompleteTaskIntent
 
     rect rgb(240, 248, 255)
-        Note over App,AG: Écriture par l'App
+        Note over App,AG: Written by the App
         App->>AG: SwiftData → SmartTask.sqlite
         App->>AG: UserDefaults → currentContext
         App->>AG: UserDefaults → selectedTheme
     end
 
     rect rgb(255, 245, 238)
-        Note over WP,AG: Lecture par le Widget
+        Note over WP,AG: Read by the Widget
         WP->>AG: ModelContainer(url: SmartTask.sqlite)
         WP->>AG: UserDefaults → currentContext + theme
-        AG-->>WP: [TaskItem] filtrées + thème actif
-        WP->>WP: Convertit en SimpleTask (id, title, dueDate)
+        AG-->>WP: Filtered [TaskItem] + active theme
+        WP->>WP: Converts to SimpleTask (id, title, dueDate)
         WP-->>WV: SimpleEntry(tasks: [...])
     end
 
-    WV-->>WV: Affiche max 3 tâches
+    WV-->>WV: Displays max 3 tasks
 
     rect rgb(240, 255, 240)
-        Note over CI,AG: Action interactive
-        WV->>CI: Tap bouton ✅ → CompleteTaskIntent
+        Note over CI,AG: Interactive Action
+        WV->>CI: Tap ✅ button → CompleteTaskIntent
         CI->>AG: ModelContainer → fetch(task.id)
         CI->>AG: task.isCompleted = true + save()
         CI->>WP: reloadAllTimelines()
-        WP-->>WV: Widget mis à jour
+        WP-->>WV: Widget updated
     end
 ```
 
 ---
 
-## Cycle de vie de l'application
+## App Lifecycle
 
 ```mermaid
 flowchart TD
-    A["@main SmartTaskApp"] -->|Crée| M["ModelContainer<br/>(SwiftData + App Group)"]
-    A -->|Injecte| J["AppState"]
-    A -->|Injecte| K["AppContainer"]
-    A -->|Injecte| L["LocationManager"]
+    A["@main SmartTaskApp"] -->|Creates| M["ModelContainer<br/>(SwiftData + App Group)"]
+    A -->|Injects| J["AppState"]
+    A -->|Injects| K["AppContainer"]
+    A -->|Injects| L["LocationManager"]
 
     A --> B{hasCompletedOnboarding?}
-    B -->|Non| C["OnboardingView<br/>(5 étapes)"]
-    B -->|Oui| D["ContentView"]
+    B -->|No| C["OnboardingView<br/>(5 steps)"]
+    B -->|Yes| D["ContentView"]
     D --> E["RootView"]
     E --> F["FloatingDock"]
 
     F -->|"Tab 1"| G["TaskListView<br/>+ FilterChips + ProgressHeader"]
     F -->|"Tab 2"| H["CalendarMainView<br/>Day / Week / Month / Year"]
-    F -->|"Bouton +"| I["AddTaskView<br/>(Sheet modale + NLP)"]
+    F -->|"+ Button"| I["AddTaskView<br/>(Sheet modal + NLP)"]
 
     style A fill:#E07A5F,color:#fff
     style F fill:#81B29A,color:#fff
@@ -259,19 +259,19 @@ flowchart TD
     style K fill:#457B9D,color:#fff
 ```
 
-### Point d'entrée — `SmartTaskApp.swift`
+### Entry Point — `SmartTaskApp.swift`
 
-| Responsabilité                | Détail                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------- |
-| **SwiftData**                 | Crée le `ModelContainer` avec schéma `[TaskItem, UserProfile]` stocké dans l'App Group      |
-| **Injection d'environnement** | Injecte `AppState`, `AppContainer`, `LocationManager`                                       |
-| **Onboarding**                | Bascule entre `OnboardingView` et `ContentView` via `@AppStorage("hasCompletedOnboarding")` |
-| **Thème**                     | Recrée la hiérarchie de vues quand le thème change (`.id(selectedTheme)`)                   |
-| **Arguments de test**         | Supporte `--reset-onboarding` et `--skip-onboarding` pour les tests UI                      |
+| Responsibility            | Detail                                                                                          |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| **SwiftData**             | Creates `ModelContainer` with schema `[TaskItem, UserProfile]` stored in App Group              |
+| **Environment Injection** | Injects `AppState`, `AppContainer`, `LocationManager`                                           |
+| **Onboarding**            | Switches between `OnboardingView` and `ContentView` via `@AppStorage("hasCompletedOnboarding")` |
+| **Theme**                 | Recreates view hierarchy when theme changes (`.id(selectedTheme)`)                              |
+| **Test Arguments**        | Supports `--reset-onboarding` and `--skip-onboarding` for UI tests                              |
 
 ---
 
-## Injection de dépendances
+## Dependency Injection
 
 ```mermaid
 classDiagram
@@ -312,82 +312,82 @@ classDiagram
         -appContainer: AppContainer
     }
 
-    SmartTaskApp --> AppContainer : "injecte dans @Environment"
-    SmartTaskApp --> AppState : "injecte dans @Environment"
-    AppContainer --> LocationManager : "crée"
-    AppContainer --> NLPParser : "crée"
-    TaskService --> WidgetReloading : "utilise"
+    SmartTaskApp --> AppContainer : "injects via @Environment"
+    SmartTaskApp --> AppState : "injects via @Environment"
+    AppContainer --> LocationManager : "creates"
+    AppContainer --> NLPParser : "creates"
+    TaskService --> WidgetReloading : "uses"
     WidgetReloading <|.. RealWidgetReloader : "Production"
-    WidgetReloading <|.. MockWidgetReloader : "Tests CI"
+    WidgetReloading <|.. MockWidgetReloader : "CI Tests"
 ```
 
 ---
 
-## Arborescence du projet
+## Project File Tree
 
 ```
 SmartTask/
 ├── App/
-│   ├── SmartTaskApp.swift          # Point d'entrée, ModelContainer
-│   ├── AppState.swift              # État global observable
+│   ├── SmartTaskApp.swift          # Entry point, ModelContainer
+│   ├── AppState.swift              # Global observable state
 │   ├── AppContainer.swift          # DI container
-│   ├── SmartTaskWidget.swift       # Widget WidgetKit
-│   ├── FocusFilterIntent.swift     # Filtre Focus Mode
+│   ├── SmartTaskWidget.swift       # WidgetKit widget
+│   ├── FocusFilterIntent.swift     # Focus Mode filter
 │   └── WidgetInfo.plist
 ├── Core/
 │   ├── Models/
-│   │   ├── TaskItem.swift          # Entité principale (SwiftData)
-│   │   └── UserProfile.swift       # Profil utilisateur
+│   │   ├── TaskItem.swift          # Main entity (SwiftData)
+│   │   └── UserProfile.swift       # User profile
 │   ├── Services/
-│   │   ├── NLPParser.swift         # Moteur NLP 3 couches
+│   │   ├── NLPParser.swift         # 3-layer NLP engine
 │   │   ├── LocationManager.swift   # Geofencing CLMonitor
-│   │   ├── NotificationService.swift # Rappels et alertes
-│   │   ├── TaskService.swift       # CRUD, récurrence, widget
+│   │   ├── NotificationService.swift # Reminders and alerts
+│   │   ├── TaskService.swift       # CRUD, recurrence, widget
 │   │   ├── AddTaskIntent.swift     # Siri Shortcut
-│   │   ├── CompleteTaskIntent.swift # Action widget interactive
-│   │   ├── SmartTaskShortcuts.swift # Catalogue App Intents
-│   │   └── WidgetReloader.swift    # Protocol DI pour tests
+│   │   ├── CompleteTaskIntent.swift # Interactive widget action
+│   │   ├── SmartTaskShortcuts.swift # App Intents catalog
+│   │   └── WidgetReloader.swift    # DI protocol for tests
 │   └── Extensions/
-│       ├── Date+Calendar.swift     # Extensions Date (startOfWeek, etc.)
-│       └── CategoryStyle.swift     # Couleurs par catégorie
+│       ├── Date+Calendar.swift     # Date extensions (startOfWeek, etc.)
+│       └── CategoryStyle.swift     # Colors per category
 ├── DesignSystem/
-│   ├── AppTheme.swift              # 4 thèmes (Terracotta, Ocean, Sunset, Forest)
-│   └── DesignSystem.swift          # Couleurs, fonts, Liquid Glass, composants
+│   ├── AppTheme.swift              # 4 themes (Terracotta, Ocean, Sunset, Forest)
+│   └── DesignSystem.swift          # Colors, fonts, Liquid Glass, components
 ├── Features/
 │   ├── Calendar/
-│   │   ├── CalendarMainView.swift  # Conteneur avec segment picker
+│   │   ├── CalendarMainView.swift  # Container with segment picker
 │   │   └── Views/
-│   │       ├── DayView.swift       # Vue jour
-│   │       ├── WeekView.swift      # Vue semaine
-│   │       ├── MonthView.swift     # Vue mois
-│   │       └── YearView.swift      # Vue année
+│   │       ├── DayView.swift
+│   │       ├── WeekView.swift
+│   │       ├── MonthView.swift
+│   │       └── YearView.swift
 │   ├── Navigation/
-│   │   ├── RootView.swift          # Routeur principal
-│   │   └── FloatingDock.swift      # Barre de navigation flottante
+│   │   ├── RootView.swift          # Main router
+│   │   └── FloatingDock.swift      # Floating navigation bar
 │   ├── Onboarding/
-│   │   ├── OnboardingView.swift    # Flow principal
-│   │   ├── WelcomeView.swift       # Écran d'accueil
+│   │   ├── OnboardingView.swift
+│   │   ├── WelcomeView.swift
 │   │   ├── NotificationPermissionView.swift
 │   │   ├── LocationSetupView.swift
 │   │   ├── LocationDefinitionView.swift
 │   │   ├── LocationPickerSheet.swift
 │   │   └── WidgetTutorialView.swift
 │   ├── Settings/
-│   │   ├── SettingsView.swift      # Paramètres généraux + thèmes
-│   │   └── LocationSettingsView.swift # Gestion des lieux
-│   ├── SmartInput/                 # (Logique intégrée dans AddTaskView)
+│   │   ├── SettingsView.swift
+│   │   └── LocationSettingsView.swift
+│   ├── SmartInput/                 # (Logic integrated in AddTaskView)
 │   └── TaskList/
-│       ├── TaskListView.swift      # Liste principale
-│       ├── AddTaskView.swift       # Création avec NLP
-│       ├── TaskDetailView.swift    # Détail et édition
-│       ├── CompletedTasksView.swift # Historique
-│       ├── ContentView.swift       # Wrapper NavigationStack
+│       ├── TaskListView.swift
+│       ├── AddTaskView.swift
+│       ├── TaskDetailView.swift
+│       ├── CompletedTasksView.swift
+│       ├── ContentView.swift       # NavigationStack wrapper
 │       └── Components/
-│           ├── TaskCard.swift      # Carte de tâche
-│           ├── FilterChip.swift    # Filtre par catégorie
-│           ├── ProgressHeaderView.swift # Header avec progression
-│           ├── HistoryPillButton.swift  # Bouton historique
-│           └── ConfettiView.swift  # Animation de complétion
+│           ├── TaskCard.swift
+│           ├── FilterChip.swift
+│           ├── ProgressHeaderView.swift
+│           ├── HistoryPillButton.swift
+│           └── ConfettiView.swift
 └── Resources/
     ├── en.lproj/Localizable.strings
     └── fr.lproj/Localizable.strings
@@ -395,12 +395,12 @@ SmartTask/
 
 ---
 
-## Stockage des données
+## Data Storage
 
-| Donnée             | Mécanisme                    | Localisation                             |
-| ------------------ | ---------------------------- | ---------------------------------------- |
-| Tâches et profils  | SwiftData (SQLite)           | App Group `group.com.belhomme.SmartTask` |
-| Contexte actif     | `UserDefaults`               | App Group                                |
-| Thème sélectionné  | `@AppStorage`                | App Group                                |
-| Lieux sauvegardés  | `UserDefaults` (JSON encodé) | Standard                                 |
-| Onboarding terminé | `@AppStorage`                | Standard                                 |
+| Data                | Mechanism                     | Location                                 |
+| ------------------- | ----------------------------- | ---------------------------------------- |
+| Tasks and profiles  | SwiftData (SQLite)            | App Group `group.com.belhomme.SmartTask` |
+| Active context      | `UserDefaults`                | App Group                                |
+| Selected theme      | `@AppStorage`                 | App Group                                |
+| Saved locations     | `UserDefaults` (JSON encoded) | Standard                                 |
+| Onboarding complete | `@AppStorage`                 | Standard                                 |

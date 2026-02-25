@@ -1,24 +1,24 @@
-# Calendrier
+# Calendar
 
-## Vue d'ensemble
+## Overview
 
-Le calendrier intégré offre **4 vues** (Jour, Semaine, Mois, Année) accessibles via un segment picker dans `CalendarMainView`. Chaque vue affiche les tâches pertinentes à sa plage temporelle, groupées par jour, avec les tâches en retard en bas.
+The integrated calendar provides **4 views** (Day, Week, Month, Year) accessible via a segment picker in `CalendarMainView`. Each view displays tasks relevant to its time range, grouped by day, with overdue tasks at the bottom.
 
 ---
 
-## Hiérarchie des vues
+## View Hierarchy
 
 ```mermaid
 flowchart TD
-    A["CalendarMainView<br/>(Segment Picker)"] -->|"Jour"| B["DayView"]
-    A -->|"Semaine"| C["WeekView"]
-    A -->|"Mois"| D["MonthView"]
-    A -->|"Année"| E["YearView"]
+    A["CalendarMainView<br/>(Segment Picker)"] -->|"Day"| B["DayView"]
+    A -->|"Week"| C["WeekView"]
+    A -->|"Month"| D["MonthView"]
+    A -->|"Year"| E["YearView"]
 
-    B --> F["Navigation ← →<br/>Liste tâches du jour"]
-    C --> G["Grille 7 jours<br/>+ weekTasksView"]
-    D --> H["Grille mois avec dots<br/>+ monthTasksView"]
-    E --> I["12 mini-mois<br/>+ yearTasksView"]
+    B --> F["Navigation ← →<br/>Day task list"]
+    C --> G["7-day grid<br/>+ weekTasksView"]
+    D --> H["Month grid with dots<br/>+ monthTasksView"]
+    E --> I["12 mini-months<br/>+ yearTasksView"]
 
     G --> J["daySectionView(date, tasks)"]
     H --> J
@@ -34,61 +34,61 @@ flowchart TD
 
 ---
 
-## Flux de rendu d'une vue calendrier
+## Rendering Lifecycle
 
 ```mermaid
 sequenceDiagram
-    participant U as 👤 Utilisateur
+    participant U as 👤 User
     participant CVM as CalendarMainView
     participant WV as WeekView
     participant SD as SwiftData
     participant TC as TaskCard
     participant TS as TaskService
 
-    U->>CVM: Sélectionne "Semaine"
-    CVM->>WV: Affiche WeekView(currentWeek)
+    U->>CVM: Selects "Week"
+    CVM->>WV: Displays WeekView(currentWeek)
 
     rect rgb(240, 248, 255)
-        Note over WV,SD: Chargement des tâches
+        Note over WV,SD: Loading tasks
         WV->>WV: currentWeek.daysInWeek() → [7 dates]
-        loop Pour chaque jour
+        loop For each day
             WV->>SD: @Query tasks
-            WV->>WV: tasksForDate(day) → filtre par isSameDay + !isCompleted
+            WV->>WV: tasksForDate(day) → filter by isSameDay + !isCompleted
         end
     end
 
     rect rgb(255, 245, 238)
-        Note over WV,WV: Organisation des sections
-        WV->>WV: Sépare futureDays et pastDays
+        Note over WV,WV: Organizing sections
+        WV->>WV: Separate futureDays and pastDays
         WV->>WV: futureDays.forEach → daySectionView
-        WV->>WV: pastDays.forEach → section "EN RETARD" rouge
+        WV->>WV: pastDays.forEach → "OVERDUE" section (red)
     end
 
-    WV-->>U: Affiche les sections groupées par jour
-    U->>TC: Tap checkbox sur une tâche
+    WV-->>U: Displays sections grouped by day
+    U->>TC: Taps checkbox on a task
     TC->>TS: toggleCompletion(task, modelContext)
-    TS-->>WV: @Query se rafraîchit automatiquement
+    TS-->>WV: @Query auto-refreshes
 ```
 
 ---
 
-## Logique de filtrage détaillée
+## Detailed Filtering Logic
 
 ```mermaid
 flowchart TD
     A["@Query var tasks: [TaskItem]"] --> B["tasksForDate(date)"]
-    B --> C{dueDate != nil ?}
-    C -->|Non| D["❌ Exclue"]
-    C -->|Oui| E{isCompleted ?}
-    E -->|Oui| D
-    E -->|Non| F{dueDate.isSameDay(date) ?}
-    F -->|Non| D
-    F -->|Oui| G["✅ Incluse"]
+    B --> C{dueDate != nil?}
+    C -->|No| D["❌ Excluded"]
+    C -->|Yes| E{isCompleted?}
+    E -->|Yes| D
+    E -->|No| F{dueDate.isSameDay(date)?}
+    F -->|No| D
+    F -->|Yes| G["✅ Included"]
 
-    G --> H["Tri par heure (dueDate)"]
-    H --> I{dueDate < now et pas aujourd'hui ?}
-    I -->|Oui| J["📍 Classée en bas (overdue)"]
-    I -->|Non| K["📍 Classée en haut (actuel/futur)"]
+    G --> H["Sort by time (dueDate)"]
+    H --> I{dueDate < now and not today?}
+    I -->|Yes| J["📍 Placed at bottom (overdue)"]
+    I -->|No| K["📍 Placed at top (current/future)"]
 
     style G fill:#81B29A,color:#fff
     style J fill:#E07A5F,color:#fff
@@ -97,7 +97,7 @@ flowchart TD
 
 ---
 
-## Vues détaillées
+## Detailed Views
 
 ### DayView
 
@@ -105,38 +105,38 @@ flowchart TD
 flowchart LR
     subgraph DayView["DayView"]
         Nav["← Prev | Date | Next →"]
-        Header["Header : Aujourd'hui / date formatée"]
-        List["Liste des tâches du jour<br/>(triées, overdue en bas)"]
-        Empty["État vide si aucune tâche"]
+        Header["Header: Today / formatted date"]
+        List["Day task list<br/>(sorted, overdue at bottom)"]
+        Empty["Empty state if no tasks"]
     end
 
     Nav --> Header --> List
-    List -->|"Si vide"| Empty
+    List -->|"If empty"| Empty
 ```
 
-| Élément        | Description                                     |
-| -------------- | ----------------------------------------------- |
-| **Navigation** | Flèches ← → pour changer de jour                |
-| **Header**     | "Aujourd'hui" ou jour complet formaté           |
-| **Liste**      | Tâches du jour triées, overdue en bas           |
-| **Filtrage**   | `tasksForDate()` : `isSameDay` + `!isCompleted` |
+| Element        | Description                                    |
+| -------------- | ---------------------------------------------- |
+| **Navigation** | ← → arrows to change day                       |
+| **Header**     | "Today" or full formatted date                 |
+| **List**       | Day tasks sorted, overdue at bottom            |
+| **Filtering**  | `tasksForDate()`: `isSameDay` + `!isCompleted` |
 
 ### WeekView
 
 ```mermaid
 flowchart TD
     subgraph WeekView["WeekView"]
-        Nav["← Prev | Semaine | Next →"]
-        Grid["Grille 7 jours (sélectables)"]
-        Future["📗 Sections jours futurs + aujourd'hui"]
-        Past["📕 Section EN RETARD (jours passés)"]
-        Empty["État vide"]
+        Nav["← Prev | Week | Next →"]
+        Grid["7-day grid (selectable)"]
+        Future["📗 Future + today sections"]
+        Past["📕 OVERDUE section (past days)"]
+        Empty["Empty state"]
     end
 
     Nav --> Grid
     Grid --> Future
     Grid --> Past
-    Future -->|"Si tout vide"| Empty
+    Future -->|"If all empty"| Empty
 ```
 
 ### MonthView
@@ -144,11 +144,11 @@ flowchart TD
 ```mermaid
 flowchart TD
     subgraph MonthView["MonthView"]
-        Nav["← Prev | Mois Année | Next →"]
-        WeekHeader["L M M J V S D"]
-        Grid["Grille du mois<br/>(dots colorés par catégorie)"]
-        Future["📗 Sections jours futurs"]
-        Past["📕 Section EN RETARD"]
+        Nav["← Prev | Month Year | Next →"]
+        WeekHeader["M T W T F S S"]
+        Grid["Month grid<br/>(colored dots by category)"]
+        Future["📗 Future day sections"]
+        Past["📕 OVERDUE section"]
     end
 
     Nav --> WeekHeader --> Grid
@@ -162,9 +162,9 @@ flowchart TD
 flowchart TD
     subgraph YearView["YearView"]
         Nav["← Prev | 2026 | Next →"]
-        MiniMonths["12 mini-mois (3×4 grid)<br/>dots par jour"]
-        FutureMonths["📗 Sections mois futurs<br/>(chaque mois → daySectionView par jour)"]
-        PastMonths["📕 Section mois passés"]
+        MiniMonths["12 mini-months (3×4 grid)<br/>dots per day"]
+        FutureMonths["📗 Future month sections<br/>(each month → daySectionView per day)"]
+        PastMonths["📕 Past month sections"]
     end
 
     Nav --> MiniMonths
@@ -174,33 +174,33 @@ flowchart TD
 
 ---
 
-## Composants partagés
+## Shared Components
 
 ### `daySectionView(date:tasks:)`
 
-Composant réutilisable (WeekView, MonthView, YearView) :
+Reusable component (WeekView, MonthView, YearView):
 
-| Élément     | Description                                          |
-| ----------- | ---------------------------------------------------- |
-| **Header**  | Nom du jour — rouge si passé, gris si futur          |
-| **Contenu** | `ForEach(tasks)` → `TaskCard` avec `NavigationLink`  |
-| **Action**  | Toggle complétion via `TaskService.toggleCompletion` |
-| **Rappels** | Cancel/schedule via `NotificationService`            |
+| Element       | Description                                          |
+| ------------- | ---------------------------------------------------- |
+| **Header**    | Day name — red if past, gray if future               |
+| **Content**   | `ForEach(tasks)` → `TaskCard` with `NavigationLink`  |
+| **Action**    | Toggle completion via `TaskService.toggleCompletion` |
+| **Reminders** | Cancel/schedule via `NotificationService`            |
 
-### Indicateurs visuels (dots)
+### Visual Indicators (dots)
 
-Dans les grilles Month et Year, chaque jour affiche des points colorés correspondant aux catégories des tâches non-complétées de ce jour.
+In the Month and Year grids, each day displays colored dots corresponding to the categories of non-completed tasks for that day.
 
 ---
 
-## Extensions Date utilisées
+## Date Extensions Used
 
-| Extension        | Rôle                            |
-| ---------------- | ------------------------------- |
-| `startOfDay`     | Début du jour pour comparaisons |
-| `startOfWeek`    | Premier jour de la semaine      |
-| `startOfMonth`   | Premier jour du mois            |
-| `daysInWeek()`   | Array des 7 jours de la semaine |
-| `daysInMonth()`  | Array de tous les jours du mois |
-| `isSameDay(as:)` | Comparaison jour calendrier     |
-| `isToday`        | Raccourci pour le jour actuel   |
+| Extension        | Purpose                        |
+| ---------------- | ------------------------------ |
+| `startOfDay`     | Start of day for comparisons   |
+| `startOfWeek`    | First day of the week          |
+| `startOfMonth`   | First day of the month         |
+| `daysInWeek()`   | Array of 7 days in the week    |
+| `daysInMonth()`  | Array of all days in the month |
+| `isSameDay(as:)` | Calendar day comparison        |
+| `isToday`        | Shortcut for current day       |
