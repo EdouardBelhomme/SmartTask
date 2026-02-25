@@ -54,7 +54,7 @@ struct AddTaskView: View {
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.Brand.primary)
                             .padding(10)
                             .adaptiveBackground()
                             .clipShape(Circle())

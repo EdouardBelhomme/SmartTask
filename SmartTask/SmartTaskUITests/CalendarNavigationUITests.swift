@@ -17,6 +17,7 @@ final class CalendarNavigationUITests: XCTestCase {
     func testCalendarNavigation() throws {
         let app = XCUIApplication()
         app.launchArguments.append("--skip-onboarding")
+        app.launchArguments += ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
         app.launch()
 
         // 1. We start on Task List by default. Let's find the Calendar button in the Dock
@@ -34,12 +35,12 @@ final class CalendarNavigationUITests: XCTestCase {
             calendarTitle.waitForExistence(timeout: 2.0), "The Calendar view should appear")
 
         // 4. Verify the segmented picker exists
-        let daySegment = app.buttons["Day"]
-        let weekSegment = app.buttons["Week"]
-        let monthSegment = app.buttons["Month"]
-        let yearSegment = app.buttons["Year"]
+        let daySegment = app.buttons["Jour"]
+        let weekSegment = app.buttons["Sem"]
+        let monthSegment = app.buttons["Mois"]
+        let yearSegment = app.buttons["Année"]
 
-        XCTAssertTrue(daySegment.exists)
+        XCTAssertTrue(daySegment.waitForExistence(timeout: 2.0))
         XCTAssertTrue(weekSegment.exists)
         XCTAssertTrue(monthSegment.exists)
         XCTAssertTrue(yearSegment.exists)
