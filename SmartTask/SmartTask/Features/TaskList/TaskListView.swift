@@ -14,6 +14,7 @@ struct TaskListView: View {
     @Environment(AppContainer.self) private var appContainer
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [UserProfile]
+    @Namespace private var glassNamespace
 
     @Binding var showingAddTask: Bool
     @State private var showingSettings = false
@@ -87,35 +88,39 @@ struct TaskListView: View {
                                     title: NSLocalizedString("filter_all", comment: ""),
                                     icon: "tray.full", isSelected: appState.currentContext == "All"
                                 ) {
-                                    withAnimation { appState.currentContext = "All" }
+                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { appState.currentContext = "All" }
                                 }
+
                                 FilterChip(
                                     title: NSLocalizedString("category_personal", comment: ""),
                                     icon: "person.fill", color: Color.Brand.personal,
                                     isSelected: appState.currentContext == "Personal"
                                 ) {
-                                    withAnimation { appState.currentContext = "Personal" }
+                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { appState.currentContext = "Personal" }
                                 }
+
                                 FilterChip(
                                     title: NSLocalizedString("category_work", comment: ""),
                                     icon: "briefcase.fill", color: Color.Brand.work,
                                     isSelected: appState.currentContext == "Work"
                                 ) {
-                                    withAnimation { appState.currentContext = "Work" }
+                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { appState.currentContext = "Work" }
                                 }
+
                                 FilterChip(
                                     title: NSLocalizedString("category_shopping", comment: ""),
                                     icon: "cart.fill", color: Color.Brand.shopping,
                                     isSelected: appState.currentContext == "Shopping"
                                 ) {
-                                    withAnimation { appState.currentContext = "Shopping" }
+                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { appState.currentContext = "Shopping" }
                                 }
+
                                 FilterChip(
                                     title: NSLocalizedString("category_health", comment: ""),
                                     icon: "heart.fill", color: Color.Brand.health,
                                     isSelected: appState.currentContext == "Health"
                                 ) {
-                                    withAnimation { appState.currentContext = "Health" }
+                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { appState.currentContext = "Health" }
                                 }
                             }
                             .padding(.horizontal, 24)
@@ -126,8 +131,9 @@ struct TaskListView: View {
                             .padding(.bottom, 8)
                     }
                     .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear.adaptiveBackground())
+                    .listRowBackground(Color.clear)
                 }
+                .listRowBackground(Color.clear)
 
                 Section {
                     Color.clear

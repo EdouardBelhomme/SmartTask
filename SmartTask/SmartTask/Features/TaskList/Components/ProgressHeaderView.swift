@@ -81,9 +81,7 @@ struct ProgressHeaderView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
-        .background(Color.cardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 4)
+        .cardStyle()
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
     }

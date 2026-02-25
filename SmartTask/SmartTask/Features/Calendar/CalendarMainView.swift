@@ -32,14 +32,16 @@ struct CalendarMainView: View {
                 .font(.system(size: 34, weight: .black, design: .rounded))
                 .foregroundStyle(Color.primary)
 
-            Picker("", selection: $currentViewType) {
-                ForEach(CalendarViewType.allCases) { type in
-                    Text(LocalizedStringKey(type.rawValue.lowercased()))
-                        .tag(type)
-                        .accessibilityIdentifier(type.rawValue)
+            GlassEffectContainer(spacing: 0) {
+                Picker("", selection: $currentViewType) {
+                    ForEach(CalendarViewType.allCases) { type in
+                        Text(LocalizedStringKey(type.rawValue.lowercased()))
+                            .tag(type)
+                    }
                 }
+                .pickerStyle(.segmented)
+                .glassEffectID("calendarPicker", in: glassNamespace)
             }
-            .pickerStyle(.segmented)
         }
         .padding(.horizontal, 16)
         .padding(.top, 16)

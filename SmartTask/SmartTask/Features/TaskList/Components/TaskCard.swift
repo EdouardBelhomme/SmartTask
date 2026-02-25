@@ -22,7 +22,10 @@ struct TaskCard: View {
 
                 ZStack {
                     Circle()
-                        .stroke(task.isCompleted ? .gray.opacity(0.5) : contextColor.opacity(0.8), lineWidth: 2)
+                        .stroke(
+                            task.isCompleted ? .gray.opacity(0.5) : contextColor.opacity(0.8),
+                            lineWidth: 2
+                        )
                         .frame(width: 26, height: 26)
 
                     if task.isCompleted {
@@ -94,10 +97,13 @@ struct TaskCard: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "calendar")
                                     .font(.system(size: 10))
-                                Text(dueDate, format: .dateTime.day().month(.abbreviated).hour().minute())
+                                Text(
+                                    dueDate,
+                                    format: .dateTime.day().month(.abbreviated).hour().minute())
                             }
                             .font(.system(size: 11, weight: .medium, design: .rounded))
-                            .foregroundStyle(isOverdue(dueDate) && !task.isCompleted ? .red : .secondary)
+                            .foregroundStyle(
+                                isOverdue(dueDate) && !task.isCompleted ? .red : .secondary)
                         }
                     }
                 }

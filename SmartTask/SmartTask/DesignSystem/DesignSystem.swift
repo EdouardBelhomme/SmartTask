@@ -112,19 +112,37 @@ struct AdaptiveBackground: ViewModifier {
     }
 }
 
+struct LiquidGlass: ViewModifier {
+    var cornerRadius: CGFloat = 24
+    var tint: Color? = nil
+
+    func body(content: Content) -> some View {
+        content
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .background {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .glassEffect(.regular.tint(tint ?? .clear).interactive(true))
+            }
+    }
+}
+
 struct AdaptiveCardBackground: ViewModifier {
-    @Environment(\.colorScheme) var colorScheme
     let cornerRadius: CGFloat
 
     func body(content: Content) -> some View {
         content
-            .background(colorScheme == .dark ? Color.darkCard : Color.lightCard)
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .shadow(color: Color.black.opacity(0.05), radius: 10, x: 0, y: 5)
+            .glassEffect(
+                .regular.interactive(true),
+                in: .rect(cornerRadius: cornerRadius, style: .continuous))
     }
 }
 
 extension View {
+    func liquidGlass(cornerRadius: CGFloat = 24, tint: Color? = nil) -> some View {
+        self.modifier(LiquidGlass(cornerRadius: cornerRadius, tint: tint))
+    }
+
     func adaptiveBackground() -> some View {
         self.modifier(AdaptiveBackground())
     }

@@ -430,13 +430,10 @@ struct ReminderChip: View {
                 .font(.system(size: 12, weight: .bold, design: .rounded))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(isSelected ? Color.Brand.primary : Color.offWhite)
                 .foregroundStyle(isSelected ? .white : Color.softText)
+                .background(isSelected ? Color.Brand.primary : .clear)
                 .clipShape(Capsule())
-                .overlay(
-                    Capsule()
-                        .stroke(isSelected ? Color.clear : Color.gray.opacity(0.1), lineWidth: 1)
-                )
+                .glassEffect(.clear.interactive(true), in: .capsule)
         }
         .buttonStyle(.plain)
     }
@@ -458,10 +455,9 @@ struct CategoryChip: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .foregroundStyle(isSelected ? .white : Color.primary)
-            .background(
-                isSelected ? category.categoryColor.opacity(0.85) : Color.cardBackground,
-                in: Capsule()
-            )
+            .background(isSelected ? category.categoryColor.opacity(0.85) : .clear)
+            .clipShape(Capsule())
+            .glassEffect(.clear.interactive(true), in: .capsule)
         }
         .buttonStyle(.plain)
     }

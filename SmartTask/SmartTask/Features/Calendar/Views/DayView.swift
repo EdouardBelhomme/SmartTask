@@ -41,6 +41,7 @@ struct DayView: View {
                     .font(.title3.weight(.bold))
                     .foregroundStyle(Color.Brand.primary)
                     .frame(width: 44, height: 44)
+                    .glassEffect(.clear.interactive(true), in: .circle)
             }
 
             Spacer()
@@ -64,6 +65,7 @@ struct DayView: View {
                     .font(.title3.weight(.bold))
                     .foregroundStyle(Color.Brand.primary)
                     .frame(width: 44, height: 44)
+                    .glassEffect(.clear.interactive(true), in: .circle)
             }
         }
         .padding(.horizontal)

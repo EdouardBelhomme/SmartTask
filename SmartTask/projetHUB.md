@@ -74,6 +74,10 @@ _Lister les fonctionnalités majeures sous la forme de user story :_
 
   > « En tant qu'utilisateur, je veux pouvoir choisir parmi des thèmes harmonieux (Terracotta, Océan, Forêt) qui adaptent **l'ensemble des couleurs** de l'interface. »
 
+- **Interface Liquid Glass (iOS 26) :**
+
+  > « En tant qu'utilisateur, je veux que l'interface adopte l'esthétique **Liquid Glass** d'iOS 26 avec des surfaces translucides et des effets de profondeur natifs, pour une expérience moderne et cohérente avec le système. »
+
 - **Architecture Locale (Privacy First) :**
 
   > « En tant qu'utilisateur, je veux avoir l'assurance que mes données de position et mes tâches ne quittent **jamais mon appareil** (Offline First & Local Storage). »
@@ -109,7 +113,7 @@ Le livrable principal est l'**Application SmartTask** elle-même, accompagnée d
 
 ## Organisation et temporalité
 
-**Estimation globale : 68 XP** (34 jours de développement)
+**Estimation globale : 70 XP** (35 jours de développement)
 
 **Phase 1 : Socle Technique & Architecture (3 jours)**
 
@@ -179,3 +183,14 @@ Le livrable principal est l'**Application SmartTask** elle-même, accompagnée d
   - Polish : Animations de transition entre vues, intégration dans la navigation principale.
 - **Dépendances :** Phase 2 (Core Features) et Phase 6 (Filtrage par Deadline).
 - **Planification :** Jours 29 à 34.
+
+**Phase 8 : Intégration iOS 26 Liquid Glass (1 jour)**
+
+- **Parties :**
+  - Adoption de l'API native SwiftUI `.glassEffect()` (iOS 26) sur l'ensemble des surfaces de l'application.
+  - Application du style `.regular` (verre translucide) sur les cartes de tâches (`TaskCard`), l'en-tête de progression (`ProgressHeaderView`) et le dock de navigation (`FloatingDock`).
+  - Application du style `.clear` (verre subtil) sur les puces de filtrage (`FilterChip`), les puces de priorité/catégorie (`PriorityChip`, `CategoryChip`) et les conteneurs du calendrier (Semaine, Mois, Année).
+  - Refactoring du `AdaptiveCardBackground` : ajout de `.clipShape()` avant `.glassEffect()` pour un rendu correct du strip de catégorie sur les cartes.
+  - Remplacement des arrière-plans solides des flèches de navigation du calendrier par `.glassEffect(.clear, in: .circle)`.
+- **Dépendances :** Phase 5 (UX & Polishing) et Phase 7 (Calendrier).
+- **Planification :** Jour 35.

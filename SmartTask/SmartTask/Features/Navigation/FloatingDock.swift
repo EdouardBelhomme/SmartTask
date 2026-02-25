@@ -61,7 +61,7 @@ struct FloatingDock: View {
             }
             .padding(.horizontal, 8)
             .frame(height: 70)
-            .glassEffect(.regular, in: .rect(cornerRadius: 35, style: .continuous))
+            .glassEffect(.regular.interactive(true), in: .capsule)
 
             Button {
                 showingAddTask = true

@@ -1,65 +1,64 @@
 # SmartTask Runbook
 
-## 1. Project Overview
+## 1. Prerequisites
 
-**SmartTask** is an offline-first iOS productivity app using **SwiftData**, **CoreLocation**, **WidgetKit** and **App Intents**.
-
-- **Minimum iOS Version:** iOS 18.0+
-- **Xcode Version Required:** Xcode 26.2+
-- **Architecture:** MVVM, Local Storage (Privacy First)
-
-## 2. Build Instructions
-
-### Prerequisites
-
-- macOS Sequoia or later
-- Xcode 26.2+ installed
+- **macOS** Sequoia or later
+- **Xcode** 26.2+
+- **Target iOS**: iOS 26.0+
+- **Simulator**: iPhone 17 Pro
 - Apple Developer Account (for signing)
 
-### Building for Simulator
+## 2. Build
+
+### Simulator
 
 ```bash
-xcodebuild -project SmartTask/SmartTask.xcodeproj \
+xcodebuild -project SmartTask.xcodeproj \
            -scheme SmartTask \
            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
            -quiet build
 ```
 
-### Building for Device
+### Physical Device
 
-1. Open `SmartTask/SmartTask.xcodeproj` in Xcode.
-2. Select your connected device from the run destination menu.
-3. Ensure signing is configured in **Signing & Capabilities** (Select your Team) for both the App and the Widget Extension.
-4. Press `Cmd + B` to build.
+1. Open `SmartTask.xcodeproj` in Xcode.
+2. Select the connected device.
+3. Verify signing in **Signing & Capabilities** (App + Widget Extension).
+4. `Cmd + B` to build, `Cmd + R` to run.
 
 ## 3. Testing
 
-### Unit Tests
-
-Run the test suite including NLP parsing logic and Geofencing managers:
+### Unit Tests (Swift Testing)
 
 ```bash
-xcodebuild test -project SmartTask/SmartTask.xcodeproj \
+xcodebuild test -project SmartTask.xcodeproj \
                 -scheme SmartTask \
                 -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
-### Manual QA Checklist (Critical Flows)
+### UI Tests (XCTest)
 
-1. **Onboarding:**
-   - Verify permission prompts (Location, Notification).
-   - "Allow" path should unlock Geofencing features.
-2. **NLP Input:**
-   - Type "Meeting with Client every Monday at 9am".
-   - Verify: Title="Meeting with Client", Date=Next Monday 9:00, Recurrence=Weekly.
-3. **Contextual Radar:**
-   - Simulate location to "Work" (via Xcode Debug menu).
-   - Verify the "Work" filter auto-activates.
-4. **Widgets:**
-   - Add "SmartTask Widget" to Home Screen.
-   - Verify it reflects the current App Theme (Ocean/Terracotta).
+UI tests cover: onboarding, task creation, calendar navigation.
 
-## 4. Known Limitations
+### Manual QA Checklist
 
-- **iPad Support:** App runs in compatibility mode (iPhone scale).
-- **Sync:** None (Intentionally Local-Only for privacy).
+1. **NLP** — Type "Meeting with client Monday at 9am" → verify title, date, category.
+2. **Subtasks** — Type a bulleted list → verify automatic detection.
+3. **Recurrence** — Type "Gym every Tuesday" → verify weekly recurrence.
+4. **Calendar** — Navigate between Day / Week / Month / Year views.
+5. **Geofencing** — Simulate a location (Xcode > Debug > Simulate Location) → verify auto-filter.
+6. **Widget** — Add widget, verify it reflects the active theme.
+
+## 4. CI/CD
+
+Github Actions pipeline (`.github/workflows/ios.yml`):
+
+- Automatic build on every push
+- Unit test execution
+- `TaskService` uses dependency injection (`WidgetReloading` protocol) to avoid `WidgetCenter` deadlocks in CI.
+
+## 5. Known Limitations
+
+- **iPad**: Compatibility mode (no dedicated interface).
+- **Sync**: Intentionally local-only (Privacy First).
+- **Liquid Glass**: Requires iOS 26+ minimum.

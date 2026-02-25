@@ -25,11 +25,9 @@ struct FilterChip: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .foregroundStyle(isSelected ? .white : Color.primary)
-            .background(
-                isSelected
-                    ? color.opacity(0.85) : Color.cardBackground,
-                in: Capsule()
-            )
+            .background(isSelected ? color : .clear)
+            .clipShape(Capsule())
+            .glassEffect(.clear.interactive(true), in: .capsule)
         }
         .buttonStyle(.plain)
     }

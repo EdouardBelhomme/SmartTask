@@ -28,8 +28,10 @@ struct YearView: View {
                         }
                     }
                     .padding()
-                    .background(Color.secondary.opacity(0.05))
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .glassEffect(
+                        .clear.interactive(true), in: .rect(cornerRadius: 24, style: .continuous)
+                    )
                     .padding(.horizontal)
 
                     selectedDateTasksView

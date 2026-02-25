@@ -26,8 +26,10 @@ struct MonthView: View {
                         daysGridView
                     }
                     .padding()
-                    .background(Color.secondary.opacity(0.05))
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .glassEffect(
+                        .clear.interactive(true), in: .rect(cornerRadius: 24, style: .continuous)
+                    )
                     .padding(.horizontal)
 
                     selectedDateTasksView
@@ -46,6 +48,7 @@ struct MonthView: View {
                     .font(.title3.weight(.bold))
                     .foregroundStyle(Color.Brand.primary)
                     .frame(width: 44, height: 44)
+                    .glassEffect(.clear.interactive(true), in: .circle)
             }
 
             Spacer()
@@ -61,6 +64,7 @@ struct MonthView: View {
                     .font(.title3.weight(.bold))
                     .foregroundStyle(Color.Brand.primary)
                     .frame(width: 44, height: 44)
+                    .glassEffect(.clear.interactive(true), in: .circle)
             }
         }
         .padding(.horizontal)

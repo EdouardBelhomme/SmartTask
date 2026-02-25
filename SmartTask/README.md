@@ -1,32 +1,58 @@
-# SmartTask (Handover v1.0)
+# SmartTask
 
-A context-aware productivity app for iOS that automatically prioritizes tasks based on your location and intent.
+A context-aware productivity app for iOS — the right task, at the right place, at the right time.
 
-## 🚀 Key Features
+## 🚀 Features
 
-- **Magic Switch:** Auto-filters tasks when you arrive at Work or Home (Geofencing).
-- **Smart Input:** Natural Language Processing (NLP) detects dates and categories from task titles.
-- **Privacy First:** All location data stays on device.
-- **Widgets:** Interactive Home Screen widgets.
+- **Smart Input (NLP)** — Natural language task creation: dates, categories, recurrence and subtasks detected automatically via a hybrid engine (RegEx + Keywords + Word Embeddings).
+- **Contextual Radar (Geofencing)** — Automatically filters tasks based on your location: at the office → work tasks, at the store → shopping list.
+- **Integrated Calendar** — 4 views (Day, Week, Month, Year) with fluid navigation and visual indicators.
+- **Interactive Widgets** — Complete tasks from the Home Screen via WidgetKit + AppIntents.
+- **iOS 26 Liquid Glass** — Translucent interface using the native `.glassEffect()` API on cards, dock and calendar.
+- **Privacy First** — All data stays on device (local SwiftData, zero servers).
+- **Themes** — Harmonious color palettes (Terracotta, Ocean, Forest).
+- **Localization** — French and English.
 
-## 🛠️ Project Status
+## 🛠️ Tech Stack
 
-- **Phase:** Handover / Maintenance
-- **Stability:** Release Candidate 1.0
-- **Localization:** English & French (Complete)
+| Component   | Technology                         |
+| ----------- | ---------------------------------- |
+| Language    | Swift                              |
+| UI          | SwiftUI (iOS 26+)                  |
+| Persistence | SwiftData (local only)             |
+| NLP         | NaturalLanguage + RegEx            |
+| Geolocation | CoreLocation                       |
+| Widgets     | WidgetKit + AppIntents             |
+| CI/CD       | Github Actions                     |
+| Tests       | Swift Testing (unit) + XCTest (UI) |
 
 ## 📂 Documentation
 
-- **[RUNBOOK.md](RUNBOOK.md):** Build, Test, and Release instructions.
-- **[TROUBLESHOOTING.md](TROUBLESHOOTING.md):** Common issues and "Manual Mode" recovery.
-- **[Architecture](_bmad-output/planning-artifacts/architecture.md):** Technical design reference.
+- **[RUNBOOK.md](RUNBOOK.md)** — Build, Test and Release instructions.
+- **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** — Common issues and solutions.
+- **[projetHUB.md](projetHUB.md)** — HUB project specification (French).
 
-## ⚠️ Handover Notes
+## ⚡ Quick Start
 
-- **Do not refactor** the `LocationManager` without testing background modes extensively.
-- **App Groups** are hardcoded to `group.com.belhomme.SmartTask`. Do not change this without re-provisioning.
-- **SwiftData** schema migration plan is required for any model changes in v1.1.
+```bash
+# Build for simulator
+xcodebuild -project SmartTask.xcodeproj \
+           -scheme SmartTask \
+           -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+           build
+
+# Run tests
+xcodebuild test -project SmartTask.xcodeproj \
+                -scheme SmartTask \
+                -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+```
+
+## ⚠️ Important Notes
+
+- **Fixed Bundle IDs**: `com.belhomme.SmartTask` (App), `com.belhomme.SmartTask.widget` (Widget), `group.com.belhomme.SmartTask` (App Group). Do not modify.
+- **iOS 26+ required** for Liquid Glass (`.glassEffect()`).
+- Any SwiftData schema change requires a migration plan.
 
 ---
 
-_Maintained by Edouard Belhomme. Prepared for Handover Feb 2026._
+_Developed by Edouard Belhomme — Epitech HUB Project 2026._
