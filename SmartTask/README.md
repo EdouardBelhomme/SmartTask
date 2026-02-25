@@ -28,8 +28,6 @@ A context-aware productivity app for iOS — the right task, at the right place,
 
 ## 📂 Documentation
 
-- **[RUNBOOK.md](RUNBOOK.md)** — Build, Test and Release instructions.
-- **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** — Common issues and solutions.
 - **[projetHUB.md](projetHUB.md)** — HUB project specification (French).
 
 ### Architecture & Data
