@@ -2,8 +2,6 @@ import Foundation
 import Observation
 
 @Observable
-/// Global application state manager.
-/// Handles transient UI state and shared App Group preferences (e.g. Current Context).
 final class AppState {
     static let shared = AppState()
 

@@ -29,35 +29,39 @@ struct ProgressHeaderView: View {
         let progress = total > 0 ? Double(completed) / Double(total) : 0.0
 
         HStack(alignment: .center, spacing: 14) {
-            ZStack {
-                Circle()
-                    .stroke(Color.secondary.opacity(0.15), lineWidth: 5)
+            HStack(spacing: 8) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.secondary.opacity(0.15), lineWidth: 4)
 
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(
-                        Color.Brand.primary,
-                        style: StrokeStyle(lineWidth: 5, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .animation(.spring(response: 0.6, dampingFraction: 0.8), value: progress)
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(
+                            Color.Brand.primary,
+                            style: StrokeStyle(lineWidth: 4, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+                        .animation(.spring(response: 0.6, dampingFraction: 0.8), value: progress)
 
-                if progress == 1.0 && total > 0 {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Color.Brand.primary)
-                        .transition(.scale.combined(with: .opacity))
+                    if progress == 1.0 && total > 0 {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(Color.Brand.primary)
+                            .transition(.scale.combined(with: .opacity))
+                    }
                 }
-            }
-            .frame(width: 40, height: 40)
+                .frame(width: 28, height: 28)
 
-            VStack(alignment: .leading, spacing: 0) {
                 Text("\(count)")
                     .font(.system(size: 36, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
                     .foregroundStyle(Color.Brand.primary)
                     .contentTransition(.numericText())
                     .lineLimit(1)
+            }
+            .frame(minWidth: 60, alignment: .leading)
 
+            VStack(alignment: .leading, spacing: 0) {
                 Text(
                     count == 0
                         ? LocalizedStringKey("all_done_summary")
@@ -67,6 +71,8 @@ struct ProgressHeaderView: View {
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .allowsTightening(true)
             }
 
             Spacer(minLength: 8)

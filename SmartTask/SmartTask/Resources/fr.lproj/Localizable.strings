@@ -160,3 +160,13 @@
 "recurrence_weekly" = "Hebdo";
 "recurrence_monthly" = "Mensuel";
 "recurrence_yearly" = "Annuel";
+
+/* Navigation Tabs */
+"tab_tasks" = "Tâches";
+"tab_calendar" = "Calendrier";
+
+/* Calendar Views */
+"day" = "Jour";
+"week" = "Sem";
+"month" = "Mois";
+"year" = "Année";

@@ -10,9 +10,7 @@ import SwiftData
 import UserNotifications
 import WidgetKit
 
-/// Service managing local push notifications.
-/// Handles permission requests, scheduling logic (24h/1h/deadline), and context-aware alerts.
-class NotificationService: NSObject, UNUserNotificationCenterDelegate {
+final class NotificationService: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationService()
 
     private override init() {
@@ -38,9 +36,6 @@ class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().setNotificationCategories([category])
     }
 
-    /// Requests user authorization for local notifications.
-    ///
-    /// - Parameter completion: Closure called with the boolean result (granted/denied).
     func requestPermission(completion: @escaping @Sendable (Bool) -> Void = { _ in }) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) {
             granted, error in
@@ -55,11 +50,6 @@ class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    /// Schedules all applicable reminders for a specific task.
-    /// Does nothing if the task is completed or has no due date.
-    ///
-    /// - Parameter task: The task item to schedule notifications for.
-    /// - Parameter task: The task item to schedule notifications for.
     func scheduleReminders(for task: TaskItem) async {
         cancelReminders(for: task)
 
@@ -111,9 +101,6 @@ class NotificationService: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    /// Cancels all pending notification requests for a generic task.
-    ///
-    /// - Parameter task: The task item to cancel reminders for.
     func cancelReminders(for task: TaskItem) {
         let identifiers = [
             "task_\(task.id.uuidString)_24h", "task_\(task.id.uuidString)_1h",

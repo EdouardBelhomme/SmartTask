@@ -259,7 +259,6 @@ class NLPParser {
         for (category, anchorsByLang) in categoryAnchors {
             guard let anchors = anchorsByLang[supportedLang] else { continue }
             for anchor in anchors {
-                // Use word boundaries to avoid partial matches (e.g., "read" inside "bread")
                 let pattern = "\\b\(NSRegularExpression.escapedPattern(for: anchor))\\b"
                 if lowerText.range(of: pattern, options: .regularExpression) != nil {
                     return category
@@ -413,11 +412,6 @@ class NLPParser {
         return result.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Detects subtask candidates from structured text input.
-    /// Supports:
-    /// - Bullet lists: lines starting with "-", "•", "[ ]", "*"
-    /// - Inline lists: "Title: item1; item2; item3" or "Title: item1, item2, item3"
-    /// Returns nil if no pattern detected.
     func detectSubtaskCandidates(_ text: String) -> (title: String, subtasks: [String])? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }

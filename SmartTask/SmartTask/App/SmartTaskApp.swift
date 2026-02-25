@@ -17,8 +17,6 @@ struct SmartTaskIntentsPackage: AppIntentsPackage {
 }
 
 @main
-/// The application entry point.
-/// Configures the SwiftData ModelContainer, AppState, and WindowGroup.
 struct SmartTaskApp: App {
     @State private var appState = AppState.shared
     @State private var appContainer = AppContainer.shared
@@ -35,8 +33,6 @@ struct SmartTaskApp: App {
         }
     }
 
-    /// Shared SwiftData container configuration.
-    /// Sets up the SQLite store in the App Group container to allow Widget access.
     static var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             TaskItem.self,
@@ -45,6 +41,10 @@ struct SmartTaskApp: App {
 
         let groupURL = FileManager.default.containerURL(
             forSecurityApplicationGroupIdentifier: "group.com.belhomme.SmartTask")
+
+        if let url = groupURL, !FileManager.default.fileExists(atPath: url.path) {
+            try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        }
 
         let storeURL =
             groupURL?.appendingPathComponent("SmartTask.sqlite")

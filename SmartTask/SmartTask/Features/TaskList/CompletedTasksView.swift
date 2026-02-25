@@ -9,13 +9,10 @@ import SwiftData
 import SwiftUI
 import WidgetKit
 
-/// A dedicated view for viewing and managing completed tasks.
-/// Allows restoring tasks to the active list or permanently deleting them.
 struct CompletedTasksView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    // Query all completed tasks, sorted by creation date (newest first)
     @Query(
         filter: #Predicate<TaskItem> { $0.isCompleted == true },
         sort: \TaskItem.createdAt,
@@ -81,7 +78,6 @@ struct CompletedTasksView: View {
     private func restore(_ task: TaskItem) {
         withAnimation {
             task.isCompleted = false
-            // Re-schedule reminders if needed (optional logic)
             if task.dueDate != nil && task.dueDate! > Date() {
                 Task { await NotificationService.shared.scheduleReminders(for: task) }
             }

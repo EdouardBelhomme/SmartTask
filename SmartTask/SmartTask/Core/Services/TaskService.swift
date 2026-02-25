@@ -10,8 +10,6 @@ import SwiftData
 import WidgetKit
 
 @MainActor
-/// Service responsible for managing Task CRUD operations and state transitions.
-/// Handles recurrence logic, parent-child relationships, and SwiftData persistence.
 final class TaskService {
     static let shared = TaskService()
 
@@ -25,17 +23,11 @@ final class TaskService {
         return TaskService(widgetReloader: reloader)
     }
 
-    // MARK: - Core Logic
-
-    /// Single entry point for toggling task completion.
-    /// Handles: parent↔child sync, recurrence spawn, save.
-    /// Note: Callers are responsible for notification scheduling/cancellation.
     func toggleCompletion(_ task: TaskItem, in context: ModelContext) {
         let newState = !task.isCompleted
         task.isCompleted = newState
 
         if newState {
-
             task.reminder24h = false
             task.reminder1h = false
             task.reminderAtDeadline = false
@@ -85,15 +77,6 @@ final class TaskService {
         widgetReloader.reloadAllTimelines()
     }
 
-    /// Marks a task as completed and spawns the next occurrence if it's a recurring task.
-    /// - Parameters:
-    ///   - task: The task to complete.
-    ///   - context: The SwiftData ModelContext.
-    /// Marks a task as completed and spawns the next occurrence if it's a recurring task.
-    ///
-    /// - Parameters:
-    ///   - task: The task entity to complete.
-    ///   - context: The SwiftData context used for saving changes.
     func completeTask(_ task: TaskItem, in context: ModelContext) {
         task.isCompleted = true
         task.reminder24h = false
@@ -111,7 +94,6 @@ final class TaskService {
         }
     }
 
-    /// Creates the next instance of a recurring task.
     private func spawnNextRecurringTask(
         from task: TaskItem, interval: String, in context: ModelContext
     ) {

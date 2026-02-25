@@ -5,14 +5,14 @@
 //  Created by Edouard Belhomme on 22/01/2026.
 //
 
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct ContentView: View {
 
     var body: some View {
         NavigationStack {
-            TaskListView()
+            RootView()
         }
     }
 }

@@ -9,8 +9,6 @@ import SwiftData
 import SwiftUI
 import WidgetKit
 
-/// View provided for creating new tasks.
-/// Integrates the NLP Parser for "Smart Input" and a comprehensive manual form.
 struct AddTaskView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -451,13 +449,19 @@ struct CategoryChip: View {
 
     var body: some View {
         Button(action: action) {
-            Text(LocalizedStringKey(category.categoryLabel))
-                .font(.system(.caption, design: .rounded).weight(.bold))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(isSelected ? category.categoryColor : Color.offWhite)
-                .foregroundStyle(isSelected ? .white : Color.softText)
-                .clipShape(Capsule())
+            HStack(spacing: 6) {
+                Image(systemName: category.categoryIcon)
+                    .font(.system(size: 12, weight: .bold))
+                Text(LocalizedStringKey(category.categoryLabel))
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .foregroundStyle(isSelected ? .white : Color.primary)
+            .background(
+                isSelected ? category.categoryColor.opacity(0.85) : Color.cardBackground,
+                in: Capsule()
+            )
         }
         .buttonStyle(.plain)
     }

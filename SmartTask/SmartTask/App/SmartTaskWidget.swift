@@ -34,6 +34,11 @@ struct Provider: TimelineProvider {
             return []
         }
 
+        if !FileManager.default.fileExists(atPath: groupURL.path) {
+            try? FileManager.default.createDirectory(
+                at: groupURL, withIntermediateDirectories: true)
+        }
+
         do {
             let storeURL = groupURL.appendingPathComponent("SmartTask.sqlite")
             let container = try ModelContainer(

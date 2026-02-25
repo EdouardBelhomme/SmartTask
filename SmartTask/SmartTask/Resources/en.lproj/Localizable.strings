@@ -161,3 +161,13 @@
 "recurrence_weekly" = "Weekly";
 "recurrence_monthly" = "Monthly";
 "recurrence_yearly" = "Yearly";
+
+/* Navigation Tabs */
+"tab_tasks" = "Tasks";
+"tab_calendar" = "Calendar";
+
+/* Calendar Views */
+"day" = "Day";
+"week" = "Week";
+"month" = "Month";
+"year" = "Year";

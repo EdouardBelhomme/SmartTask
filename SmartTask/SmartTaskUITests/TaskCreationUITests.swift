@@ -23,7 +23,7 @@ final class TaskCreationUITests: XCTestCase {
             Date().formatted(date: .complete, time: .omitted).capitalized]
         XCTAssertTrue(dateText.exists, "Should be on Task List view")
 
-        let addButton = app.buttons["addTaskButton"]
+        let addButton = app.buttons["addTaskDockButton"]
         XCTAssertTrue(addButton.exists, "Add button should exist")
         addButton.tap()
 

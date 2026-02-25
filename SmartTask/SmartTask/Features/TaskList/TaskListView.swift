@@ -15,7 +15,7 @@ struct TaskListView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var profiles: [UserProfile]
 
-    @State private var showingAddTask = false
+    @Binding var showingAddTask: Bool
     @State private var showingSettings = false
     @State private var showConfetti = false
 
@@ -125,29 +125,22 @@ struct TaskListView: View {
                         ProgressHeaderView(filter: appState.currentContext)
                             .padding(.bottom, 8)
                     }
-                    .adaptiveBackground()
                     .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear.adaptiveBackground())
+                }
+
+                Section {
+                    Color.clear
+                        .frame(height: 120)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets())
                 }
             }
             .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            .contentMargins(.bottom, 100, for: .scrollContent)
-            .adaptiveBackground()
-
-            Button(action: { showingAddTask = true }) {
-                Image(systemName: "plus")
-                    .font(.system(size: 24, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 64, height: 64)
-                    .background(Color.Brand.primary)
-                    .clipShape(Circle())
-                    .shadow(color: Color.Brand.primary.opacity(0.3), radius: 10, x: 0, y: 5)
-            }
-            .padding(.trailing, 24)
-            .padding(.bottom, 30)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .accessibilityIdentifier("addTaskButton")
 
             if showConfetti {
                 ConfettiView()
@@ -156,7 +149,6 @@ struct TaskListView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showingAddTask) { AddTaskView() }
         .sheet(isPresented: $showingSettings) { SettingsView() }
     }
 }
@@ -283,7 +275,7 @@ struct FilteredTaskList: View {
 }
 
 #Preview {
-    TaskListView()
+    TaskListView(showingAddTask: .constant(false))
         .modelContainer(for: TaskItem.self, inMemory: true)
         .environment(AppState.shared)
         .environment(AppContainer.shared)

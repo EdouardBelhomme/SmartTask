@@ -2,8 +2,6 @@ import CoreLocation
 import SwiftData
 import SwiftUI
 
-/// Root view for the Onboarding flow.
-/// Orchestrates the page transitions (Welcome -> Location -> Notifications -> Widget).
 struct OnboardingView: View {
     @State private var currentPage = 0
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false

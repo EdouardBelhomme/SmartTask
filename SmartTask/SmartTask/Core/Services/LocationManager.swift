@@ -11,8 +11,6 @@ import SwiftUI
 
 @Observable
 @MainActor
-/// Manager responsible for User Location and Geofencing.
-/// Uses `CLMonitor` for low-power background monitoring of circular regions.
 class LocationManager: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private var monitor: CLMonitor?
@@ -57,13 +55,6 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    /// Persists a new geofence location and starts monitoring it.
-    ///
-    /// - Parameters:
-    ///   - name: The unique identifier for the location (e.g. "Work").
-    ///   - latitude: Geographical latitude.
-    ///   - longitude: Geographical longitude.
-    ///   - radius: Radius of the geofence in meters.
     func saveLocation(name: String, latitude: Double, longitude: Double, radius: Double) {
         let newLocation = SavedLocation(
             name: name, latitude: latitude, longitude: longitude, radius: radius)
@@ -137,7 +128,6 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
         manager.requestAlwaysAuthorization()
     }
 
-    /// Starts the background monitoring loop for `CLMonitor` events.
     private func startMonitoringLoop() async {
         guard let monitor = self.monitor else { return }
 
