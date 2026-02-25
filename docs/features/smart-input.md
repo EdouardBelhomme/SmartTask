@@ -166,9 +166,9 @@ flowchart LR
     B --> C["Extract nouns + verbs"]
     C --> D["NLEmbedding<br/>.wordEmbedding(for: lang)"]
     D --> E["Calculate distance<br/>word ↔ each anchor"]
-    E --> F{distance < 0.7?}
+    E --> F{"distance < 0.7?"}
     F -->|Yes| G["✅ Category confirmed"]
-    F -->|No| H{distance < 0.8?}
+    F -->|No| H{"distance < 0.8?"}
     H -->|Yes| I["⚠️ Category candidate"]
     H -->|No| J["❌ No category"]
 
@@ -208,17 +208,17 @@ The parser intelligently splits text into title and details via `NLTagger`:
 
 ```mermaid
 flowchart TD
-    A["Input text"] --> B{Contains bullets?<br/>- • [ ] *}
-    B -->|Yes| C["Extract title<br/>(first line without bullet)"]
+    A["Input text"] --> B{"Contains bullet markers?"}
+    B -->|Yes| C["Extract title"]
     C --> D["Extract bulleted items"]
-    D --> E{>= 2 items?}
+    D --> E{">= 2 items?"}
     E -->|Yes| F["✅ Parent title + subtasks"]
     E -->|No| G["❌ No subtasks"]
 
-    B -->|No| H{Contains : followed by , or ;?}
-    H -->|Yes| I["Split on : → title + rest"]
-    I --> J["Split rest on , or ;"]
-    J --> K{>= 2 items?}
+    B -->|No| H{"Contains colon + comma/semicolon?"}
+    H -->|Yes| I["Split on colon"]
+    I --> J["Split rest on comma or semicolon"]
+    J --> K{">= 2 items?"}
     K -->|Yes| F
     K -->|No| G
     H -->|No| G

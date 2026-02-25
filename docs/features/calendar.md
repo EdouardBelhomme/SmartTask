@@ -77,16 +77,16 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     A["@Query var tasks: [TaskItem]"] --> B["tasksForDate(date)"]
-    B --> C{dueDate != nil?}
+    B --> C{"dueDate != nil?"}
     C -->|No| D["❌ Excluded"]
-    C -->|Yes| E{isCompleted?}
+    C -->|Yes| E{"isCompleted?"}
     E -->|Yes| D
-    E -->|No| F{dueDate.isSameDay(date)?}
+    E -->|No| F{"isSameDay(date)?"}
     F -->|No| D
     F -->|Yes| G["✅ Included"]
 
-    G --> H["Sort by time (dueDate)"]
-    H --> I{dueDate < now and not today?}
+    G --> H["Sort by time"]
+    H --> I{"dueDate < now?"}
     I -->|Yes| J["📍 Placed at bottom (overdue)"]
     I -->|No| K["📍 Placed at top (current/future)"]
 
