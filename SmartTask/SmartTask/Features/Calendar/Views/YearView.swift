@@ -34,7 +34,7 @@ struct YearView: View {
                     )
                     .padding(.horizontal)
 
-                    selectedDateTasksView
+                    yearTasksView
 
                     Color.clear.frame(height: 120)
                 }
@@ -174,20 +174,45 @@ struct YearView: View {
 
     @Environment(\.modelContext) private var modelContext
 
-    private var selectedDateTasksView: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(
-                calendar.isDateInToday(selectedDate)
-                    ? NSLocalizedString("today_header", value: "Aujourd'hui", comment: "")
-                    : selectedDate.formatted(.dateTime.day().month(.wide))
-            )
-            .font(.system(.title3, design: .rounded).weight(.bold))
-            .foregroundStyle(Color.primary)
-            .padding(.horizontal)
+    private var yearTasksView: some View {
+        let months = monthsInYear()
+        let now = Date()
+        let currentMonthStart = now.startOfMonth
 
-            let todayTasks = tasksForDate(selectedDate)
+        let futureMonths = months.filter { $0 >= currentMonthStart }
+        let pastMonths = months.filter { $0 < currentMonthStart }
 
-            if todayTasks.isEmpty {
+        return VStack(alignment: .leading, spacing: 20) {
+            ForEach(futureMonths, id: \.self) { monthDate in
+                let monthDays = monthDate.daysInMonth()
+                let daysWithTasks = monthDays.filter { !tasksForDate($0).isEmpty }
+                if !daysWithTasks.isEmpty {
+                    monthSectionView(monthDate: monthDate, daysWithTasks: daysWithTasks)
+                }
+            }
+
+            if !pastMonths.isEmpty {
+                let pastWithTasks = pastMonths.filter { month in
+                    month.daysInMonth().contains { !tasksForDate($0).isEmpty }
+                }
+                if !pastWithTasks.isEmpty {
+                    Text(LocalizedStringKey("overdue_section"))
+                        .font(.system(.caption, design: .rounded).weight(.bold))
+                        .foregroundStyle(Color.red.opacity(0.8))
+                        .padding(.horizontal)
+
+                    ForEach(pastWithTasks, id: \.self) { monthDate in
+                        let monthDays = monthDate.daysInMonth()
+                        let daysWithTasks = monthDays.filter { !tasksForDate($0).isEmpty }
+                        monthSectionView(monthDate: monthDate, daysWithTasks: daysWithTasks)
+                    }
+                }
+            }
+
+            let allEmpty = months.allSatisfy { month in
+                month.daysInMonth().allSatisfy { tasksForDate($0).isEmpty }
+            }
+            if allEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "calendar.badge.clock")
                         .font(.system(size: 32))
@@ -198,35 +223,60 @@ struct YearView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 24)
-            } else {
-                VStack(spacing: 8) {
-                    ForEach(todayTasks) { task in
-                        NavigationLink(destination: TaskDetailView(task: task)) {
-                            TaskCard(task: task) {
-                                withAnimation {
-                                    let wasCompleted = task.isCompleted
-                                    TaskService.shared.toggleCompletion(task, in: modelContext)
-                                    if !wasCompleted {
-                                        NotificationService.shared.cancelReminders(for: task)
-                                    } else {
-                                        Task {
-                                            await NotificationService.shared.scheduleReminders(
-                                                for: task)
-                                        }
-                                    }
+            }
+        }
+    }
+
+    private func monthSectionView(monthDate: Date, daysWithTasks: [Date]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(monthDate.formatted(.dateTime.month(.wide)))
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .foregroundStyle(
+                    monthDate < Date().startOfMonth ? Color.red.opacity(0.8) : Color.primary
+                )
+                .padding(.horizontal)
+
+            ForEach(daysWithTasks, id: \.self) { day in
+                daySectionView(date: day, tasks: tasksForDate(day))
+            }
+        }
+    }
+
+    private func daySectionView(date: Date, tasks: [TaskItem]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(
+                date.isSameDay(as: Date())
+                    ? "Aujourd'hui"
+                    : date.formatted(.dateTime.weekday(.wide).day())
+            )
+            .font(.system(.headline, design: .rounded))
+            .foregroundStyle(date < Date().startOfDay ? Color.red.opacity(0.8) : Color.secondary)
+            .padding(.horizontal)
+
+            ForEach(tasks) { task in
+                NavigationLink(destination: TaskDetailView(task: task)) {
+                    TaskCard(task: task) {
+                        withAnimation {
+                            let wasCompleted = task.isCompleted
+                            TaskService.shared.toggleCompletion(task, in: modelContext)
+                            if !wasCompleted {
+                                NotificationService.shared.cancelReminders(for: task)
+                            } else {
+                                Task {
+                                    await NotificationService.shared.scheduleReminders(for: task)
                                 }
                             }
                         }
-                        .buttonStyle(.plain)
                     }
                 }
+                .buttonStyle(.plain)
             }
         }
     }
 
     private func tasksForDate(_ date: Date) -> [TaskItem] {
         tasks.filter { task in
-            guard let taskDate = task.dueDate else { return false }
+            guard let taskDate = task.dueDate, !task.isCompleted else { return false }
             return taskDate.isSameDay(as: date)
         }
     }

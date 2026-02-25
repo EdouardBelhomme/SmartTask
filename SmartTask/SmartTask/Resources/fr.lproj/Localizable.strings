@@ -17,6 +17,7 @@
 "task_count_format" = "Vous avez %lld tâches à faire.";
 "no_tasks_title" = "Tout est prêt !";
 "no_tasks_desc" = "Aucune tâche dans ce contexte.";
+"overdue_section" = "EN RETARD";
 "all_done_summary" = "Tout est fait !";
 "tasks_remaining_summary" = "Tâches restantes";
 

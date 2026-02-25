@@ -128,12 +128,16 @@ struct DayView: View {
     }
 
     private func tasksForDate(_ date: Date) -> [TaskItem] {
-        tasks.filter { task in
-            guard let taskDate = task.dueDate else { return false }
+        let now = Date()
+        return tasks.filter { task in
+            guard let taskDate = task.dueDate, !task.isCompleted else { return false }
             return taskDate.isSameDay(as: date)
         }
-        .sorted {
-            guard let d1 = $0.dueDate, let d2 = $1.dueDate else { return false }
+        .sorted { a, b in
+            guard let d1 = a.dueDate, let d2 = b.dueDate else { return false }
+            let a_past = d1 < now && !d1.isSameDay(as: now)
+            let b_past = d2 < now && !d2.isSameDay(as: now)
+            if a_past != b_past { return !a_past }
             return d1 < d2
         }
     }

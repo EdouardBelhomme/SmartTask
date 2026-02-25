@@ -29,7 +29,7 @@ struct WeekView: View {
                         )
                         .padding(.horizontal)
 
-                    selectedDateTasksView
+                    weekTasksView
 
                     Color.clear.frame(height: 120)
                 }
@@ -129,19 +129,36 @@ struct WeekView: View {
         .buttonStyle(.plain)
     }
 
-    private var selectedDateTasksView: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(
-                selectedDate.isSameDay(as: Date())
-                    ? "Aujourd'hui" : selectedDate.formatted(date: .abbreviated, time: .omitted)
-            )
-            .font(.system(.headline, design: .rounded))
-            .foregroundStyle(Color.secondary)
-            .padding(.horizontal)
+    private var weekTasksView: some View {
+        let days = currentWeek.daysInWeek()
+        let now = Date()
 
-            let dayTasks = tasksForDate(selectedDate)
+        let futureDays = days.filter { $0.isSameDay(as: now) || $0 >= now.startOfDay }
+        let pastDays = days.filter { $0 < now.startOfDay && !$0.isSameDay(as: now) }
 
-            if dayTasks.isEmpty {
+        return VStack(alignment: .leading, spacing: 16) {
+            ForEach(futureDays, id: \.self) { day in
+                let dayTasks = tasksForDate(day)
+                if !dayTasks.isEmpty {
+                    daySectionView(date: day, tasks: dayTasks)
+                }
+            }
+
+            if !pastDays.isEmpty {
+                let pastWithTasks = pastDays.filter { !tasksForDate($0).isEmpty }
+                if !pastWithTasks.isEmpty {
+                    Text(LocalizedStringKey("overdue_section"))
+                        .font(.system(.caption, design: .rounded).weight(.bold))
+                        .foregroundStyle(Color.red.opacity(0.8))
+                        .padding(.horizontal)
+
+                    ForEach(pastWithTasks, id: \.self) { day in
+                        daySectionView(date: day, tasks: tasksForDate(day))
+                    }
+                }
+            }
+
+            if days.allSatisfy({ tasksForDate($0).isEmpty }) {
                 VStack(spacing: 8) {
                     Image(systemName: "calendar.badge.clock")
                         .font(.system(size: 32))
@@ -152,29 +169,50 @@ struct WeekView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 24)
-            } else {
-                VStack(spacing: 8) {
-                    ForEach(dayTasks) { task in
-                        NavigationLink(destination: TaskDetailView(task: task)) {
-                            TaskCard(task: task) {
-                                withAnimation {
-                                    let wasCompleted = task.isCompleted
-                                    TaskService.shared.toggleCompletion(task, in: modelContext)
-                                    if !wasCompleted {
-                                        NotificationService.shared.cancelReminders(for: task)
-                                    } else {
-                                        Task {
-                                            await NotificationService.shared.scheduleReminders(
-                                                for: task)
-                                        }
-                                    }
+            }
+        }
+    }
+
+    private func daySectionView(date: Date, tasks: [TaskItem]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(
+                date.isSameDay(as: Date())
+                    ? "Aujourd'hui"
+                    : date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
+            )
+            .font(.system(.headline, design: .rounded))
+            .foregroundStyle(date < Date().startOfDay ? Color.red.opacity(0.8) : Color.secondary)
+            .padding(.horizontal)
+
+            ForEach(tasks) { task in
+                NavigationLink(destination: TaskDetailView(task: task)) {
+                    TaskCard(task: task) {
+                        withAnimation {
+                            let wasCompleted = task.isCompleted
+                            TaskService.shared.toggleCompletion(task, in: modelContext)
+                            if !wasCompleted {
+                                NotificationService.shared.cancelReminders(for: task)
+                            } else {
+                                Task {
+                                    await NotificationService.shared.scheduleReminders(for: task)
                                 }
                             }
                         }
-                        .buttonStyle(.plain)
                     }
                 }
+                .buttonStyle(.plain)
             }
+        }
+    }
+
+    private func tasksForDate(_ date: Date) -> [TaskItem] {
+        tasks.filter { task in
+            guard let taskDate = task.dueDate, !task.isCompleted else { return false }
+            return taskDate.isSameDay(as: date)
+        }
+        .sorted {
+            guard let d1 = $0.dueDate, let d2 = $1.dueDate else { return false }
+            return d1 < d2
         }
     }
 
@@ -191,17 +229,6 @@ struct WeekView: View {
             if let newDate = calendar.date(byAdding: .weekOfYear, value: 1, to: currentWeek) {
                 currentWeek = newDate.startOfWeek
             }
-        }
-    }
-
-    private func tasksForDate(_ date: Date) -> [TaskItem] {
-        tasks.filter { task in
-            guard let taskDate = task.dueDate else { return false }
-            return taskDate.isSameDay(as: date)
-        }
-        .sorted {
-            guard let d1 = $0.dueDate, let d2 = $1.dueDate else { return false }
-            return d1 < d2
         }
     }
 }

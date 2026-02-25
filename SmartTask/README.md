@@ -32,6 +32,23 @@ A context-aware productivity app for iOS — the right task, at the right place,
 - **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** — Common issues and solutions.
 - **[projetHUB.md](projetHUB.md)** — HUB project specification (French).
 
+### Architecture & Data
+
+- **[Architecture](../docs/architecture.md)** — MVVM, DI, app lifecycle, module hierarchy.
+- **[Data Model](../docs/data-model.md)** — TaskItem, UserProfile, SwiftData schema.
+- **[Design System](../docs/design-system.md)** — Themes, colors, Liquid Glass, components.
+- **[Testing](../docs/testing.md)** — Unit/UI tests, CI/CD pipeline.
+
+### Features
+
+- **[Smart Input (NLP)](../docs/features/smart-input.md)** — 3-layer NLP engine.
+- **[Geofencing](../docs/features/geofencing.md)** — Contextual radar, background monitoring.
+- **[Calendar](../docs/features/calendar.md)** — Day/Week/Month/Year views.
+- **[Widgets](../docs/features/widgets.md)** — WidgetKit, App Intents.
+- **[Notifications](../docs/features/notifications.md)** — Reminders, context alerts.
+- **[Onboarding](../docs/features/onboarding.md)** — 5-step setup flow.
+- **[Settings](../docs/features/settings.md)** — Themes, location management.
+
 ## ⚡ Quick Start
 
 ```bash

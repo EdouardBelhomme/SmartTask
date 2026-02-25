@@ -18,6 +18,7 @@
 "task_count_format" = "You have %lld tasks to do.";
 "no_tasks_title" = "Everything's Ready!";
 "no_tasks_desc" = "No tasks in this context.";
+"overdue_section" = "OVERDUE";
 "all_done_summary" = "Everything's done!";
 "tasks_remaining_summary" = "Remaining tasks";
 
